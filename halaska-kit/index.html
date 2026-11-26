@@ -74,7 +74,7 @@
     /* Cookie notice. Lives outside React; follows the site's theme through the
        color-scheme the app sets on <html> (light-dark()), and stays light
        where that is not supported. Colours are the kit palette. */
-    .hc-banner { position: fixed; right: 16px; bottom: 16px; left: 16px; z-index: 780; max-width: 360px; margin-left: auto;
+    .hc-banner { position: fixed; right: 16px; bottom: 84px; left: 16px; z-index: 780; max-width: 360px; margin-left: auto;
       padding: 14px 16px; border-radius: 16px;
       background: #ffffff; color: #3d3d3d; border: 1px solid #eeeeee; box-shadow: 0 8px 32px rgba(0,0,0,0.12);
       font-family: var(--halaska-sans, 'Geist'), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -96,7 +96,8 @@
       .hc-btn--solid:hover { background: light-dark(#000000, #ffffff); }
     }
     /* Below 1100px the centred action bar reaches under the banner: sit above it. */
-    @media (max-width: 1099px) { .hc-banner { bottom: 84px; } }
+    /* Sits above the feedback button (bottom right) and, on narrow screens, above the raised action bar. */
+    @media (max-width: 900px) { .hc-banner { bottom: 144px; } }
   </style>
 </head>
 <body>
@@ -119,5 +120,7 @@
   })();
   </script>
   <script type="module" src="/src/main.jsx"></script>
+  <!-- Feedback widget (Sayso): a launcher in the bottom right corner -->
+  <script src="https://app.hellosayso.com/w/v1.js" data-key="pk_OEK8hFyYWs1pmrw7EU1TCiHV" async></script>
 </body>
 </html>

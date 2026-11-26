@@ -95,8 +95,8 @@ export function FloatingCopy({ target }) {
   const half = (on) => ({ width: thumb + pad, height: thumb + pad * 2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: on ? barTextActive : barText, position: "relative", zIndex: 1, transition: "color 0.2s ease" });
 
   return (
-    <div ref={rootRef} role="toolbar" aria-label="Page actions" style={{
-      position: "fixed", bottom: 20, zIndex: 800, maxWidth: "calc(100vw - 24px)", boxSizing: "border-box",
+    <div ref={rootRef} role="toolbar" aria-label="Page actions" className="site-bar" style={{
+      position: "fixed", zIndex: 800, maxWidth: "calc(100vw - 24px)", boxSizing: "border-box",
       left: anchor != null ? anchor : "50%", transform: anchor != null ? "none" : "translateX(-50%)",
       display: "flex", alignItems: "center", gap: 0, padding: 6, borderRadius: menuOpen ? 999 : rad.md,
       background: barBg, border: `1px solid ${barBorder}`, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",

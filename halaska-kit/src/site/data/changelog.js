@@ -3,7 +3,7 @@ export const VERSION = "1.1.0";
 export const CHANGELOG = [
   { date: "2026-11-19", title: "Board screen and Send feedback", items: [
     "A new Board example screen: an agent's weekly review laid out as groups of cards, with drafts arriving as the agent writes them and a composer floating over the work. It replaces the Canvas screen, which has been retired.",
-    "A Send feedback link in the sidebar and the footer opens a short form. Tell us which component or pattern you are missing, or what did not work. Leave an email only if you would like a reply.",
+    "Send feedback: a Feedback button in the bottom right corner of every page, and a Send feedback link in the sidebar. Tell us which component or pattern you are missing, or what did not work.",
   ] },
   { date: "2026-11-16", title: "Styles reach every component", items: [
     "Chips, tags, status badges and other pill shapes now follow the corner style: fully round in Round, a small corner in Soft and Sharp.",

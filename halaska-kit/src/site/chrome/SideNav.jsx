@@ -14,6 +14,10 @@ import { freshness } from "../data/components/index.js";
 import { TagPill, tagTone } from "../ui/bits";
 
 export const REPO_URL = "https://github.com/Halaska-Studio/ui";
+// The feedback dialog (Sayso). The widget script in index.html opens it for
+// any element carrying data-sayso-open; this key picks the dialog widget
+// rather than the launcher in the corner.
+export const FEEDBACK_DIALOG_KEY = "pk_fAMe1CIIVhAvl8UxVQcmvc7z";
 
 function NavLink({ to, children, active, pal, right }) {
   const [hover, setHover] = useState(false);
@@ -57,7 +61,7 @@ function Accordion({ id, title, count, open, onToggle, pal, children }) {
 const sectionOf = (path) => (path.startsWith("/screens") ? "screens" : path.startsWith("/patterns") ? "patterns" : path.startsWith("/components") ? "components" : path.startsWith("/docs") || path.startsWith("/styles") || path.startsWith("/changelog") ? "start" : null);
 
 export function SideNav({ onNavigate, onCollapse }) {
-  const { theme, setSearch, setFeedback, gate, activeId } = useSite();
+  const { theme, setSearch, gate, activeId } = useSite();
   const pal = usePal(theme);
   const { path } = useLocation();
   // Screens start open on the landing page (there are few); elsewhere the current section opens.
@@ -121,7 +125,7 @@ export function SideNav({ onNavigate, onCollapse }) {
         </Accordion>
       </div>
 
-      <button type="button" onClick={() => { setFeedback({ placement: "nav" }); onNavigate?.(); }} onMouseEnter={() => setFbHover(true)} onMouseLeave={() => setFbHover(false)}
+      <button type="button" data-sayso-open data-sayso-key={FEEDBACK_DIALOG_KEY} onClick={() => onNavigate?.()} onMouseEnter={() => setFbHover(true)} onMouseLeave={() => setFbHover(false)}
         style={{ ...interactiveBase, display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "8px 10px", marginTop: 16, borderRadius: rad.sm, textAlign: "left", background: "transparent", ...tokens.type.sm, color: fbHover ? pal.text : pal.textSecondary }}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.6A8 8 0 1 1 20.5 11.5Z" /></svg>
         Send feedback

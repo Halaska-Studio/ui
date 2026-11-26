@@ -116,3 +116,15 @@ body { -webkit-font-smoothing: antialiased; }
 @media (max-width: 700px) { .tone-row { grid-template-columns: repeat(9, minmax(0, 1fr)); row-gap: 14px; } }
 .roles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 700px) { .roles { grid-template-columns: minmax(0, 1fr); } }
+
+/* The feedback widget's button sits in the bottom right corner (20px in,
+   about 100 by 48). On narrow screens the action bar would run under it, so
+   the bar, the mobile menu, the toast and the footer's clearance move up. */
+.site-bar { bottom: 20px; }
+.site-toast { bottom: 84px; }
+@media (max-width: 900px) {
+  .site-bar { bottom: 80px; }
+  .site-toast { bottom: 144px; }
+  .site-menu { bottom: 144px; }
+  .site-footer { padding-bottom: 184px !important; }
+}

@@ -18,7 +18,7 @@ const store = {
 };
 export const hasSubscribed = () => store.get(SUBSCRIBED_KEY) === "1";
 
-export const track = (event, params) => {
+const track = (event, params) => {
   try {
     window.gtag?.("event", event, params);               // GA4, via the Google tag inside GTM
     window.dataLayer?.push({ event, ...(params || {}) }); // lets GTM fire X / Google Ads pixels on kit_prompt_copy and kit_signup
@@ -265,8 +265,8 @@ export function GateToast() {
   const pal = usePal(theme === "dark" ? "light" : "dark");
   if (!gate.toast) return null;
   return (
-    <div role="status" style={{
-      position: "fixed", left: "50%", bottom: 84, transform: "translateX(-50%)", zIndex: 1100,
+    <div role="status" className="site-toast" style={{
+      position: "fixed", left: "50%", transform: "translateX(-50%)", zIndex: 1100,
       padding: "10px 16px", borderRadius: tokens.radius.pill, background: pal.bg, color: pal.text,
       ...tokens.type.sm, fontFamily: tokens.font.sans, boxShadow: "0 8px 32px rgba(0,0,0,0.3)", whiteSpace: "nowrap", maxWidth: "calc(100vw - 32px)",
       animation: `halaska-step-in ${motion.normal} ${motion.emphasized} both`,

@@ -9,7 +9,6 @@ import { SideNav } from "./chrome/SideNav";
 import { Footer } from "./chrome/Footer";
 import { FloatingCopy } from "./chrome/FloatingCopy";
 import { Search } from "./chrome/Search";
-import { FeedbackModal } from "./chrome/Feedback";
 import { patternBySlug } from "./registry";
 import { screenBySlug } from "./data/screens.js";
 import { Landing } from "./pages/Landing";
@@ -105,7 +104,6 @@ export default function App() {
   const [theme, setThemeState] = useState(() => (stored("halaska:theme", null) === "dark" ? "dark" : "light"));
   const [brand, setBrandState] = useState(storedBrand);
   const [search, setSearch] = useState(false);
-  const [feedback, setFeedback] = useState(null); // { placement } while the Send feedback dialog is open
   const [drawer, setDrawer] = useState(false);
   const [activeId, setActiveId] = useState(null); // the index block in view, for the nav highlight
   const [navOpen, setNavOpenState] = useState(() => stored("halaska:nav", "open") !== "closed");
@@ -115,7 +113,7 @@ export default function App() {
   useEffect(() => { injectStyles(); redirectLegacyHash(); }, []);
   const setTheme = (t) => { setThemeState(t); keep("halaska:theme", t); };
   const setBrand = (patch) => setBrandState((b) => { const next = { ...b, ...patch }; keep("halaska:brand", JSON.stringify(next)); return next; });
-  const site = useMemo(() => ({ theme, setTheme, brand, setBrand, search, setSearch, feedback, setFeedback, gate, menuOpen: drawer, setMenuOpen: setDrawer, activeId, setActiveId }), [theme, brand, search, feedback, gate, drawer, activeId]);
+  const site = useMemo(() => ({ theme, setTheme, brand, setBrand, search, setSearch, gate, menuOpen: drawer, setMenuOpen: setDrawer, activeId, setActiveId }), [theme, brand, search, gate, drawer, activeId]);
   const { page, landing, target } = route(path);
   return (
     <SiteContext.Provider value={site}>
@@ -134,7 +132,6 @@ export default function App() {
             <FloatingCopy target={target} />
             <GateToast />
             <GateModal />
-            <FeedbackModal />
             <Search />
           </Shell>
         </ThemeProvider>
