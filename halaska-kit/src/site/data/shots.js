@@ -12,8 +12,8 @@
 // Fill in `post` with the X link after posting. See docs/social-shots.md.
 export const SHOTS = [
   {
-    id: "adjust-with-claude", lab: true,
-    title: "Adjust with Claude",
+    id: "refine-with-chat", lab: true,
+    title: "Refine with chat",
     blurb: "A customer satisfaction card you change by talking to it. Ask for the past 3 months, just the paid plans, then paid against free, and the chart answers in place.",
     added: "2026-12-02", post: null,
   },

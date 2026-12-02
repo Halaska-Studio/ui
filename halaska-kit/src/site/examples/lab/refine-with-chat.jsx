@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ThinkingIndicator, usePal, useThemeContext, tokens } from "../../kit";
 
-export const usage = `import { AdjustWithClaude } from "./adjust-with-claude";
+export const usage = `import { RefineWithChat } from "./refine-with-chat";
 
 // A customer satisfaction card you change by talking to it. Ask for a range or a
 // segment, or to compare segments, and the chart answers in place.
-<AdjustWithClaude />`;
+<RefineWithChat />`;
 
 // ── Data: 90 days of CSAT for paid and free plans, the same on every load ──
 const DAYS = 90;
@@ -89,8 +89,8 @@ const SCRIPT = ["Show me the past 3 months", "Just the customers on paid plans",
 const START = { days: 14, segment: "all" };
 const SEGMENT_LABEL = { all: "All customers", paid: "Paid plans", free: "Free plan" };
 
-// @example Adjust with Claude | A customer satisfaction card you change by talking to it: a range, a segment, or paid against free.
-export function AdjustWithClaude() {
+// @example Refine with chat | A customer satisfaction card you change by talking to it: a range, a segment, or paid against free.
+export function RefineWithChat() {
   const pal = usePal(useThemeContext());
   const [s, setS] = useState(START);
   const [draft, setDraft] = useState("");
@@ -240,7 +240,7 @@ export function AdjustWithClaude() {
               ? <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, ...tokens.type.sm, color: pal.text, whiteSpace: "nowrap", overflow: "hidden" }} aria-live="polite">
                   {draft ? <span>{draft}</span> : <span style={{ color: pal.textTertiary }}>Listening…</span>}
                 </div>
-              : <input value={draft} onChange={(e) => { stop(); setDraft(e.target.value); }} onFocus={stop} placeholder="Say or type “Show me…”" aria-label="Ask Claude about this chart"
+              : <input value={draft} onChange={(e) => { stop(); setDraft(e.target.value); }} onFocus={stop} placeholder="Say or type “Show me…”" aria-label="Ask about this chart"
                   style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", ...tokens.type.sm, color: pal.text, fontFamily: tokens.font.sans }} />}
           <button type="button" onClick={mode === "listening" && !auto ? () => speech.current?.stop() : listen} aria-label={mode === "listening" ? "Stop listening" : "Talk"} aria-pressed={mode === "listening"} style={{
             width: mode === "listening" ? 40 : 30, height: 30, borderRadius: 6, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center",
