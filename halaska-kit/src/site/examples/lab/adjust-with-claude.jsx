@@ -172,7 +172,7 @@ export function AdjustWithClaude() {
         <div style={{ display: "flex", alignItems: "center", gap: 20, height: 56 }}>
           <span style={{ fontSize: 44, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{Math.round(shown * 100)}<span style={{ fontSize: 22, marginLeft: 2, letterSpacing: 0 }}>%</span></span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text }}>Customers satisfied</div>
+            <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text }}>Customer satisfaction</div>
             <div key={`${s.days}-${s.segment}`} style={{ ...tokens.type.xs, color: pal.textSecondary, marginTop: 7, whiteSpace: "nowrap", animation: "halaska-blur-in 0.4s ease-out both" }}>
               {compare
                 ? <>Paid · <span style={{ color: freeColor }}>free {Math.round(shownFree * 100)}%</span> · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>
@@ -193,7 +193,7 @@ export function AdjustWithClaude() {
 
         {/* Chart: a column of dots per day or week. Compared, each splits into paid and free. */}
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", marginTop: 12, overflow: "visible" }} role="img"
-          aria-label={`Share of customers satisfied, ${SEGMENT_LABEL[s.segment] || "paid against free"}, last ${s.days} days`}>
+          aria-label={`Customer satisfaction, ${SEGMENT_LABEL[s.segment] || "paid against free"}, last ${s.days} days`}>
           {Array.from({ length: MAX_COLS }, (_, i) => {
             const on = i < n, c = cols[Math.min(i, n - 1)];
             const cx = on ? colX(i) : W - padX;
