@@ -14,7 +14,7 @@ export const SHOTS = [
   {
     id: "adjust-with-claude", lab: true,
     title: "Adjust with Claude",
-    blurb: "Ask the chart for a range, a grain or a comparison in plain words, and it morphs to the answer.",
+    blurb: "A customer rating card you change by asking. Compare with competitors, ask why a day dipped, or widen the range, and the chart answers in place.",
     added: "2026-12-02", post: null,
   },
 ];
