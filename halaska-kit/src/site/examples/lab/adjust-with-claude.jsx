@@ -161,14 +161,14 @@ export function AdjustWithClaude() {
   };
 
   return (
-    <div style={{ width: 360, maxWidth: "100%", height: 336, padding: "24px 24px 18px", boxSizing: "border-box", borderRadius: 10, background: pal.bgElevated, boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px rgba(0,0,0,0.04)`, fontFamily: tokens.font.sans, display: "flex", flexDirection: "column" }}>
+    <div style={{ width: 360, maxWidth: "100%", height: 368, padding: "34px 24px 18px", boxSizing: "border-box", borderRadius: 10, background: pal.bgElevated, boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px rgba(0,0,0,0.04)`, fontFamily: tokens.font.sans, display: "flex", flexDirection: "column" }}>
       <style>{`
         @keyframes awc-wave { 0%, 100% { transform: scaleY(0.25) } 50% { transform: scaleY(1) } }
         @media (prefers-reduced-motion: reduce) { .awc * { transition: none !important; animation: none !important } }
       `}</style>
       <div className="awc" style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {/* Score */}
-        <div style={{ display: "flex", alignItems: "center", gap: 18, height: 56 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, height: 56 }}>
           <span style={{ fontSize: 44, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{Math.round(shown * 100)}<span style={{ fontSize: 22, marginLeft: 2, letterSpacing: 0 }}>%</span></span>
           <div style={{ minWidth: 0 }}>
             <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text }}>Customers satisfied</div>
@@ -181,7 +181,7 @@ export function AdjustWithClaude() {
         </div>
 
         {/* Key: always the same height, so nothing below moves */}
-        <div style={{ display: "flex", gap: 14, height: 16, marginTop: 18, ...tokens.type.xs, color: pal.textTertiary }}>
+        <div style={{ display: "flex", gap: 14, height: 16, marginTop: 26, ...tokens.type.xs, color: pal.textTertiary }}>
           {[{ name: s.segment === "free" ? "Free plan" : compare || s.segment === "paid" ? "Paid plans" : "All customers", color: s.segment === "free" ? freeColor : pal.text, on: true },
             { name: "Free plan", color: freeColor, on: compare }].map((l, i) => (
             <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 6, opacity: l.on ? 1 : 0, transform: l.on ? "none" : "translateX(-4px)", transition: `all 0.4s ${ease}` }}>
