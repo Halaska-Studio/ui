@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Avatar, ListItem, Stack, StatusDot, Text } from "../../kit";
 
 export const usage = `import { StatusDot } from "./halaska-kit";
@@ -64,6 +65,33 @@ export function InAList() {
       <ListItem left={<Avatar name="Intercom" />} title="Intercom" subtitle="Synced 2 minutes ago" right={<StatusDot status="online" />} />
       <ListItem left={<Avatar name="Linear" />} title="Linear" subtitle="Token expired" right={<StatusDot status="error" />} />
       <ListItem left={<Avatar name="Stripe" />} title="Stripe" subtitle="Rate limited" right={<StatusDot status="busy" />} divider={false} />
+    </div>
+  );
+}
+
+// @example Agent status, live | Three agents change state on their own: working, done, failed and retrying. The dot and the label move together.
+export function AgentStatusLive() {
+  // Each agent walks its own script on a loop; a beat is 1.1 seconds.
+  const scripts = {
+    Alpha: [["accent", "Reading 42 threads"], ["accent", "Drafting replies"], ["online", "Done · 38 replies sent"], ["online", "Done · 38 replies sent"]],
+    Beta: [["accent", "Syncing Stripe"], ["error", "Rate limited"], ["busy", "Retrying in 3s"], ["accent", "Syncing Stripe"], ["online", "Synced"]],
+    Gamma: [["offline", "Idle"], ["accent", "Opening a Linear issue"], ["online", "Filed LIN-482"], ["offline", "Idle"]],
+  };
+  const [beat, setBeat] = useState(0);
+  useEffect(() => { const t = setInterval(() => setBeat((b) => b + 1), 1100); return () => clearInterval(t); }, []);
+  return (
+    <div style={{ width: 360 }}>
+      {Object.entries(scripts).map(([name, steps], i) => {
+        const [status, label] = steps[beat % steps.length];
+        return (
+          <ListItem key={name} divider={i < 2}
+            left={<Avatar name={name} />}
+            title={name}
+            subtitle={<span key={label} style={{ display: "inline-block", animation: "halaska-blur-in 0.35s ease-out both" }}>{label}</span>}
+            right={<StatusDot status={status} pulse={status === "accent"} size={10} label={label} />}
+          />
+        );
+      })}
     </div>
   );
 }

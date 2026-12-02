@@ -4,6 +4,8 @@
 // screen is always the code that ran.
 const componentModules = import.meta.glob("../examples/components/*.jsx");
 const componentRaw = import.meta.glob("../examples/components/*.jsx", { query: "?raw", import: "default" });
+const labModules = import.meta.glob("../examples/lab/*.jsx");
+const labRaw = import.meta.glob("../examples/lab/*.jsx", { query: "?raw", import: "default" });
 const patternModules = import.meta.glob("../examples/patterns/*.jsx");
 const patternRaw = import.meta.glob("../examples/patterns/*.jsx", { query: "?raw", import: "default" });
 
@@ -27,3 +29,4 @@ async function load(modules, raws, dir, slug) {
 export const loadComponentExamples = (slug) => load(componentModules, componentRaw, "components", slug);
 export const loadPatternExamples = (slug) => load(patternModules, patternRaw, "patterns", slug);
 export const hasComponentExamples = (slug) => !!componentModules[`../examples/components/${slug}.jsx`];
+export const loadLabExamples = (id) => load(labModules, labRaw, "lab", id);

@@ -10,6 +10,9 @@ import { loadComponentExamples } from "../ui/examples";
 import { PreviewFrame } from "../ui/PreviewFrame";
 import { PageHeader, Section, ChipLink, PrevNext, DetailLayout, Prose, TagPill } from "../ui/bits";
 import { AddToProject } from "../email/gate";
+import { LinkButton } from "../ui/LinkButton";
+import { shotFor, exampleAnchor } from "../data/shots";
+import { scrollToHash } from "../router";
 import { NotFound } from "./NotFound";
 
 const STATUS_LABEL = { match: "Matches shadcn/ui", partial: "Partial parity", halaska: "Halaska only" };
@@ -24,6 +27,8 @@ export function ComponentPage({ slug }) {
     loadComponentExamples(slug).then((d) => { if (live) setData(d || { usage: "", examples: [] }); });
     return () => { live = false; };
   }, [slug]);
+  // A link to one example lands before the examples have loaded; scroll once they are in.
+  useEffect(() => { const h = window.location.hash.slice(1); if (data && h) scrollToHash(h); }, [data]);
   if (!meta) return <NotFound />;
   const i = COMPONENTS.findIndex((c) => c.slug === slug);
   const rel = relations.components[slug] || { patterns: [], screens: [] };
@@ -53,13 +58,23 @@ export function ComponentPage({ slug }) {
       {rest.length > 0 && (
         <Section id="examples" title="Examples">
           <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-            {rest.map((ex) => (
-              <div key={ex.name} id={`ex-${ex.name.toLowerCase()}`}>
-                <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, margin: "0 0 4px" }}>{ex.title}</h3>
-                {ex.description && <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6 }}>{ex.description}</p>}
-                <PreviewFrame code={ex.code} minHeight={200}><ex.Component /></PreviewFrame>
-              </div>
-            ))}
+            {rest.map((ex) => {
+              const shot = shotFor(slug, ex.name);
+              const anchor = exampleAnchor(slug, ex);
+              return (
+                <div key={ex.name} id={anchor} style={{ scrollMarginTop: 28 }}>
+                  {/* The anchor this example had before, so older links still land here. */}
+                  <span id={`ex-${ex.name.toLowerCase()}`} aria-hidden="true" />
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px" }}>
+                    <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, margin: 0 }}>{ex.title}</h3>
+                    {shot && <TagPill tone="accent">Shot</TagPill>}
+                    <LinkButton path={`/components/${slug}#${anchor}`} label={`Copy link to ${ex.title}`} />
+                  </div>
+                  {ex.description && <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6 }}>{ex.description}</p>}
+                  <PreviewFrame code={ex.code} minHeight={shot ? 360 : 200} replay={!!shot}><ex.Component /></PreviewFrame>
+                </div>
+              );
+            })}
           </div>
         </Section>
       )}
