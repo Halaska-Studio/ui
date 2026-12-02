@@ -31,6 +31,7 @@ CLAUDE.md
 
 # licensed web font: deployed from the local folder, never published in the repo
 halaska-kit/public/fonts/FKRaster*
+halaska-kit/public/fonts/SuisseIntl*
 
 # npm package: generated from the kit on prepack
 halaska-kit/npm/dist/
