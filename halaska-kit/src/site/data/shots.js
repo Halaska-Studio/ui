@@ -12,21 +12,9 @@
 // Fill in `post` with the X link after posting. See docs/social-shots.md.
 export const SHOTS = [
   {
-    id: "delete-with-a-little-joy", component: "item", example: "DeleteWithJoy",
-    title: "Delete with a little joy",
-    blurb: "The row pops, a few sparks fly from the bin and the list closes the gap. Undo brings it back.",
-    added: "2026-12-02", post: null,
-  },
-  {
-    id: "agent-status-live", component: "status-dot", example: "AgentStatusLive",
-    title: "Agent status, live",
-    blurb: "Three agents change state on their own: working, done, failed and retrying. The dot and the label move together.",
-    added: "2026-12-02", post: null,
-  },
-  {
-    id: "thinking-then-answer", component: "thinking-indicator", example: "ThinkingThenAnswer",
-    title: "Thinking, then the answer",
-    blurb: "The agent says what it is doing at each step, then the answer streams in where the steps were.",
+    id: "adjust-with-claude", lab: true,
+    title: "Adjust with Claude",
+    blurb: "Ask the chart for a range, a grain or a comparison in plain words, and it morphs to the answer.",
     added: "2026-12-02", post: null,
   },
 ];

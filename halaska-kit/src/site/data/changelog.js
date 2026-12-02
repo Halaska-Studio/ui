@@ -3,7 +3,8 @@ export const VERSION = "1.1.0";
 export const CHANGELOG = [
   { date: "2026-12-02", title: "Shots, and a link to every example", items: [
     "Shots: a new page of small motion studies, as posted on X. Each one is live with its code and lives in the kit.",
-    "Three new shots: Delete with a little joy on Item, Agent status, live on Status Dot, and Thinking, then the answer on Thinking Indicator.",
+    "The Lab: one-off pieces that are not components yet, each on its own page. The first is Adjust with Claude, a chart you change by asking in plain words.",
+    "New examples: Delete with a little joy on Item, Agent status, live on Status Dot, and Thinking, then the answer on Thinking Indicator.",
     "Every example on a component page has its own link, made from its title, with a button that copies it. Older links still work.",
   ] },
   { date: "2026-11-19", title: "Board screen and Send feedback", items: [
