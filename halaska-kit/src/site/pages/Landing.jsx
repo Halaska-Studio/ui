@@ -19,6 +19,8 @@ import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
 
 const GAP = "clamp(72px, 10vw, 112px)";
+// Landing headline face: "suisse" (Suisse Int'l Medium) or "raster" (FK Raster Roman Compact). Styles in site.css.
+const HERO_FACE = "suisse";
 const usePalette = () => usePal(useSite().theme);
 
 function Eyebrow({ children }) {
@@ -359,7 +361,7 @@ export function Landing() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ color: pal.text }}><path d="M20 12 12 20M18.5 3.5 3.5 18.5" /></svg>
             Built on shadcn/ui
           </a>
-          <h1 className="hero-title" style={{ fontSize: "clamp(34px, 6.4vw, 56px)", color: pal.text, margin: 0 }}>
+          <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(34px, 6.4vw, 56px)", color: pal.text, margin: 0 }}>
             Make your AI prototype look designed.
           </h1>
           <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "20px 0 28px", maxWidth: 420 }}>

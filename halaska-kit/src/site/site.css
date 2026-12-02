@@ -1,8 +1,19 @@
-/* The studio's display face, for the landing headline only. Licensed, so the
-   file lives outside the repo and ships with the deploy. */
+/* The landing headline face. Both faces are licensed, so the files live outside
+   the repo (public/fonts is gitignored) and ship with the deploy from the local
+   folder.
+   Suisse Int'l Medium (Dec 2026, same face and tracking as halaska.com): licensed
+   to Halaska Pty Ltd by Swiss Typefaces; the EULA allows self-hosting on our own
+   domains with the supplied WOFF2 unchanged and not renamed.
+   FK Raster Roman Compact: the earlier face. To switch back, set HERO_FACE to
+   "raster" in pages/Landing.jsx. */
+@font-face { font-family: 'Suisse Intl Display'; src: url('/fonts/SuisseIntl-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: 'FK Raster Roman Compact'; src: url('/fonts/FKRasterRomanCompact-Smooth.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-.hero-title { font-family: 'FK Raster Roman Compact', var(--halaska-sans, 'Geist'), system-ui, sans-serif; font-weight: 400; letter-spacing: 0; line-height: 1.2; }
-@media (max-width: 620px) { .hero-title { line-height: 1.32; } }
+.hero-title[data-face="suisse"] { font-family: 'Suisse Intl Display', var(--halaska-sans, 'Geist'), system-ui, sans-serif; font-weight: 500; letter-spacing: -0.032em; line-height: 1.08; }
+.hero-title[data-face="raster"] { font-family: 'FK Raster Roman Compact', var(--halaska-sans, 'Geist'), system-ui, sans-serif; font-weight: 400; letter-spacing: 0; line-height: 1.2; }
+@media (max-width: 620px) {
+  .hero-title[data-face="suisse"] { line-height: 1.12; }
+  .hero-title[data-face="raster"] { line-height: 1.32; }
+}
 
 /* Layout and responsive rules for the site chrome only. Colours come from the
    kit's palette through CSS variables set on .site by App.jsx. */
