@@ -3,7 +3,7 @@ import { ThinkingIndicator, usePal, useThemeContext, tokens } from "../../kit";
 
 export const usage = `import { AdjustWithClaude } from "./adjust-with-claude";
 
-// A customer rating card you change by talking to it. Ask for a range or a
+// A customer satisfaction card you change by talking to it. Ask for a range or a
 // segment, or to compare segments, and the chart answers in place.
 <AdjustWithClaude />`;
 
@@ -14,7 +14,9 @@ const PAID = Array.from({ length: DAYS }, (_, i) => +(4.35 + Math.sin(i * 1.3) *
 const FREE = Array.from({ length: DAYS }, (_, i) => +(3.6 + Math.cos(i * 0.9) * 0.45 + (i / DAYS) * 0.15 - (i === DAYS - 3 ? 1.4 : 0)).toFixed(2));
 const PAID_N = Array.from({ length: DAYS }, (_, i) => 9 + ((i * 5) % 7));
 const FREE_N = Array.from({ length: DAYS }, (_, i) => 14 + ((i * 3) % 9));
-const SLOTS = 10; // dots per column: one per half star
+const SLOTS = 10; // dots per column: one per 10% of customers satisfied
+// CSAT: the share of responses rated 4 or 5 out of 5, from 0 to 1.
+const satisfied = (avg) => Math.min(0.98, Math.max(0.2, (avg - 2.2) / 2.6));
 const MAX_COLS = 30;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
@@ -24,7 +26,7 @@ function columns(days) {
   for (let end = DAYS; end > from; end -= step) {
     const start = Math.max(from, end - step), idx = Array.from({ length: end - start }, (_, k) => start + k);
     const pn = sum(idx.map((i) => PAID_N[i])), fn = sum(idx.map((i) => FREE_N[i]));
-    const paid = sum(idx.map((i) => PAID[i] * PAID_N[i])) / pn, free = sum(idx.map((i) => FREE[i] * FREE_N[i])) / fn;
+    const paid = satisfied(sum(idx.map((i) => PAID[i] * PAID_N[i])) / pn), free = satisfied(sum(idx.map((i) => FREE[i] * FREE_N[i])) / fn);
     const date = new Date(TODAY); date.setDate(date.getDate() - (DAYS - end));
     out.unshift({ paid, free, all: (paid * pn + free * fn) / (pn + fn), pn, fn, date });
   }
@@ -78,7 +80,7 @@ const SCRIPT = ["Show me the past 3 months", "Just the customers on paid plans",
 const START = { days: 14, segment: "all" };
 const SEGMENT_LABEL = { all: "All customers", paid: "Paid plans", free: "Free plan" };
 
-// @example Adjust with Claude | A CSAT card you change by talking to it: a range, a segment, or paid against free.
+// @example Adjust with Claude | A customer satisfaction card you change by talking to it: a range, a segment, or paid against free.
 export function AdjustWithClaude() {
   const pal = usePal(useThemeContext());
   const [s, setS] = useState(START);
@@ -150,7 +152,7 @@ export function AdjustWithClaude() {
   const freeColor = pal.accent;
 
   const dotColumn = (cx, v, color, visible, i, show) => {
-    const filled = Math.round(v * 2);
+    const filled = Math.round(v * SLOTS);
     return Array.from({ length: SLOTS }, (_, k) => (
       <circle key={k} cx={cx} cy={slotY(k)} r={r}
         fill={k < filled ? color : pal.bgMuted}
@@ -167,16 +169,12 @@ export function AdjustWithClaude() {
       <div className="awc" style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {/* Score */}
         <div style={{ display: "flex", alignItems: "center", gap: 18, height: 56 }}>
-          <span style={{ fontSize: 52, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{shown.toFixed(1)}</span>
+          <span style={{ fontSize: 52, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{Math.round(shown * 100)}<span style={{ fontSize: 28, marginLeft: 2, letterSpacing: 0 }}>%</span></span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: "flex", gap: 5 }} role="img" aria-label={`${score.toFixed(1)} out of 5`}>
-              {[1, 2, 3, 4, 5].map((k) => (
-                <span key={k} style={{ width: 10, height: 10, borderRadius: 5, background: shown >= k - 0.25 ? pal.text : pal.bgMuted, transition: "background 0.3s" }} />
-              ))}
-            </div>
+            <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text }}>Customers satisfied</div>
             <div key={`${s.days}-${s.segment}`} style={{ ...tokens.type.xs, color: pal.textSecondary, marginTop: 7, whiteSpace: "nowrap", animation: "halaska-blur-in 0.4s ease-out both" }}>
               {compare
-                ? <>Paid · <span style={{ color: freeColor }}>free {shownFree.toFixed(1)}</span> · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>
+                ? <>Paid · <span style={{ color: freeColor }}>free {Math.round(shownFree * 100)}%</span> · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>
                 : <>{SEGMENT_LABEL[s.segment]} · {responses.toLocaleString("en-US")} responses · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>}
             </div>
           </div>
@@ -194,12 +192,12 @@ export function AdjustWithClaude() {
 
         {/* Chart: a column of dots per day or week. Compared, each splits into paid and free. */}
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", marginTop: 12, overflow: "visible" }} role="img"
-          aria-label={`Customer rating, ${SEGMENT_LABEL[s.segment] || "paid against free"}, last ${s.days} days`}>
+          aria-label={`Share of customers satisfied, ${SEGMENT_LABEL[s.segment] || "paid against free"}, last ${s.days} days`}>
           {Array.from({ length: MAX_COLS }, (_, i) => {
             const on = i < n, c = cols[Math.min(i, n - 1)];
             const cx = on ? colX(i) : W - padX;
             const mainV = on ? c[key] : 0;
-            const low = on && !compare && mainV < 3;
+            const low = on && !compare && mainV < 0.6;
             const mainColor = s.segment === "free" ? freeColor : low ? pal.danger : pal.text;
             return (
               <g key={i}>
@@ -223,17 +221,20 @@ export function AdjustWithClaude() {
             ? <div style={{ flex: 1, animation: "halaska-fade-in 0.2s both" }}><ThinkingIndicator label="Updating the chart" size="sm" /></div>
             : mode === "listening"
               ? <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, ...tokens.type.sm, color: pal.text, whiteSpace: "nowrap", overflow: "hidden" }} aria-live="polite">
-                  <Wave color={pal.text} />{draft ? <span>{draft}</span> : <span style={{ color: pal.textTertiary }}>Listening</span>}
+                  {draft ? <span>{draft}</span> : <span style={{ color: pal.textTertiary }}>Listening…</span>}
                 </div>
               : <input value={draft} onChange={(e) => { stop(); setDraft(e.target.value); }} onFocus={stop} placeholder="Say or type “Show me…”" aria-label="Ask Claude about this chart"
                   style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", ...tokens.type.sm, color: pal.text, fontFamily: tokens.font.sans }} />}
           <button type="button" onClick={mode === "listening" && !auto ? () => speech.current?.stop() : listen} aria-label={mode === "listening" ? "Stop listening" : "Talk"} aria-pressed={mode === "listening"} style={{
-            width: 30, height: 30, borderRadius: 6, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center",
-            background: mode === "listening" ? pal.text : "transparent", color: mode === "listening" ? pal.bg : pal.textSecondary, transition: "background 0.2s, color 0.2s",
+            width: mode === "listening" ? 40 : 30, height: 30, borderRadius: 6, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center",
+            background: mode === "listening" ? pal.text : "transparent", color: mode === "listening" ? pal.bg : pal.textSecondary, transition: "background 0.2s, color 0.2s, width 0.25s",
           }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-            </svg>
+            {/* While it listens, the button itself shows the voice coming in */}
+            {mode === "listening" ? <Wave color={pal.bg} /> : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+              </svg>
+            )}
           </button>
         </form>
       </div>
