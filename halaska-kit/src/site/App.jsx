@@ -21,6 +21,8 @@ import { DocsTheming } from "./pages/DocsTheming";
 import { Styles } from "./pages/Styles";
 import { BRAND_DEFAULT } from "./ui/Branded";
 import { Changelog } from "./pages/Changelog";
+import { ShotsPage } from "./pages/Shots";
+import { LabPage } from "./pages/LabPage";
 import { NotFound } from "./pages/NotFound";
 import "./site.css";
 
@@ -39,6 +41,8 @@ function route(path) {
   if (a === "docs" && !b) return { page: <DocsInstall /> };
   if (a === "styles" && !b) return { page: <Styles /> };
   if (a === "changelog") return { page: <Changelog /> };
+  if (a === "shots" && !b) return { page: <ShotsPage /> };
+  if (a === "lab") return b ? { page: <LabPage slug={b} /> } : { page: <ShotsPage /> };
   return { page: <NotFound /> };
 }
 const patternTarget = (slug) => { const p = patternBySlug(slug); return p && { type: "pattern", slug: p.slug, title: p.title, component: p.component, desc: p.desc, useWhen: p.docs.useWhen }; };

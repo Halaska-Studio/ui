@@ -9,6 +9,11 @@
   ],
   "redirects": [
     {
+      "source": "/lab",
+      "destination": "/shots",
+      "permanent": false
+    },
+    {
       "source": "/screens/canvas",
       "destination": "/screens",
       "permanent": true
