@@ -88,9 +88,6 @@ export function AdjustWithClaude() {
   const [mode, setMode] = useState("idle"); // idle | listening | thinking
   const [auto, setAuto] = useState(true);
   const [round, setRound] = useState(0);
-  // Intro and outro: the dots rise in as a wave, and fade out before the loop restarts.
-  const [revealed, setRevealed] = useState(false);
-  const [wave, setWave] = useState(true);
   const timers = useRef([]);
   const speech = useRef(null);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
@@ -103,22 +100,17 @@ export function AdjustWithClaude() {
   };
   useEffect(() => {
     if (!auto) return;
-    setWave(true);
-    later(() => setRevealed(true), 150);
-    later(() => setWave(false), 1900);
-    let at = 2600;
+    let at = 1400;
     SCRIPT.forEach((line) => {
       later(() => { setDraft(""); setMode("listening"); }, at); at += 600;
       const words = line.split(" ");
       words.forEach((_, i) => { const v = words.slice(0, i + 1).join(" "); later(() => setDraft(v), at); at += 230; });
       at += 600; later(() => ask(line), at); at += 4200;
     });
-    at += 400;
-    later(() => { setWave(true); setRevealed(false); }, at);
-    later(() => setS(START), at + 1000);
-    later(() => setRound((r) => r + 1), at + 1400);
+    later(() => setS(START), at);
+    later(() => setRound((r) => r + 1), at + 2000);
   }, [auto, round]);
-  const stop = () => { if (auto) { timers.current.forEach(clearTimeout); timers.current = []; setAuto(false); setDraft(""); setMode("idle"); setWave(false); setRevealed(true); } };
+  const stop = () => { if (auto) { timers.current.forEach(clearTimeout); timers.current = []; setAuto(false); setDraft(""); setMode("idle"); } };
 
   // The mic uses the browser's speech recognition where there is one.
   const listen = () => {
@@ -159,18 +151,14 @@ export function AdjustWithClaude() {
   const ease = "cubic-bezier(0.2, 0, 0, 1)";
   const freeColor = pal.accent;
 
+  // When the data changes, the new fill sweeps across as a wave: left to right, bottom dot first.
   const dotColumn = (cx, v, color, visible, i, show) => {
     const filled = Math.round(v * SLOTS);
-    return Array.from({ length: SLOTS }, (_, k) => {
-      // In the wave, each column starts a beat after the one to its left, bottom dot first.
-      const d = wave ? (revealed ? i * 34 + k * 26 : i * 12 + k * 8) : 0;
-      return (
-        <circle key={k} cx={cx} cy={slotY(k)} r={r}
-          fill={k < filled ? color : pal.bgMuted}
-          style={{ opacity: visible && revealed ? 1 : 0, transform: revealed ? "none" : "translateY(10px)",
-            transition: `cx 0.6s ${ease} ${i * 10}ms, r 0.5s ${ease}, fill 0.35s ${show ? k * 22 : 0}ms, opacity ${revealed ? 0.5 : 0.35}s ${ease} ${d}ms, transform 0.6s ${ease} ${d}ms` }} />
-      );
-    });
+    return Array.from({ length: SLOTS }, (_, k) => (
+      <circle key={k} cx={cx} cy={slotY(k)} r={r}
+        fill={k < filled ? color : pal.bgMuted}
+        style={{ opacity: visible ? 1 : 0, transition: `cx 0.6s ${ease} ${i * 10}ms, r 0.5s ${ease}, fill 0.4s ${ease} ${show ? i * 16 + k * 14 : 0}ms, opacity 0.35s ${ease} ${i * 12}ms` }} />
+    ));
   };
 
   return (
