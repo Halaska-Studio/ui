@@ -75,10 +75,10 @@ function Wave({ color }) {
   );
 }
 
-// A quiet label chip. Its text blurs in when it changes.
+// A quiet outline chip: it labels, it is not a control. Its text blurs in when it changes.
 function Chip({ pal, k, icon, children }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 20, padding: "0 7px", borderRadius: 5, background: pal.bgMuted, color: pal.textSecondary, ...tokens.type.xs, lineHeight: "20px", whiteSpace: "nowrap" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 20, padding: "0 7px", borderRadius: 5, boxShadow: `inset 0 0 0 1px ${pal.border}`, color: pal.textSecondary, ...tokens.type.xs, lineHeight: "20px", whiteSpace: "nowrap" }}>
       {icon}<span key={k} style={{ animation: "halaska-blur-in 0.4s ease-out both" }}>{children}</span>
     </span>
   );
