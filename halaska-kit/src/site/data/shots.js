@@ -14,7 +14,7 @@ export const SHOTS = [
   {
     id: "adjust-with-claude", lab: true,
     title: "Adjust with Claude",
-    blurb: "A customer rating card you change by asking. Compare with competitors, ask why a day dipped, or widen the range, and the chart answers in place.",
+    blurb: "A customer rating card you change by talking to it. Ask for the past 3 months, just the paid plans, then paid against free, and the chart answers in place.",
     added: "2026-12-02", post: null,
   },
 ];

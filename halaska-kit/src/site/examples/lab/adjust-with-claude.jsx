@@ -3,42 +3,49 @@ import { ThinkingIndicator, usePal, useThemeContext, tokens } from "../../kit";
 
 export const usage = `import { AdjustWithClaude } from "./adjust-with-claude";
 
-// A customer rating card you change by asking. Compare with competitors,
-// ask why a day dipped, or widen the range, and the chart answers in place.
+// A customer rating card you change by talking to it. Ask for a range or a
+// segment, or to compare segments, and the chart answers in place.
 <AdjustWithClaude />`;
 
-// ── Data: 30 days of CSAT, the same on every load. Today is a Wednesday. ──
-const DAYS = 30;
-const WEEKDAYS = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
-const DIP = DAYS - 3; // this week's Monday: a checkout outage
-const YOU = Array.from({ length: DAYS }, (_, i) => (i === DIP ? 2.1 : +(4.15 + Math.sin(i * 1.3) * 0.35 + (i / DAYS) * 0.4).toFixed(2)));
-const RIVALS = [
-  { name: "Northwind", scores: Array.from({ length: DAYS }, (_, i) => +(4.05 + Math.sin(i * 0.7 + 1) * 0.18).toFixed(2)) },
-  { name: "Acme", scores: Array.from({ length: DAYS }, (_, i) => +(3.55 + Math.cos(i * 0.5) * 0.22).toFixed(2)) },
-];
-const RESPONSES = Array.from({ length: DAYS }, (_, i) => 24 + ((i * 7) % 13));
-const SLOTS = 10; // dots per day: one per half star
-const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+// ── Data: 90 days of CSAT for paid and free plans, the same on every load ──
+const DAYS = 90;
+const TODAY = new Date(2026, 11, 2);
+const PAID = Array.from({ length: DAYS }, (_, i) => +(4.35 + Math.sin(i * 1.3) * 0.3 + (i / DAYS) * 0.25).toFixed(2));
+const FREE = Array.from({ length: DAYS }, (_, i) => +(3.6 + Math.cos(i * 0.9) * 0.45 + (i / DAYS) * 0.15 - (i === DAYS - 3 ? 1.4 : 0)).toFixed(2));
+const PAID_N = Array.from({ length: DAYS }, (_, i) => 9 + ((i * 5) % 7));
+const FREE_N = Array.from({ length: DAYS }, (_, i) => 14 + ((i * 3) % 9));
+const SLOTS = 10; // dots per column: one per half star
+const MAX_COLS = 30;
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+// The columns for a range: daily up to 30 days, weekly beyond.
+function columns(days) {
+  const from = DAYS - days, step = days > 30 ? 7 : 1, out = [];
+  for (let end = DAYS; end > from; end -= step) {
+    const start = Math.max(from, end - step), idx = Array.from({ length: end - start }, (_, k) => start + k);
+    const pn = sum(idx.map((i) => PAID_N[i])), fn = sum(idx.map((i) => FREE_N[i]));
+    const paid = sum(idx.map((i) => PAID[i] * PAID_N[i])) / pn, free = sum(idx.map((i) => FREE[i] * FREE_N[i])) / fn;
+    const date = new Date(TODAY); date.setDate(date.getDate() - (DAYS - end));
+    out.unshift({ paid, free, all: (paid * pn + free * fn) / (pn + fn), pn, fn, date });
+  }
+  return out;
+}
 
 // Reads a request in plain words. A real product sends it to Claude and gets
 // these settings back as a tool call.
 function interpret(text, s) {
-  const t = text.toLowerCase();
-  const next = { ...s, explain: false };
-  if (/competitor|compare|benchmark|vs/.test(t)) next.rivals = !/hide|remove|without/.test(t);
-  if (/why|dip|drop|low|monday/.test(t)) next.explain = true;
-  const n = t.match(/(\d+)\s*day/);
-  if (n) next.days = Math.max(7, Math.min(DAYS, Number(n[1])));
-  else if (/month/.test(t)) next.days = 30;
-  else if (/week/.test(t)) next.days = 7;
+  const t = text.toLowerCase(), next = { ...s };
+  const n = t.match(/(\d+|three|two|one|six)\s*(day|week|month)/);
+  if (n) {
+    const num = { one: 1, two: 2, three: 3, six: 6 }[n[1]] || Number(n[1]);
+    next.days = Math.max(7, Math.min(DAYS, num * (n[2] === "month" ? 30 : n[2] === "week" ? 7 : 1)));
+  } else if (/quarter/.test(t)) next.days = 90;
+  if (/compar|versus|vs\.?|against/.test(t) && /free|paid/.test(t)) next.segment = "compare";
+  else if (/paid|paying/.test(t)) next.segment = "paid";
+  else if (/free/.test(t)) next.segment = "free";
+  else if (/everyone|all customers|reset/.test(t)) next.segment = "all";
   return next;
 }
-const thinkingLabel = (text) => {
-  const t = text.toLowerCase();
-  if (/competitor|compare|benchmark/.test(t)) return "Pulling competitor benchmarks";
-  if (/why|dip|drop/.test(t)) return "Reading Monday's 40 responses";
-  return "Updating the range";
-};
 
 function useTween(value, ms = 700) {
   const [shown, setShown] = useState(value);
@@ -56,161 +63,178 @@ function useTween(value, ms = 700) {
   return shown;
 }
 
-// The script the demo plays by itself, for recording. Clicking the box stops it.
-const SCRIPT = ["Compare to my competitors", "Why did Monday dip?", "Show the last 30 days"];
-const START = { days: 7, rivals: false, explain: false };
+function Wave({ color }) {
+  return (
+    <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 2, height: 16 }}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} style={{ width: 2, height: 14, borderRadius: 1, background: color, transformOrigin: "center", animation: `awc-wave 0.9s ease-in-out ${i * 0.12}s infinite` }} />
+      ))}
+    </span>
+  );
+}
 
-// @example Adjust with Claude | A CSAT card you change by asking: compare with competitors, ask why a day dipped, or widen the range.
+// What the demo says by itself, for recording. Clicking the box or the mic stops it.
+const SCRIPT = ["Show me the past 3 months", "Just the customers on paid plans", "Compare that to the free plan"];
+const START = { days: 14, segment: "all" };
+const SEGMENT_LABEL = { all: "All customers", paid: "Paid plans", free: "Free plan" };
+
+// @example Adjust with Claude | A CSAT card you change by talking to it: a range, a segment, or paid against free.
 export function AdjustWithClaude() {
   const pal = usePal(useThemeContext());
   const [s, setS] = useState(START);
   const [draft, setDraft] = useState("");
-  const [thinking, setThinking] = useState(null);
+  const [mode, setMode] = useState("idle"); // idle | listening | thinking
   const [auto, setAuto] = useState(true);
   const [round, setRound] = useState(0);
   const timers = useRef([]);
+  const speech = useRef(null);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); speech.current?.abort?.(); }, []);
 
   const ask = (text) => {
-    if (!text.trim()) return;
-    setThinking(thinkingLabel(text));
-    later(() => { setS((x) => interpret(text, x)); setThinking(null); setDraft(""); }, 1300);
+    if (!text.trim()) { setMode("idle"); return; }
+    setMode("thinking");
+    later(() => { setS((x) => interpret(text, x)); setMode("idle"); setDraft(""); }, 1000);
   };
   useEffect(() => {
     if (!auto) return;
     let at = 1400;
     SCRIPT.forEach((line) => {
-      for (let i = 1; i <= line.length; i++) { const v = line.slice(0, i); later(() => setDraft(v), at); at += 48; }
-      at += 500; later(() => ask(line), at); at += 4200;
+      later(() => { setDraft(""); setMode("listening"); }, at); at += 600;
+      const words = line.split(" ");
+      words.forEach((_, i) => { const v = words.slice(0, i + 1).join(" "); later(() => setDraft(v), at); at += 230; });
+      at += 600; later(() => ask(line), at); at += 4200;
     });
     later(() => setS(START), at);
-    later(() => setRound((r) => r + 1), at + 2200);
+    later(() => setRound((r) => r + 1), at + 2000);
   }, [auto, round]);
-  const stop = () => { if (auto) { timers.current.forEach(clearTimeout); timers.current = []; setAuto(false); setDraft(""); setThinking(null); } };
+  const stop = () => { if (auto) { timers.current.forEach(clearTimeout); timers.current = []; setAuto(false); setDraft(""); setMode("idle"); } };
+
+  // The mic uses the browser's speech recognition where there is one.
+  const listen = () => {
+    stop();
+    const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!SR) { setMode("idle"); return; }
+    const rec = new SR(); speech.current = rec;
+    rec.interimResults = true; rec.lang = "en-US";
+    let said = "";
+    rec.onresult = (e) => { said = Array.from(e.results).map((r) => r[0].transcript).join(""); setDraft(said); };
+    rec.onend = () => ask(said);
+    rec.onerror = () => setMode("idle");
+    setDraft(""); setMode("listening"); rec.start();
+  };
 
   // ── What is on screen ──
-  const from = DAYS - s.days;
-  const days = YOU.slice(from);
-  const score = avg(days);
-  const prior = YOU.slice(Math.max(0, from - s.days), from);
-  const before = avg(prior.length ? prior : YOU.slice(0, 7));
-  const responses = RESPONSES.slice(from).reduce((a, b) => a + b, 0);
+  const cols = columns(s.days);
+  const n = cols.length;
+  const key = s.segment === "free" ? "free" : s.segment === "all" ? "all" : "paid";
+  const score = sum(cols.map((c) => c[key] * (key === "free" ? c.fn : key === "paid" ? c.pn : c.pn + c.fn))) / sum(cols.map((c) => (key === "free" ? c.fn : key === "paid" ? c.pn : c.pn + c.fn)));
+  const freeScore = sum(cols.map((c) => c.free * c.fn)) / sum(cols.map((c) => c.fn));
+  const responses = sum(cols.map((c) => (key === "free" ? c.fn : key === "paid" ? c.pn : c.pn + c.fn)));
   const shown = useTween(score);
+  const shownFree = useTween(freeScore);
+  const compare = s.segment === "compare";
 
-  // Chart geometry, in SVG units.
-  const W = 560, H = 176, top = 6, bottom = 146, padX = 14;
-  const x = (i) => padX + (i * (W - padX * 2)) / (s.days - 1);
+  // Chart geometry, in SVG units. The card never changes height.
+  const W = 380, H = 150, top = 4, bottom = 124, padX = 8;
+  const colX = (i) => padX + (n === 1 ? 0 : (i * (W - padX * 2)) / (n - 1));
+  const gap = Math.min(5, ((W - padX * 2) / Math.max(1, n - 1)) * 0.22);
   const slotY = (k) => bottom - (k / (SLOTS - 1)) * (bottom - top);
-  const y = (v) => slotY(v * 2 - 1);
-  const r = s.days > 14 ? 2.4 : 3.6;
+  const r = n > 14 ? 1.9 : 2.7;
   const label = (i) => {
-    const d = from + i;
-    if (s.days <= 7) return WEEKDAYS[(d + 70 - (DAYS - 1) + 6) % 7];
-    const ago = DAYS - 1 - d;
-    return ago % 7 === 0 ? (ago === 0 ? "Today" : `${ago}d`) : "";
+    const d = cols[i].date;
+    if (s.days <= 14) return i % 2 === n % 2 ? "" : d.toLocaleDateString("en-US", { weekday: "short" });
+    return d.getDate() <= 7 || i === n - 1 ? (i === n - 1 ? "Now" : d.toLocaleDateString("en-US", { month: "short" })) : "";
   };
   const ease = "cubic-bezier(0.2, 0, 0, 1)";
-  const focus = s.explain && DIP >= from;
+  const freeColor = pal.accent;
+
+  const dotColumn = (cx, v, color, visible, i, show) => {
+    const filled = Math.round(v * 2);
+    return Array.from({ length: SLOTS }, (_, k) => (
+      <circle key={k} cx={cx} cy={slotY(k)} r={r}
+        fill={k < filled ? color : pal.bgMuted}
+        style={{ opacity: visible ? 1 : 0, transition: `cx 0.6s ${ease} ${i * 10}ms, r 0.5s ${ease}, fill 0.35s ${show ? k * 22 : 0}ms, opacity 0.35s` }} />
+    ));
+  };
 
   return (
-    <div style={{ width: 600, maxWidth: "100%", padding: "28px 28px 20px", boxSizing: "border-box", borderRadius: 10, background: pal.bgElevated, boxShadow: `0 0 0 1px ${pal.borderSubtle}`, fontFamily: tokens.font.sans }}>
-      <style>{`@media (prefers-reduced-motion: reduce) { .awc * { transition: none !important; animation: none !important } }`}</style>
-      <div className="awc">
+    <div style={{ width: 420, maxWidth: "100%", height: 356, padding: "24px 24px 18px", boxSizing: "border-box", borderRadius: 10, background: pal.bgElevated, boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px rgba(0,0,0,0.04)`, fontFamily: tokens.font.sans, display: "flex", flexDirection: "column" }}>
+      <style>{`
+        @keyframes awc-wave { 0%, 100% { transform: scaleY(0.25) } 50% { transform: scaleY(1) } }
+        @media (prefers-reduced-motion: reduce) { .awc * { transition: none !important; animation: none !important } }
+      `}</style>
+      <div className="awc" style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {/* Score */}
-        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <span style={{ fontSize: 76, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{shown.toFixed(1)}</span>
-          <div>
-            <div style={{ display: "flex", gap: 6 }} role="img" aria-label={`${score.toFixed(1)} out of 5`}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <span key={n} style={{ width: 14, height: 14, borderRadius: 7, background: shown >= n - 0.25 ? pal.text : pal.bgMuted, transition: "background 0.3s" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 18, height: 56 }}>
+          <span style={{ fontSize: 56, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{shown.toFixed(1)}</span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: "flex", gap: 5 }} role="img" aria-label={`${score.toFixed(1)} out of 5`}>
+              {[1, 2, 3, 4, 5].map((k) => (
+                <span key={k} style={{ width: 10, height: 10, borderRadius: 5, background: shown >= k - 0.25 ? pal.text : pal.bgMuted, transition: "background 0.3s" }} />
               ))}
             </div>
-            <div key={s.days} style={{ ...tokens.type.sm, color: pal.textSecondary, marginTop: 8, animation: "halaska-blur-in 0.4s ease-out both" }}>
-              {score >= before ? "Up" : "Down"} from {before.toFixed(1)} · {responses} responses · last {s.days} days
+            <div key={`${s.days}-${s.segment}`} style={{ ...tokens.type.xs, color: pal.textSecondary, marginTop: 7, whiteSpace: "nowrap", animation: "halaska-blur-in 0.4s ease-out both" }}>
+              {compare
+                ? <>Paid · <span style={{ color: freeColor }}>free {shownFree.toFixed(1)}</span> · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>
+                : <>{SEGMENT_LABEL[s.segment]} · {responses.toLocaleString("en-US")} responses · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>}
             </div>
           </div>
         </div>
 
-        {/* Legend, once there is something to tell apart */}
-        <div style={{ display: "flex", gap: 18, height: s.rivals ? 18 : 0, marginTop: s.rivals ? 22 : 0, opacity: s.rivals ? 1 : 0, overflow: "hidden", transition: `all 0.45s ${ease}`, ...tokens.type.xs, color: pal.textSecondary }}>
-          {[{ name: "You", color: pal.text, solid: true }, { name: "Northwind", color: pal.accent }, { name: "Acme", color: pal.textTertiary }].map((l) => (
-            <span key={l.name} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              {l.solid
-                ? <span style={{ width: 6, height: 6, borderRadius: 3, background: l.color }} />
-                : <svg width="18" height="6" aria-hidden="true"><line x1="3" y1="3" x2="15" y2="3" stroke={l.color} strokeWidth="2.6" strokeLinecap="round" strokeDasharray="0 6" /></svg>}
-              {l.name}
+        {/* Key: always the same height, so nothing below moves */}
+        <div style={{ display: "flex", gap: 14, height: 16, marginTop: 18, ...tokens.type.xs, color: pal.textTertiary }}>
+          {[{ name: s.segment === "free" ? "Free plan" : compare || s.segment === "paid" ? "Paid plans" : "All customers", color: s.segment === "free" ? freeColor : pal.text, on: true },
+            { name: "Free plan", color: freeColor, on: compare }].map((l, i) => (
+            <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 6, opacity: l.on ? 1 : 0, transform: l.on ? "none" : "translateX(-4px)", transition: `all 0.4s ${ease}` }}>
+              <span style={{ width: 6, height: 6, borderRadius: 3, background: l.color, transition: "background 0.3s" }} />{l.name}
             </span>
           ))}
         </div>
 
-        {/* Chart: one column of dots per day, filled to the day's score */}
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", marginTop: 22, overflow: "visible" }} role="img"
-          aria-label={`Daily customer rating, last ${s.days} days${s.rivals ? ", with Northwind and Acme" : ""}`}>
-          {Array.from({ length: DAYS }, (_, i) => {
-            const on = i < s.days;
-            const v = on ? days[i] : 0;
-            const filled = Math.round(v * 2);
-            const low = on && v < 3;
-            const cx = on ? x(i) : W - padX;
+        {/* Chart: a column of dots per day or week. Compared, each splits into paid and free. */}
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", marginTop: 12, overflow: "visible" }} role="img"
+          aria-label={`Customer rating, ${SEGMENT_LABEL[s.segment] || "paid against free"}, last ${s.days} days`}>
+          {Array.from({ length: MAX_COLS }, (_, i) => {
+            const on = i < n, c = cols[Math.min(i, n - 1)];
+            const cx = on ? colX(i) : W - padX;
+            const mainV = on ? c[key] : 0;
+            const low = on && !compare && mainV < 3;
+            const mainColor = s.segment === "free" ? freeColor : low ? pal.danger : pal.text;
             return (
-              <g key={i} style={{ opacity: on ? (focus && !low ? 0.3 : 1) : 0, transition: "opacity 0.4s" }}>
-                {Array.from({ length: SLOTS }, (_, k) => (
-                  <circle key={k} cx={cx} cy={slotY(k)} r={r}
-                    fill={k < filled ? (low ? pal.danger : pal.text) : pal.bgMuted}
-                    style={{ transition: `cx 0.7s ${ease} ${i * 8}ms, r 0.5s ${ease}, fill 0.35s ${k * 25}ms` }} />
-                ))}
-                <text x={cx} y={H - 4} textAnchor="middle" fill={pal.textTertiary} fontSize={12}
-                  style={{ transition: `x 0.7s ${ease} ${i * 8}ms` }}>{on ? label(i) : ""}</text>
+              <g key={i}>
+                {dotColumn(compare ? cx - gap : cx, mainV, mainColor, on, i, true)}
+                {dotColumn(compare ? cx + gap : cx, on ? c.free : 0, freeColor, on && compare, i, compare)}
+                <text x={cx} y={H - 2} textAnchor="middle" fill={pal.textTertiary} fontSize={10.5}
+                  style={{ transition: `x 0.6s ${ease} ${i * 10}ms` }}>{on ? label(i) : ""}</text>
               </g>
             );
           })}
-          {/* Competitors: dotted lines drawn left to right */}
-          <defs>
-            <clipPath id="awc-reveal">
-              <rect x="0" y="-20" height={H + 40} width={W} style={{ transform: `scaleX(${s.rivals ? 1 : 0})`, transformOrigin: "0 0", transition: `transform 1.2s ${ease}` }} />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#awc-reveal)" style={{ opacity: focus ? 0.3 : 1, transition: "opacity 0.4s" }}>
-            {RIVALS.map((rv, n) => {
-              const color = n ? pal.textTertiary : pal.accent;
-              const pts = rv.scores.slice(from);
-              return (
-                <g key={rv.name}>
-                  <polyline fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeDasharray="0 6.5"
-                    points={pts.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
-                </g>
-              );
-            })}
-          </g>
         </svg>
 
-        {/* Claude's answer to "why" */}
-        <div style={{ display: "grid", gridTemplateRows: focus ? "1fr" : "0fr", transition: `grid-template-rows 0.45s ${ease}` }}>
-          <div style={{ overflow: "hidden" }}>
-            <div style={{ display: "flex", gap: 10, alignItems: "baseline", padding: "16px 0 2px", ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.5 }}>
-              <span style={{ width: 8, height: 8, borderRadius: 4, background: pal.danger, flexShrink: 0, transform: "translateY(-1px)" }} />
-              <span><span style={{ color: pal.text, fontWeight: tokens.weight.medium }}>Monday, 2.1.</span> Checkout was down for 3 hours. 31 of the 40 low scores mention payment failing.</span>
-            </div>
-          </div>
-        </div>
+        <div style={{ flex: 1 }} />
 
-        {/* Ask */}
+        {/* Ask: talk or type */}
         <form onSubmit={(e) => { e.preventDefault(); stop(); ask(draft); }} style={{
-          marginTop: 18, display: "flex", alignItems: "center", gap: 12, height: 40, padding: "0 6px 0 12px", borderRadius: 8,
-          background: pal.bg, boxShadow: `inset 0 0 0 1px ${thinking ? pal.textTertiary : pal.border}`, transition: "box-shadow 0.3s",
+          display: "flex", alignItems: "center", gap: 10, height: 38, padding: "0 4px 0 12px", borderRadius: 8,
+          background: pal.bg, boxShadow: `inset 0 0 0 1px ${mode === "idle" ? pal.border : pal.textTertiary}`, transition: "box-shadow 0.3s",
         }}>
-          <span aria-hidden="true" style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, color: pal.textTertiary, letterSpacing: "0.06em" }}>ASK</span>
-          {thinking
-            ? <div key={thinking} style={{ flex: 1, animation: "halaska-fade-in 0.2s both" }}><ThinkingIndicator label={thinking} size="sm" /></div>
-            : <input value={draft} onChange={(e) => { stop(); setDraft(e.target.value); }} onFocus={stop} placeholder="Compare, explain or change the range" aria-label="Ask Claude about this chart"
-                style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", ...tokens.type.sm, color: pal.text, fontFamily: tokens.font.sans }} />}
-          <button type="submit" aria-label="Send" disabled={!!thinking || !draft.trim()} style={{
-            height: 28, minWidth: 32, padding: "0 10px", borderRadius: 6, border: "none", cursor: draft.trim() ? "pointer" : "default",
-            ...tokens.type.xs, fontFamily: tokens.font.mono,
-            background: draft.trim() && !thinking ? pal.text : "transparent", color: draft.trim() && !thinking ? pal.bg : pal.textTertiary,
-            transition: "background 0.2s, color 0.2s",
-          }}>↵</button>
+          {mode === "thinking"
+            ? <div style={{ flex: 1, animation: "halaska-fade-in 0.2s both" }}><ThinkingIndicator label="Updating the chart" size="sm" /></div>
+            : mode === "listening"
+              ? <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, ...tokens.type.sm, color: pal.text, whiteSpace: "nowrap", overflow: "hidden" }} aria-live="polite">
+                  <Wave color={pal.text} />{draft ? <span>{draft}</span> : <span style={{ color: pal.textTertiary }}>Listening</span>}
+                </div>
+              : <input value={draft} onChange={(e) => { stop(); setDraft(e.target.value); }} onFocus={stop} placeholder="Say or type “Show me…”" aria-label="Ask Claude about this chart"
+                  style={{ flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", ...tokens.type.sm, color: pal.text, fontFamily: tokens.font.sans }} />}
+          <button type="button" onClick={mode === "listening" && !auto ? () => speech.current?.stop() : listen} aria-label={mode === "listening" ? "Stop listening" : "Talk"} aria-pressed={mode === "listening"} style={{
+            width: 30, height: 30, borderRadius: 6, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center",
+            background: mode === "listening" ? pal.text : "transparent", color: mode === "listening" ? pal.bg : pal.textSecondary, transition: "background 0.2s, color 0.2s",
+          }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+            </svg>
+          </button>
         </form>
       </div>
     </div>

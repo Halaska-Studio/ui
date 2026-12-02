@@ -46,7 +46,7 @@ function ShotBlock({ shot }) {
         <LinkButton path={shotPath(shot)} label={`Copy link to ${shot.title}`} text="Copy link" />
       </div>
       <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6, maxWidth: 520 }}>{shot.blurb}</p>
-      <PreviewFrame code={ex ? ex.code : undefined} minHeight={360} replay>
+      <PreviewFrame code={ex ? ex.code : undefined} minHeight={560} pad={56} replay>
         {ex ? <ex.Component /> : <Text size="sm" style={{ color: pal.textTertiary }}>{ex === false ? "This demo is missing." : "Loading"}</Text>}
       </PreviewFrame>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 10, ...tokens.type.xs, color: pal.textTertiary }}>
