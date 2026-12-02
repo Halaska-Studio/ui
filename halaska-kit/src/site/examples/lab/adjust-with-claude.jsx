@@ -169,7 +169,7 @@ export function AdjustWithClaude() {
       <div className="awc" style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {/* Score */}
         <div style={{ display: "flex", alignItems: "center", gap: 18, height: 56 }}>
-          <span style={{ fontSize: 52, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{Math.round(shown * 100)}<span style={{ fontSize: 28, marginLeft: 2, letterSpacing: 0 }}>%</span></span>
+          <span style={{ fontSize: 44, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{Math.round(shown * 100)}<span style={{ fontSize: 22, marginLeft: 2, letterSpacing: 0 }}>%</span></span>
           <div style={{ minWidth: 0 }}>
             <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text }}>Customers satisfied</div>
             <div key={`${s.days}-${s.segment}`} style={{ ...tokens.type.xs, color: pal.textSecondary, marginTop: 7, whiteSpace: "nowrap", animation: "halaska-blur-in 0.4s ease-out both" }}>
