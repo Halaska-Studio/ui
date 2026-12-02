@@ -75,6 +75,15 @@ function Wave({ color }) {
   );
 }
 
+// A quiet label chip. Its text blurs in when it changes.
+function Chip({ pal, k, icon, children }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 20, padding: "0 7px", borderRadius: 5, background: pal.bgMuted, color: pal.textSecondary, ...tokens.type.xs, lineHeight: "20px", whiteSpace: "nowrap" }}>
+      {icon}<span key={k} style={{ animation: "halaska-blur-in 0.4s ease-out both" }}>{children}</span>
+    </span>
+  );
+}
+
 // What the demo says by itself, for recording. Clicking the box or the mic stops it.
 const SCRIPT = ["Show me the past 3 months", "Just the customers on paid plans", "Compare that to the free plan"];
 const START = { days: 14, segment: "all" };
@@ -173,10 +182,13 @@ export function AdjustWithClaude() {
           <span style={{ fontSize: 44, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{Math.round(shown * 100)}<span style={{ fontSize: 22, marginLeft: 2, letterSpacing: 0 }}>%</span></span>
           <div style={{ minWidth: 0 }}>
             <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text }}>Customer satisfaction</div>
-            <div key={`${s.days}-${s.segment}`} style={{ ...tokens.type.xs, color: pal.textSecondary, marginTop: 7, whiteSpace: "nowrap", animation: "halaska-blur-in 0.4s ease-out both" }}>
-              {compare
-                ? <>Paid · <span style={{ color: freeColor }}>free {Math.round(shownFree * 100)}%</span> · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>
-                : <>{SEGMENT_LABEL[s.segment]} · {responses.toLocaleString("en-US")} responses · {s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</>}
+            {/* What the number covers: who, and over what time */}
+            <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+              <Chip pal={pal} k={s.segment}>{compare ? "Paid vs free" : SEGMENT_LABEL[s.segment]}</Chip>
+              <Chip pal={pal} k={s.days} icon={
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" />
+                </svg>}>{s.days > 30 ? `${Math.round(s.days / 30)} months` : `${s.days} days`}</Chip>
             </div>
           </div>
         </div>
@@ -184,11 +196,15 @@ export function AdjustWithClaude() {
         {/* Key: always the same height, so nothing below moves */}
         <div style={{ display: "flex", gap: 14, height: 16, marginTop: 26, ...tokens.type.xs, color: pal.textTertiary }}>
           {[{ name: s.segment === "free" ? "Free plan" : compare || s.segment === "paid" ? "Paid plans" : "All customers", color: s.segment === "free" ? freeColor : pal.text, on: true },
-            { name: "Free plan", color: freeColor, on: compare }].map((l, i) => (
+            { name: "Free plan", color: freeColor, on: compare, score: compare ? Math.round(shownFree * 100) : null }].map((l, i) => (
             <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 6, opacity: l.on ? 1 : 0, transform: l.on ? "none" : "translateX(-4px)", transition: `all 0.4s ${ease}` }}>
               <span style={{ width: 6, height: 6, borderRadius: 3, background: l.color, transition: "background 0.3s" }} />{l.name}
+              {l.score != null && <span style={{ color: l.color, fontVariantNumeric: "tabular-nums" }}>{l.score}%</span>}
             </span>
           ))}
+          <span key={`${s.days}-${s.segment}`} style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums", animation: "halaska-fade-in 0.4s ease-out both" }}>
+            {(compare ? sum(cols.map((c) => c.pn + c.fn)) : responses).toLocaleString("en-US")} responses
+          </span>
         </div>
 
         {/* Chart: a column of dots per day or week. Compared, each splits into paid and free. */}
