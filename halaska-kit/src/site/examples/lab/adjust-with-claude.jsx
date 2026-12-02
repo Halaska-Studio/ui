@@ -136,7 +136,7 @@ export function AdjustWithClaude() {
   const compare = s.segment === "compare";
 
   // Chart geometry, in SVG units. The card never changes height.
-  const W = 380, H = 150, top = 4, bottom = 124, padX = 8;
+  const W = 320, H = 140, top = 4, bottom = 118, padX = 8;
   const colX = (i) => padX + (n === 1 ? 0 : (i * (W - padX * 2)) / (n - 1));
   const gap = Math.min(5, ((W - padX * 2) / Math.max(1, n - 1)) * 0.22);
   const slotY = (k) => bottom - (k / (SLOTS - 1)) * (bottom - top);
@@ -159,7 +159,7 @@ export function AdjustWithClaude() {
   };
 
   return (
-    <div style={{ width: 420, maxWidth: "100%", height: 356, padding: "24px 24px 18px", boxSizing: "border-box", borderRadius: 10, background: pal.bgElevated, boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px rgba(0,0,0,0.04)`, fontFamily: tokens.font.sans, display: "flex", flexDirection: "column" }}>
+    <div style={{ width: 360, maxWidth: "100%", height: 336, padding: "24px 24px 18px", boxSizing: "border-box", borderRadius: 10, background: pal.bgElevated, boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px rgba(0,0,0,0.04)`, fontFamily: tokens.font.sans, display: "flex", flexDirection: "column" }}>
       <style>{`
         @keyframes awc-wave { 0%, 100% { transform: scaleY(0.25) } 50% { transform: scaleY(1) } }
         @media (prefers-reduced-motion: reduce) { .awc * { transition: none !important; animation: none !important } }
@@ -167,7 +167,7 @@ export function AdjustWithClaude() {
       <div className="awc" style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         {/* Score */}
         <div style={{ display: "flex", alignItems: "center", gap: 18, height: 56 }}>
-          <span style={{ fontSize: 56, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{shown.toFixed(1)}</span>
+          <span style={{ fontSize: 52, lineHeight: 0.9, fontWeight: 300, letterSpacing: "-0.045em", color: pal.text, fontVariantNumeric: "tabular-nums" }}>{shown.toFixed(1)}</span>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", gap: 5 }} role="img" aria-label={`${score.toFixed(1)} out of 5`}>
               {[1, 2, 3, 4, 5].map((k) => (

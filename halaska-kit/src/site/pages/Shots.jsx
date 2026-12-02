@@ -7,6 +7,7 @@ import { useSite, usePageMeta } from "../state";
 import { SHOTS, shotPath } from "../data/shots";
 import { componentBySlug } from "../data/components/index.js";
 import { loadComponentExamples, loadLabExamples } from "../ui/examples";
+import { Stage } from "../ui/Stage";
 import { PreviewFrame, useInView } from "../ui/PreviewFrame";
 import { PageHeader, ChipLink, TagPill, DetailLayout } from "../ui/bits";
 import { LinkButton } from "../ui/LinkButton";
@@ -46,8 +47,8 @@ function ShotBlock({ shot }) {
         <LinkButton path={shotPath(shot)} label={`Copy link to ${shot.title}`} text="Copy link" />
       </div>
       <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6, maxWidth: 520 }}>{shot.blurb}</p>
-      <PreviewFrame code={ex ? ex.code : undefined} minHeight={560} pad={56} replay>
-        {ex ? <ex.Component /> : <Text size="sm" style={{ color: pal.textTertiary }}>{ex === false ? "This demo is missing." : "Loading"}</Text>}
+      <PreviewFrame code={ex ? ex.code : undefined} minHeight={0} flush canvas={false} replay>
+        <Stage>{ex ? <ex.Component /> : <Text size="sm" style={{ color: pal.textTertiary }}>{ex === false ? "This demo is missing." : "Loading"}</Text>}</Stage>
       </PreviewFrame>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 10, ...tokens.type.xs, color: pal.textTertiary }}>
         {comp && <ChipLink to={shotPath(shot)}>{comp.name} in the kit</ChipLink>}
