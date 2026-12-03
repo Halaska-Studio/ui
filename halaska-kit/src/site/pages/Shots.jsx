@@ -48,7 +48,7 @@ function ShotBlock({ shot }) {
       </div>
       <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6, maxWidth: 520 }}>{shot.blurb}</p>
       <PreviewFrame code={ex ? ex.code : undefined} minHeight={0} flush canvas={false} replay>
-        <Stage>{ex ? <ex.Component /> : <Text size="sm" style={{ color: pal.textTertiary }}>{ex === false ? "This demo is missing." : "Loading"}</Text>}</Stage>
+        <Stage ratio={shot.ratio}>{ex ? <ex.Component /> : <Text size="sm" style={{ color: pal.textTertiary }}>{ex === false ? "This demo is missing." : "Loading"}</Text>}</Stage>
       </PreviewFrame>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 10, ...tokens.type.xs, color: pal.textTertiary }}>
         {comp && <ChipLink to={shotPath(shot)}>{comp.name} in the kit</ChipLink>}

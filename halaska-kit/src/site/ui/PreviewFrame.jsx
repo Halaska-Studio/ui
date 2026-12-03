@@ -8,6 +8,7 @@ import { CodeBlock, CopyButton } from "./CodeBlock";
 import { loadComponentExamples } from "./examples";
 import { FRAME_RADIUS } from "./bits";
 import { Branded, BRAND_COLORS, DEFAULT_SWATCH } from "./Branded";
+import { STAGE_RATIO, stageColor } from "./Stage";
 
 export function useInView(margin = "400px") {
   const ref = useRef(null);
@@ -52,17 +53,22 @@ function ToolButton({ children, label, active, onClick, pal, width = 28 }) {
 // The canvas the content sits on. It renders inside the brand style, so its
 // surface, and the housing card, come from the brand's palette.
 const SCALED_MD = rad.md;
-function FrameCanvas({ theme, minHeight, align, pad, housed, toolbar, canvas, flush, narrow, run, seen, children: body }) {
+function FrameCanvas({ theme, minHeight, align, pad, housed, toolbar, canvas, flush, narrow, run, seen, stage, children: body }) {
   const pal = usePal(theme);
+  // The stage: the shots' framing (see Stage.jsx) for component previews. A flat
+  // field in the Halaska tile colour at 4:3, the piece centred with room around
+  // it. A taller piece still grows the frame rather than being clipped.
+  const staged = stage && !housed && !flush && !narrow;
   return (
     <div style={{
+      ...(staged ? { aspectRatio: stage === true ? STAGE_RATIO : stage } : null),
       position: "relative", minHeight, display: "flex", justifyContent: "center",
       alignItems: housed ? "stretch" : align === "top" ? "flex-start" : "center",
-      padding: flush ? 0 : housed ? `0 min(${pad}px, 4.5vw) min(${pad}px, 4.5vw)` : `min(${pad}px, 4.5vw)`,
+      padding: flush ? 0 : housed ? `0 min(${pad}px, 4.5vw) min(${pad}px, 4.5vw)` : staged ? "min(48px, 6vw)" : `min(${pad}px, 4.5vw)`,
       // Not clipped, so menus and popovers opened inside a preview can overflow the frame.
       borderRadius: toolbar ? `0 0 ${FRAME_RADIUS - 1}px ${FRAME_RADIUS - 1}px` : FRAME_RADIUS - 1,
-      backgroundColor: canvas ? pal.bgSubtle : pal.bg, color: pal.text, fontFamily: tokens.font.sans,
-      backgroundImage: canvas ? `radial-gradient(${theme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.045)"} 1px, transparent 1px)` : "none",
+      backgroundColor: staged ? stageColor(theme) : canvas ? pal.bgSubtle : pal.bg, color: pal.text, fontFamily: tokens.font.sans,
+      backgroundImage: canvas && !staged ? `radial-gradient(${theme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.045)"} 1px, transparent 1px)` : "none",
       backgroundSize: "18px 18px",
       transition: `background-color ${motion.smooth} ${motion.easeInOut}`,
     }}>
@@ -86,7 +92,7 @@ function FrameCanvas({ theme, minHeight, align, pad, housed, toolbar, canvas, fl
 
 export function PreviewFrame({
   children, code, title, minHeight = 240, align = "center", pad = 32, housed = false,
-  replay = false, toolbar = true, canvas = true, flush = false, style: sp,
+  replay = false, toolbar = true, canvas = true, flush = false, stage = false, style: sp,
 }) {
   const site = useSite();
   const [tab, setTab] = useState("preview");
@@ -142,7 +148,7 @@ export function PreviewFrame({
       ) : (
         <Branded color={localColor}>
           <ThemeProvider theme={theme}>
-            <FrameCanvas theme={theme} minHeight={minHeight} align={align} pad={pad} housed={housed} toolbar={toolbar} canvas={canvas} flush={flush} narrow={narrow} run={run} seen={seen}>{body}</FrameCanvas>
+            <FrameCanvas theme={theme} minHeight={minHeight} align={align} pad={pad} housed={housed} toolbar={toolbar} canvas={canvas} flush={flush} narrow={narrow} run={run} seen={seen} stage={stage}>{body}</FrameCanvas>
           </ThemeProvider>
         </Branded>
       )}

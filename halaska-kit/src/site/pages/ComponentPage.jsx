@@ -12,6 +12,7 @@ import { PageHeader, Section, ChipLink, PrevNext, DetailLayout, Prose, TagPill }
 import { AddToProject } from "../email/gate";
 import { LinkButton } from "../ui/LinkButton";
 import { shotFor, exampleAnchor } from "../data/shots";
+import { Stage } from "../ui/Stage";
 import { scrollToHash } from "../router";
 import { NotFound } from "./NotFound";
 
@@ -50,9 +51,9 @@ export function ComponentPage({ slug }) {
       </PageHeader>
 
       {hero ? (
-        <PreviewFrame code={data.usage ? `${data.usage.trim()}\n\n// The example in the preview\n${hero.code}` : hero.code} minHeight={280}><hero.Component /></PreviewFrame>
+        <PreviewFrame code={data.usage ? `${data.usage.trim()}\n\n// The example in the preview\n${hero.code}` : hero.code} minHeight={280} stage><hero.Component /></PreviewFrame>
       ) : (
-        <PreviewFrame minHeight={280} toolbar={false}><Text size="sm" style={{ color: pal.textTertiary }}>{data ? "Examples for this component are on their way." : "Loading"}</Text></PreviewFrame>
+        <PreviewFrame minHeight={280} toolbar={false} stage><Text size="sm" style={{ color: pal.textTertiary }}>{data ? "Examples for this component are on their way." : "Loading"}</Text></PreviewFrame>
       )}
 
       {rest.length > 0 && (
@@ -71,7 +72,9 @@ export function ComponentPage({ slug }) {
                     <LinkButton path={`/components/${slug}#${anchor}`} label={`Copy link to ${ex.title}`} />
                   </div>
                   {ex.description && <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6 }}>{ex.description}</p>}
-                  <PreviewFrame code={ex.code} minHeight={shot ? 360 : 200} replay={!!shot}><ex.Component /></PreviewFrame>
+                  {shot
+                    ? <PreviewFrame code={ex.code} minHeight={0} flush canvas={false} replay><Stage ratio={shot.ratio}><ex.Component /></Stage></PreviewFrame>
+                    : <PreviewFrame code={ex.code} minHeight={200} stage><ex.Component /></PreviewFrame>}
                 </div>
               );
             })}

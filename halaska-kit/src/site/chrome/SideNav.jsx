@@ -78,7 +78,10 @@ export function SideNav({ onNavigate, onCollapse }) {
     <div onClick={(e) => { if (e.target.closest("a")) onNavigate?.(); }} style={{ fontFamily: tokens.font.sans, display: "flex", flexDirection: "column", minHeight: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 4px 0 8px", marginBottom: 16 }}>
         <Link to="/" aria-label="Halaska UI, home" style={{ display: "inline-flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
-          <img src={theme === "dark" ? "/favicon-dark.png" : "/favicon-32.png"} alt="" width="22" height="22" style={{ borderRadius: 6, display: "block" }} />
+          {/* The Halaska mark on its own, no tile behind it: ink in light, the text colour in dark. */}
+          <svg width="18" height="18" viewBox="150 150 300 300" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+            <path fill={theme === "dark" ? pal.text : "#051A24"} d="M440 228.343C440 229.404 439.579 230.421 438.828 231.172L376.88 293.12C374.36 295.64 376.144 299.949 379.708 299.949H436C438.209 299.949 440 301.74 440 303.949V436C440 438.209 438.209 440 436 440H373.949C371.74 440 369.949 438.209 369.949 436V310.051C369.949 304.528 365.472 300.051 359.949 300.051H308.051C303.633 300.051 300.051 303.633 300.051 308.051V366.051C300.051 368.26 298.26 370.051 296.051 370.051H234.051C231.842 370.051 230.051 371.842 230.051 374.051V436C230.051 438.209 228.26 440 226.051 440H164C161.791 440 160 438.209 160 436V371.657C160 370.596 160.421 369.579 161.172 368.828L223.12 306.88C225.64 304.36 223.856 300.051 220.292 300.051H164C161.791 300.051 160 298.26 160 296.051V164C160 161.791 161.791 160 164 160H226.051C228.26 160 230.051 161.791 230.051 164V289.949C230.051 295.472 234.528 299.949 240.051 299.949H291.949C296.367 299.949 299.949 296.367 299.949 291.949V234C299.949 231.791 301.74 230 303.949 230H365.949C368.158 230 369.949 228.209 369.949 226V164C369.949 161.791 371.74 160 373.949 160H436C438.209 160 440 161.791 440 164V228.343Z" />
+          </svg>
           <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>Halaska UI</span>
         </Link>
         {onCollapse}
