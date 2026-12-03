@@ -12,7 +12,7 @@ A shot is a 20 to 30 second loop of one component, posted on X. Every shot is a 
 
 Every shot uses the same composition, so the feed reads as one series. The site renders each shot in this frame on `/shots`, its Lab page and its component page.
 
-- A 4:3 field in #F2F2F0 (#141414 in dark), the ratio of the 1520×1140 social frame.
+- A 4:3 field in #FCFCFC (#141414 in dark), the ratio of the 1520×1140 social frame.
 - The piece centred, about 360px wide, with lots of empty field around it. Design the piece to that width rather than stretching it to fill.
 - A fixed height for the piece, so it never jumps while the loop plays.
 - The first frame is the finished, filled state. No intro that starts empty, because the first frame is the thumbnail.
@@ -30,7 +30,7 @@ Every shot is also listed at `https://ui.halaska.com/shots`.
 ## 2. Record the loop
 
 - Open the shot on `/shots` or its component page, and press **↻ Replay** to restart it from the first frame.
-- Record in the Figma Social shots frames. The base is 1520×1140 on #F2F2F0. Make 16:9, 4:5 and 1:1 cuts as needed.
+- Record in the Figma Social shots frames. The base is 1520×1140 on #FCFCFC. Make 16:9, 4:5 and 1:1 cuts as needed.
 - Aim for 20 to 30 seconds. Use the dark preview (the moon button) for a dark variant.
 - Cut one still from the loop for Dribbble.
 

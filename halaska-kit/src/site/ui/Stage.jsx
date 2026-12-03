@@ -11,7 +11,7 @@
 import { useThemeContext } from "../kit";
 
 export const STAGE_RATIO = "4 / 3";
-export const stageColor = (theme) => (theme === "dark" ? "#141414" : "#F2F2F0");
+export const stageColor = (theme) => (theme === "dark" ? "#141414" : "#FCFCFC");
 
 export function Stage({ children, ratio = STAGE_RATIO }) {
   const theme = useThemeContext();
