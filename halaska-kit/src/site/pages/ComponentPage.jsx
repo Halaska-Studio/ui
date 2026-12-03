@@ -51,9 +51,9 @@ export function ComponentPage({ slug }) {
       </PageHeader>
 
       {hero ? (
-        <PreviewFrame code={data.usage ? `${data.usage.trim()}\n\n// The example in the preview\n${hero.code}` : hero.code} minHeight={280}><hero.Component /></PreviewFrame>
+        <PreviewFrame code={data.usage ? `${data.usage.trim()}\n\n// The example in the preview\n${hero.code}` : hero.code} minHeight={280} stage><hero.Component /></PreviewFrame>
       ) : (
-        <PreviewFrame minHeight={280} toolbar={false}><Text size="sm" style={{ color: pal.textTertiary }}>{data ? "Examples for this component are on their way." : "Loading"}</Text></PreviewFrame>
+        <PreviewFrame minHeight={280} toolbar={false} stage><Text size="sm" style={{ color: pal.textTertiary }}>{data ? "Examples for this component are on their way." : "Loading"}</Text></PreviewFrame>
       )}
 
       {rest.length > 0 && (
@@ -74,7 +74,7 @@ export function ComponentPage({ slug }) {
                   {ex.description && <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6 }}>{ex.description}</p>}
                   {shot
                     ? <PreviewFrame code={ex.code} minHeight={0} flush canvas={false} replay><Stage ratio={shot.ratio}><ex.Component /></Stage></PreviewFrame>
-                    : <PreviewFrame code={ex.code} minHeight={200}><ex.Component /></PreviewFrame>}
+                    : <PreviewFrame code={ex.code} minHeight={200} stage><ex.Component /></PreviewFrame>}
                 </div>
               );
             })}

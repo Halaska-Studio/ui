@@ -11,13 +11,14 @@
 import { useThemeContext } from "../kit";
 
 export const STAGE_RATIO = "4 / 3";
+export const stageColor = (theme) => (theme === "dark" ? "#141414" : "#F2F2F0");
 
 export function Stage({ children, ratio = STAGE_RATIO }) {
   const theme = useThemeContext();
   return (
     <div style={{
       width: "100%", aspectRatio: ratio, maxHeight: 640, display: "flex", alignItems: "center", justifyContent: "center",
-      padding: "min(48px, 6vw)", boxSizing: "border-box", background: theme === "dark" ? "#141414" : "#F2F2F0",
+      padding: "min(48px, 6vw)", boxSizing: "border-box", background: stageColor(theme),
       borderRadius: "0 0 11px 11px",
     }}>{children}</div>
   );
