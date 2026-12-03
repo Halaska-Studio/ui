@@ -9,13 +9,16 @@
 // src/site/examples/lab/<id>.jsx (same `// @example` markers, first example
 // is the demo) and add an entry with `lab: true` and no component. It gets
 // its own page at ui.halaska.com/lab/<id>.
+// Every shot is framed the same way (see ui/Stage.jsx): a 4:3 field with the
+// piece about 360px wide in the middle. Add `ratio: "1 / 1"` (or another CSS
+// aspect ratio) only when the subject needs a different frame.
 // Fill in `post` with the X link after posting. See docs/social-shots.md.
 export const SHOTS = [
   {
     id: "refine-with-chat", lab: true,
     title: "Refine with chat",
     blurb: "A customer satisfaction card you change by talking to it. Ask for the past 3 months, just the paid plans, then paid against free, and the chart answers in place.",
-    added: "2026-12-02", post: null,
+    added: "2026-12-02", post: "https://x.com/chalaska/status/2128139145398927490",
   },
 ];
 

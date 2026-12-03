@@ -12,6 +12,7 @@ import { PageHeader, Section, ChipLink, PrevNext, DetailLayout, Prose, TagPill }
 import { AddToProject } from "../email/gate";
 import { LinkButton } from "../ui/LinkButton";
 import { shotFor, exampleAnchor } from "../data/shots";
+import { Stage } from "../ui/Stage";
 import { scrollToHash } from "../router";
 import { NotFound } from "./NotFound";
 
@@ -71,7 +72,9 @@ export function ComponentPage({ slug }) {
                     <LinkButton path={`/components/${slug}#${anchor}`} label={`Copy link to ${ex.title}`} />
                   </div>
                   {ex.description && <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6 }}>{ex.description}</p>}
-                  <PreviewFrame code={ex.code} minHeight={shot ? 360 : 200} replay={!!shot}><ex.Component /></PreviewFrame>
+                  {shot
+                    ? <PreviewFrame code={ex.code} minHeight={0} flush canvas={false} replay><Stage ratio={shot.ratio}><ex.Component /></Stage></PreviewFrame>
+                    : <PreviewFrame code={ex.code} minHeight={200}><ex.Component /></PreviewFrame>}
                 </div>
               );
             })}

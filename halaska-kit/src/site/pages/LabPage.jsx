@@ -26,7 +26,7 @@ export function LabPage({ slug }) {
         </div>
       </PageHeader>
       <PreviewFrame code={ex ? (ex.usage ? `${ex.usage.trim()}\n\n${ex.code}` : ex.code) : undefined} minHeight={0} flush canvas={false} replay>
-        <Stage>{ex ? <ex.Component /> : null}</Stage>
+        <Stage ratio={shot.ratio}>{ex ? <ex.Component /> : null}</Stage>
       </PreviewFrame>
       <Section id="about" title="About the Lab" lead="Lab pieces are one-off motion studies built with the kit. The ones that earn a place become components." />
     </DetailLayout>

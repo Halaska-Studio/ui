@@ -8,6 +8,16 @@ A shot is a 20 to 30 second loop of one component, posted on X. Every shot is a 
 - **A one-off that is not a component:** write it as `halaska-kit/src/site/examples/lab/<id>.jsx`. Its first example is the demo. It gets a page at `/lab/<id>`.
 - Add an entry to `halaska-kit/src/site/data/shots.js`. Its `id` becomes the link's anchor. Keep the id stable once the post is out.
 
+### Framing: follow Refine with chat
+
+Every shot uses the same composition, so the feed reads as one series. The site renders each shot in this frame on `/shots`, its Lab page and its component page.
+
+- A 4:3 field in #F2F2F0 (#141414 in dark), the ratio of the 1520×1140 social frame.
+- The piece centred, about 360px wide, with lots of empty field around it. Design the piece to that width rather than stretching it to fill.
+- A fixed height for the piece, so it never jumps while the loop plays.
+- The first frame is the finished, filled state. No intro that starts empty, because the first frame is the thumbnail.
+- Use another ratio only when the subject asks for it, for example `ratio: "1 / 1"` on the shot's entry for something round or square.
+
 Good subjects: AI and agent close-ups such as input, thinking, approval, a run timeline, status, an empty state, voice or an orb. Small joys work too, such as delete, undo and toasts. It should look shipped, not like a concept.
 
 The link is:
