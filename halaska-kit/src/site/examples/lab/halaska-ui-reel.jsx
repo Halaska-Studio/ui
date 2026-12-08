@@ -145,7 +145,9 @@ function SearchTile() {
 const THINK_STEPS = [
   { id: "r1", kind: "thought", label: "Three refund requests point at the same invoice run", durationMs: 700 },
   { id: "r2", kind: "search", label: "Searched Stripe for charges on 14 October", detail: "3 duplicates, all under $50", durationMs: 1100 },
-  { id: "r3", kind: "read", label: "Read the refunds runbook", detail: "Notion · Refunds under the cap", durationMs: 900 },
+  // Runs longer than the reel, so the trace stays in its thinking state: the
+  // header never flips to "Thought for…", nothing moves when it would finish.
+  { id: "r3", kind: "read", label: "Read the refunds runbook", detail: "Notion · Refunds under the cap", durationMs: 60000 },
 ];
 const TILES = [
   [0, 0, Buttons], [1, 0, Switches], [2, 0, People], [3, 0, TabsTile], [4, 0, StatTile],
