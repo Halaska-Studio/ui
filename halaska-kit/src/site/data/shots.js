@@ -15,6 +15,12 @@
 // Fill in `post` with the X link after posting. See docs/social-shots.md.
 export const SHOTS = [
   {
+    id: "halaska-ui-reel", lab: true,
+    title: "Halaska UI in 30 seconds",
+    blurb: "Five live AI components, then one card run through every corner, colour, headline face and mode. 96 built-in styles, and over 400 million once you bring your own brand colour.",
+    added: "2026-12-08",
+  },
+  {
     id: "refine-with-chat", lab: true,
     title: "Refine with chat",
     blurb: "A customer satisfaction card you change by talking to it. Ask for the past 3 months, just the paid plans, then paid against free, and the chart answers in place.",
