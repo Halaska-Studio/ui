@@ -12,6 +12,7 @@ const SECTIONS = [
   { id: "what-it-does", title: "What it does" },
   { id: "tools", title: "Which tools" },
   { id: "by-hand", title: "By hand" },
+  { id: "shadcn", title: "With the shadcn CLI" },
   { id: "for-agents", title: "For agents" },
   { id: "by-name", title: "Asking for things by name" },
 ];
@@ -42,6 +43,8 @@ const FACTS = [
 ];
 
 const CURL = "curl -o src/halaska-kit.jsx https://ui.halaska.com/halaska-kit.jsx";
+const SHADCN = "npx shadcn@latest add https://ui.halaska.com/r/halaska-ui.json";
+const SHADCN_ONE = "npx shadcn@latest add https://ui.halaska.com/r/button.json";
 const CURL_TS = "curl -o src/halaska-kit.d.ts https://ui.halaska.com/halaska-kit.d.ts";
 
 const IMPORT_EXAMPLE = `import { useState } from "react";
@@ -164,6 +167,15 @@ export function DocsInstall() {
           <Prose>
             Colour schemes, tokens, typeface and motion are covered in <Link to="/docs/theming" className="tl" style={link}>Theming</Link>.
           </Prose>
+        </div>
+      </Section>
+
+      <Section id="shadcn" title="With the shadcn CLI" lead="Already using shadcn/ui? The kit is a shadcn registry too. The CLI adds it to components/halaska-kit.jsx.">
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <CodeBlock code={SHADCN} />
+          <Prose>Or ask for one component by its page name. The kit is one file, so this adds the same file once and prints how to use that component.</Prose>
+          <CodeBlock code={SHADCN_ONE} />
+          <Prose>The index of every item is at <a href="/r/registry.json" className="tl" style={link}>/r/registry.json</a>.</Prose>
         </div>
       </Section>
 
