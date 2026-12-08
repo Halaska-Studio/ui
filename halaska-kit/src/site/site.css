@@ -144,3 +144,12 @@ body { -webkit-font-smoothing: antialiased; }
 @keyframes gh-stars-in { from { opacity: 0; } to { opacity: 1; } }
 .gh-stars-n { animation: gh-stars-in 0.3s ease both; }
 @media (prefers-reduced-motion: reduce) { .gh-stars-n { animation: none; } }
+
+/* Landing FAQ accordion: native details, our own marker. */
+.faq-item > summary::-webkit-details-marker { display: none; }
+.faq-item .faq-plus { transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
+.faq-item[open] .faq-plus { transform: rotate(45deg); }
+/* Landing call to action: a faint dot grid on the dark block. */
+.cta-grid { position: absolute; inset: 0; background-image: radial-gradient(currentColor 1px, transparent 1px); background-size: 18px 18px; opacity: 0.08; mask-image: linear-gradient(120deg, transparent 30%, #000); -webkit-mask-image: linear-gradient(120deg, transparent 30%, #000); pointer-events: none; }
+.cta-btn { transition: transform 0.2s ease; }
+.cta-btn:hover { transform: translateY(-1px); }

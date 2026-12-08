@@ -24,6 +24,7 @@ import { Changelog } from "./pages/Changelog";
 import { ShotsPage } from "./pages/Shots";
 import { LabPage } from "./pages/LabPage";
 import { NotFound } from "./pages/NotFound";
+import { DocsIntro, DocsAccessibility } from "./pages/DocsIntro";
 import "./site.css";
 
 const stored = (k, fallback) => { try { return window.localStorage.getItem(k) || fallback; } catch (e) { return fallback; } };
@@ -38,7 +39,8 @@ function route(path) {
   if (a === "components") return b ? { page: <ComponentPage slug={b} /> } : { page: <ComponentsIndex /> };
   if (a === "docs" && b === "install") return { page: <DocsInstall /> };
   if (a === "docs" && b === "theming") return { page: <DocsTheming /> };
-  if (a === "docs" && !b) return { page: <DocsInstall /> };
+  if (a === "docs" && b === "accessibility") return { page: <DocsAccessibility /> };
+  if (a === "docs" && !b) return { page: <DocsIntro /> };
   if (a === "styles" && !b) return { page: <Styles /> };
   if (a === "changelog") return { page: <Changelog /> };
   if (a === "shots" && !b) return { page: <ShotsPage /> };

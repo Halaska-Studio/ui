@@ -1,5 +1,5 @@
-// The site's only navigation: the name, search, the Copy prompt button, and
-// four accordions (Screens, Patterns, Components, Get started). Pattern and
+// The site's only navigation: the name, search, the Use the kit button, and
+// four accordions (Screens, Patterns, Components, Docs). Pattern and
 // component links scroll to the item's block on its index page, where the
 // previews live; the detail page is one link further. Sections start
 // collapsed; the one holding the current page opens by itself, and Screens
@@ -93,10 +93,8 @@ export function SideNav({ onNavigate, onCollapse }) {
         <span style={{ flex: 1 }}>Search</span>
         <span className="nav-kbd" style={{ display: "inline-flex" }}><Kbd theme={theme}>⌘K</Kbd></span>
       </button>
-      <div style={{ margin: "16px 0 22px", padding: 14, borderRadius: rad.md, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}` }}>
-        <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.semibold, color: pal.text, marginBottom: 4 }}>Use the kit</div>
-        <div style={{ ...tokens.type.xs, color: pal.textSecondary, lineHeight: 1.55, marginBottom: 12 }}>Copy the prompt and paste it into your coding agent. It installs the kit and applies it to what you have built.</div>
-        <Button theme={theme} variant="primary" size="sm" fullWidth onClick={() => { gate.requestPrompt({ placement: "nav" }); onNavigate?.(); }}>Copy prompt</Button>
+      <div style={{ margin: "10px 0 20px" }}>
+        <Button theme={theme} variant="primary" size="sm" fullWidth onClick={() => { gate.requestPrompt({ placement: "nav" }); onNavigate?.(); }}>Use the kit</Button>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
@@ -120,12 +118,14 @@ export function SideNav({ onNavigate, onCollapse }) {
               right={[...(c.tags || []), freshness(c)].filter(Boolean).map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}>{c.name}</NavLink>
           ))}
         </Accordion>
-        <Accordion id="start" title="Get started" open={!!open.start} onToggle={toggle("start")} pal={pal}>
+        <Accordion id="start" title="Docs" open={!!open.start} onToggle={toggle("start")} pal={pal}>
+          <NavLink pal={pal} to="/docs" active={is("/docs")}>Introduction</NavLink>
           <NavLink pal={pal} to="/docs/install" active={is("/docs/install")}>Install</NavLink>
           <NavLink pal={pal} to="/styles" active={is("/styles")}>Styles</NavLink>
           <NavLink pal={pal} to="/docs/theming" active={is("/docs/theming")}>Theming</NavLink>
-          <NavLink pal={pal} to="/shots" active={is("/shots") || path.startsWith("/lab")}>Shots</NavLink>
+          <NavLink pal={pal} to="/docs/accessibility" active={is("/docs/accessibility")}>Accessibility</NavLink>
           <NavLink pal={pal} to="/changelog" active={is("/changelog")}>Changelog</NavLink>
+          <NavLink pal={pal} to="/shots" active={is("/shots") || path.startsWith("/lab")}>Shots</NavLink>
         </Accordion>
       </div>
 

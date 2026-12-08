@@ -6,8 +6,9 @@ import {
   usePal, tokens, motion,
   Button, TextInput, Select, SwitchToggle, Checkbox, Tabs, Card as KitCard, CardHeader, Stat,
   Avatar, AvatarGroup, Badge, Progress, ProgressCircle, Table, Calendar, Toast, AlertBanner,
-  Orb, ThinkingSteps, ConfidenceBar, Snippet, Kbd,
+  Orb, ThinkingSteps, ConfidenceBar, Snippet, Kbd, Heading, KIT_TYPE_STYLES,
 } from "../kit";
+import { CodeBlock } from "../ui/CodeBlock";
 import { useSite, usePageMeta } from "../state";
 import { BRAND_COLORS, DEFAULT_SWATCH } from "../ui/Branded";
 import { CornerIcon } from "../chrome/FloatingCopy";
@@ -16,7 +17,7 @@ import { Link, navigate } from "../router";
 import { ScreenStage, BeforeAfter, LayoutToggle, useLayout, spotsFor } from "../ui/ScreenStage";
 import { PreviewFrame } from "../ui/PreviewFrame";
 import { Branded } from "../ui/Branded";
-import { Count, TagPill, tagTone, Card, FRAME_RADIUS } from "../ui/bits";
+import { Count, TagPill, tagTone, FRAME_RADIUS } from "../ui/bits";
 import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
 import { useGitHubStars, REPO_URL, GitHubStarButton } from "../chrome/GitHubStars";
@@ -349,7 +350,7 @@ function StyleSample() {
       <KitCard padding={20}>
         <div style={col(14)}>
           <div style={row(8)}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
-          <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>Refund request from Acme</div>
+          <Heading level={4}>Refund request from Acme</Heading>
           <TextInput label="Note to the customer" placeholder="Add a line to the reply" value={note} onChange={setNote} />
           <div style={row(8)}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button></div>
         </div>
@@ -376,6 +377,8 @@ function StylesBlock() {
         <Segment label="Corners" value={brand.radius} onChange={(v) => setBrand({ radius: v })}
           options={Object.keys(CORNER_NAMES).map((k) => ({ value: k, label: CORNER_NAMES[k], icon: <CornerIcon kind={k} /> }))} />
         <Segment label="Colour" value={brand.color} onChange={(v) => setBrand({ color: v })} options={colors} />
+        <Segment label="Headlines" value={brand.type} onChange={(v) => setBrand({ type: v })}
+          options={Object.entries(KIT_TYPE_STYLES).map(([k, t]) => ({ value: k, label: t.name, icon: <span aria-hidden="true" style={{ fontFamily: `'${t.heading}', ${tokens.font.sans}`, fontWeight: 500 }}>Aa</span> }))} />
         <Segment label="Mode" value={theme} onChange={setTheme}
           options={[{ value: "light", label: "Light", icon: <span aria-hidden="true">&#9728;</span> }, { value: "dark", label: "Dark", icon: <span aria-hidden="true">&#9790;</span> }]} />
       </div>
@@ -445,6 +448,86 @@ function ViewAllButton({ to, children }) {
 // ─── 7. How it works ──────────────────────────────────────────
 
 
+// ─── 6. Setup ─────────────────────────────────────────────────
+// Three ways in, one line each. The prompt is the main one, so it leads.
+const SETUP = [
+  { id: "prompt", label: "Prompt" },
+  { id: "shadcn", label: "shadcn" },
+  { id: "curl", label: "Download" },
+];
+function SetupTabs() {
+  const pal = usePalette();
+  const [tab, setTab] = useState("prompt");
+  return (
+    <div style={{ borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden" }}>
+      <div role="tablist" aria-label="How to install" style={{ display: "flex", gap: 2, padding: "6px 8px", borderBottom: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle }}>
+        {SETUP.map((t) => {
+          const on = t.id === tab;
+          return (
+            <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.id)} style={{
+              height: 28, padding: "0 12px", border: "none", cursor: "pointer", borderRadius: 7, fontFamily: tokens.font.sans, ...tokens.type.sm,
+              fontWeight: on ? tokens.weight.medium : tokens.weight.regular, background: on ? pal.bgElevated : "transparent", color: on ? pal.text : pal.textTertiary,
+              boxShadow: on ? `0 1px 2px ${pal.shadow}, 0 0 0 1px ${pal.borderSubtle}` : "none",
+            }}>{t.label}</button>
+          );
+        })}
+      </div>
+      <div style={{ padding: 20 }}>
+        {tab === "prompt" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: 0 }}>Five lines for Claude Code, Cursor, Codex or any agent that can fetch a file. It installs the kit and restyles what you've built, one screen at a time.</p>
+            <InlineGate placement="how-it-works" />
+          </div>
+        )}
+        {tab === "shadcn" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <CodeBlock code="npx shadcn@latest add https://ui.halaska.com/r/halaska-ui.json" />
+            <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: 0 }}>Adds the kit to components/halaska-kit.jsx. Or add one component, such as <code>/r/button.json</code>.</p>
+          </div>
+        )}
+        {tab === "curl" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <CodeBlock code="curl -o src/halaska-kit.jsx https://ui.halaska.com/halaska-kit.jsx" />
+            <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: 0 }}>One file. It needs react and react-dom, nothing else.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Small pictures for the three steps, drawn from text and kit parts.
+function StepArt({ step }) {
+  const pal = usePalette();
+  const mono = { fontFamily: tokens.font.mono, fontSize: 11, lineHeight: 1.7 };
+  if (step === 0) return (
+    <div style={{ width: "100%", maxWidth: 220, borderRadius: 8, background: pal.bgElevated, border: `1px solid ${pal.borderSubtle}`, padding: "10px 12px", ...mono, color: pal.textSecondary }}>
+      <div style={{ color: pal.text }}>Use Halaska UI.</div>
+      <div>Fetch ui.halaska.com/install.md</div>
+      <div style={{ opacity: 0.6 }}>Keep my routes and data…</div>
+      <div style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "2px 8px", borderRadius: 6, background: pal.text, color: pal.bg, fontFamily: tokens.font.sans, fontSize: 11 }}>⧉ Copied</div>
+    </div>
+  );
+  if (step === 1) return (
+    <div style={{ width: "100%", maxWidth: 220, borderRadius: 8, background: "#111", padding: "10px 12px", ...mono, color: "#bbb" }}>
+      <div><span style={{ color: "#7ee787" }}>›</span> curl -o src/halaska-kit.jsx</div>
+      <div style={{ color: "#888" }}>  ✓ 1 file, 0 dependencies</div>
+      <div><span style={{ color: "#7ee787" }}>›</span> Restyling Chat…</div>
+    </div>
+  );
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ width: 72, height: 54, borderRadius: 4, border: `1px dashed ${pal.border}`, background: pal.bg, display: "flex", flexDirection: "column", gap: 4, padding: 6 }}>
+        <span style={{ height: 5, width: "70%", background: pal.border }} /><span style={{ height: 5, width: "50%", background: pal.border }} /><span style={{ height: 10, width: 28, marginTop: "auto", background: pal.border }} />
+      </div>
+      <span style={{ color: pal.textTertiary }}>→</span>
+      <div style={{ width: 72, height: 54, borderRadius: 8, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, boxShadow: `0 2px 8px ${pal.shadow}`, display: "flex", flexDirection: "column", gap: 4, padding: 7 }}>
+        <span style={{ height: 5, width: "70%", borderRadius: 3, background: pal.text, opacity: 0.8 }} /><span style={{ height: 5, width: "50%", borderRadius: 3, background: pal.textTertiary, opacity: 0.5 }} /><span style={{ height: 10, width: 28, marginTop: "auto", borderRadius: 5, background: pal.accent }} />
+      </div>
+    </div>
+  );
+}
+
 export function Landing() {
   usePageMeta(null, "A UI kit for AI products. Screens, AI UX patterns and components in one React file, made for founders building with coding agents.");
   const { theme } = useSite();
@@ -473,7 +556,7 @@ export function Landing() {
             Make your AI prototype look designed.
           </h1>
           <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "20px 0 28px", maxWidth: 420 }}>
-            Built on the shadcn/ui base, so the foundations are already solid. On top of it, our own UI and UX adaptations for AI interfaces, and a styling pass so the result looks designed. One React file, made for founders building with coding agents.
+            Free, MIT-licensed components and patterns for AI products: {COUNTS.components} components and {COUNTS.patterns} patterns in one React file, built on shadcn/ui. Paste one prompt into your coding agent and it applies them.
           </p>
           <InlineGate placement="hero" size="lg" />
           <p style={{ ...tokens.type.sm, color: pal.textTertiary, margin: "18px 0 0" }}>
@@ -502,7 +585,7 @@ export function Landing() {
       </Block>
 
       {/* 4. Styles */}
-      <Block eyebrow="Styles" title="Your corners, your colour, light and dark" lead="One set of components, styled your way. Pick here and every preview on the site follows; the same settings work in your project.">
+      <Block eyebrow="Styles" title="Make it yours, and see it in place" lead="Corners, colour, headline font, light and dark. Pick here and every preview on the site follows; the same settings work in your project.">
         <StylesBlock />
         <div style={{ marginTop: 20 }}><ArrowLink to="/styles">More on styles</ArrowLink></div>
       </Block>
@@ -513,54 +596,69 @@ export function Landing() {
       </Block>
 
       {/* 6. How it works */}
-      <Block eyebrow="How it works" title="Three steps, no setup">
-        <ol style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 24 }}>
+      <Block eyebrow="How it works" title="One prompt, and the kit is in" lead="Paste the prompt into your coding agent, or add the file yourself with one command.">
+        <SetupTabs />
+        <ol className="how-steps" style={{ listStyle: "none", padding: 0, margin: "40px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
           {HOW.map(([title, body], i) => (
-            <li key={title} style={{ paddingTop: 16, borderTop: `1px solid ${pal.borderSubtle}` }}>
-              <div style={{ fontFamily: tokens.font.mono, fontSize: 12, color: pal.accentText, marginBottom: 10 }}>{`0${i + 1}`}</div>
-              <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>{title}</div>
-              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "6px 0 0" }}>{body}</p>
+            <li key={title} style={{ display: "flex", flexDirection: "column", borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden" }}>
+              <div aria-hidden="true" style={{ height: 132, background: pal.bgSubtle, borderBottom: `1px solid ${pal.borderSubtle}`, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+                <StepArt step={i} />
+              </div>
+              <div style={{ padding: 18 }}>
+                <div style={{ fontFamily: tokens.font.mono, fontSize: 12, color: pal.accentText, marginBottom: 8 }}>{`0${i + 1}`}</div>
+                <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>{title}</div>
+                <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "6px 0 0" }}>{body}</p>
+              </div>
             </li>
           ))}
         </ol>
-        <InlineGate placement="how-it-works" />
       </Block>
 
-      {/* FAQ */}
+      {/* 7. FAQ */}
       <Block id="faq" eyebrow="FAQ" title="Questions people ask">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: "28px 40px" }}>
-          {FAQ.map(([q, a]) => (
-            <div key={q}>
-              <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, margin: "0 0 6px" }}>{q}</h3>
-              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: 0 }}>{a}</p>
-            </div>
+        <div style={{ borderTop: `1px solid ${pal.borderSubtle}`, maxWidth: 760 }}>
+          {FAQ.map(([q, a], i) => (
+            <details key={q} className="faq-item" open={i === 0} style={{ borderBottom: `1px solid ${pal.borderSubtle}` }}>
+              <summary style={{ display: "flex", alignItems: "center", gap: 16, padding: "18px 0", cursor: "pointer", listStyle: "none", ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text }}>
+                <h3 style={{ font: "inherit", margin: 0, flex: 1 }}>{q}</h3>
+                <span className="faq-plus" aria-hidden="true" style={{ color: pal.textTertiary, fontSize: 18, lineHeight: 1 }}>+</span>
+              </summary>
+              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.7, margin: "0 0 20px", maxWidth: 620 }}>{a}</p>
+            </details>
           ))}
         </div>
       </Block>
 
       {/* 8. Built by a studio */}
-      <Block eyebrow="Studio" title="Built by a studio">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 24, alignItems: "start" }}>
-          <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.7, margin: 0, maxWidth: 420 }}>
-            Halaska UI is made by <Link to="https://chrishalaska.com" className="tl" style={textLink}>Chris Halaska</Link> and <Link to="https://halaska.com" className="tl" style={textLink}>Halaska Studio</Link>.
-            Halaska Studio is an AI-first product design studio.
-            This is the kit behind <Link to="https://dash.halaska.com" className="tl" style={textLink}>Dash</Link>, where we take a founder's prototype and make it look designed.
-            <span style={{ display: "flex", flexWrap: "wrap", gap: "6px 20px", marginTop: 16, ...tokens.type.sm }}>
-              <Link to="https://chrishalaska.com" className="tl" style={textLink}>chrishalaska.com</Link>
-              <Link to="https://x.com/chalaska" className="tl" style={textLink}>X</Link>
-              <Link to="https://www.linkedin.com/in/chrishalaska" className="tl" style={textLink}>LinkedIn</Link>
-              <Link to="https://halaska.com" className="tl" style={textLink}>halaska.com</Link>
-            </span>
-          </p>
-          <Card style={{ padding: 24, gap: 8 }}>
-            <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>Need a hand with yours?</div>
-            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 10px" }}>
-              We design and build AI product interfaces with founders. Tell us what you are making.
-            </p>
-            <div><Button variant="primary" iconRight="↗" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")}>Book a call</Button></div>
-          </Card>
+      <section style={{ marginTop: GAP }}>
+        <div className="cta-block" style={{
+          position: "relative", overflow: "hidden", borderRadius: FRAME_RADIUS, padding: "clamp(28px, 5vw, 56px)",
+          background: theme === "dark" ? "#f4f4f2" : "#111111", color: theme === "dark" ? "#111111" : "#f4f4f2",
+        }}>
+          <div aria-hidden="true" className="cta-grid" />
+          <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 32, alignItems: "end" }}>
+            <div>
+              <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.6, marginBottom: 14 }}>Built by a studio</div>
+              <h2 style={{ fontSize: "clamp(26px, 4vw, 38px)", lineHeight: 1.1, fontWeight: tokens.weight.semibold, letterSpacing: "-0.025em", margin: 0 }}>Want it designed into your product?</h2>
+              <p style={{ ...tokens.type.md, lineHeight: 1.65, opacity: 0.72, margin: "14px 0 0", maxWidth: 460 }}>
+                Halaska UI is made by <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Chris Halaska</a> and <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Halaska Studio</a>, an AI-first product design studio. It's the kit behind <a href="https://dash.halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Dash</a>, where we take a founder's prototype and make it look designed.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+              <button type="button" className="cta-btn" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")} style={{
+                display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 20px", border: "none", cursor: "pointer", borderRadius: 10,
+                background: theme === "dark" ? "#111111" : "#ffffff", color: theme === "dark" ? "#ffffff" : "#111111", fontFamily: tokens.font.sans, ...tokens.type.base, fontWeight: tokens.weight.semibold,
+              }}>Book a call <span aria-hidden="true">↗</span></button>
+              <span style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", ...tokens.type.sm, opacity: 0.72 }}>
+                <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>chrishalaska.com</a>
+                <a href="https://x.com/chalaska" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>X</a>
+                <a href="https://www.linkedin.com/in/chrishalaska" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>LinkedIn</a>
+                <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>halaska.com</a>
+              </span>
+            </div>
+          </div>
         </div>
-      </Block>
+      </section>
     </div>
   );
 }

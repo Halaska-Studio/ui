@@ -26,6 +26,8 @@ export const SEARCH_INDEX = [
   { kind: "Docs", label: "Install", hint: "The install prompt", to: "/docs/install" },
   { kind: "Docs", label: "Styles", hint: "Brand colour, headline style and corners", to: "/styles" },
   { kind: "Docs", label: "Theming", hint: "Colour schemes and tokens", to: "/docs/theming" },
+  { kind: "Docs", label: "Introduction", hint: "What the kit is and where to start", to: "/docs" },
+  { kind: "Docs", label: "Accessibility", hint: "Keyboard, focus and labels per component", to: "/docs/accessibility" },
   { kind: "Docs", label: "Shots", hint: "Motion studies from X, live with their code", to: "/shots" },
   ...SHOTS.map((s) => ({ kind: "Shot", label: s.title, hint: s.blurb, to: shotPath(s) })),
   { kind: "Docs", label: "Changelog", hint: "What shipped", to: "/changelog" },
