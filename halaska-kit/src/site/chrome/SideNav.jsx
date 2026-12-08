@@ -1,5 +1,5 @@
-// The site's only navigation: the name, the GitHub star button, search, the Copy prompt button, and
-// four accordions (Screens, Patterns, Components, Get started). Pattern and
+// The site's only navigation: the name, search, the Use the kit button, and
+// four accordions (Screens, Patterns, Components, Docs). Pattern and
 // component links scroll to the item's block on its index page, where the
 // previews live; the detail page is one link further. Sections start
 // collapsed; the one holding the current page opens by itself, and Screens
@@ -73,7 +73,6 @@ export function SideNav({ onNavigate, onCollapse }) {
   const is = (to) => path === to;
   // An item is current on its detail page, or while its block is in view on the index.
   const isItem = (index, slug) => path === `${index}/${slug}` || (path === index && activeId === slug);
-  const [ghHover, setGhHover] = useState(false);
   const [fbHover, setFbHover] = useState(false);
   return (
     <div onClick={(e) => { if (e.target.closest("a")) onNavigate?.(); }} style={{ fontFamily: tokens.font.sans, display: "flex", flexDirection: "column", minHeight: "100%" }}>
@@ -85,7 +84,6 @@ export function SideNav({ onNavigate, onCollapse }) {
           </svg>
           <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>Halaska UI</span>
         </Link>
-        <GitHubStarButton />
         {onCollapse}
       </div>
 
@@ -95,10 +93,8 @@ export function SideNav({ onNavigate, onCollapse }) {
         <span style={{ flex: 1 }}>Search</span>
         <span className="nav-kbd" style={{ display: "inline-flex" }}><Kbd theme={theme}>⌘K</Kbd></span>
       </button>
-      <div style={{ margin: "16px 0 22px", padding: 14, borderRadius: rad.md, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}` }}>
-        <div style={{ ...tokens.type.sm, fontWeight: tokens.weight.semibold, color: pal.text, marginBottom: 4 }}>Use the kit</div>
-        <div style={{ ...tokens.type.xs, color: pal.textSecondary, lineHeight: 1.55, marginBottom: 12 }}>Copy the prompt and paste it into your coding agent. It installs the kit and applies it to what you have built.</div>
-        <Button theme={theme} variant="primary" size="sm" fullWidth onClick={() => { gate.requestPrompt({ placement: "nav" }); onNavigate?.(); }}>Copy prompt</Button>
+      <div style={{ margin: "10px 0 20px" }}>
+        <Button theme={theme} variant="primary" size="sm" fullWidth onClick={() => { gate.requestPrompt({ placement: "nav" }); onNavigate?.(); }}>Use the kit</Button>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
@@ -122,25 +118,23 @@ export function SideNav({ onNavigate, onCollapse }) {
               right={[...(c.tags || []), freshness(c)].filter(Boolean).map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}>{c.name}</NavLink>
           ))}
         </Accordion>
-        <Accordion id="start" title="Get started" open={!!open.start} onToggle={toggle("start")} pal={pal}>
+        <Accordion id="start" title="Docs" open={!!open.start} onToggle={toggle("start")} pal={pal}>
+          <NavLink pal={pal} to="/docs" active={is("/docs")}>Introduction</NavLink>
           <NavLink pal={pal} to="/docs/install" active={is("/docs/install")}>Install</NavLink>
           <NavLink pal={pal} to="/styles" active={is("/styles")}>Styles</NavLink>
           <NavLink pal={pal} to="/docs/theming" active={is("/docs/theming")}>Theming</NavLink>
-          <NavLink pal={pal} to="/shots" active={is("/shots") || path.startsWith("/lab")}>Shots</NavLink>
+          <NavLink pal={pal} to="/docs/accessibility" active={is("/docs/accessibility")}>Accessibility</NavLink>
           <NavLink pal={pal} to="/changelog" active={is("/changelog")}>Changelog</NavLink>
+          <NavLink pal={pal} to="/shots" active={is("/shots") || path.startsWith("/lab")}>Shots</NavLink>
         </Accordion>
       </div>
 
+      <div style={{ padding: "0 10px", marginTop: 16 }}><GitHubStarButton /></div>
       <button type="button" data-sayso-open data-sayso-key={FEEDBACK_DIALOG_KEY} onClick={() => onNavigate?.()} onMouseEnter={() => setFbHover(true)} onMouseLeave={() => setFbHover(false)}
-        style={{ ...interactiveBase, display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "8px 10px", marginTop: 16, borderRadius: rad.sm, textAlign: "left", background: "transparent", ...tokens.type.sm, color: fbHover ? pal.text : pal.textSecondary }}>
+        style={{ ...interactiveBase, display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "8px 10px", marginTop: 6, borderRadius: rad.sm, textAlign: "left", background: "transparent", ...tokens.type.sm, color: fbHover ? pal.text : pal.textSecondary }}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.6A8 8 0 1 1 20.5 11.5Z" /></svg>
         Send feedback
       </button>
-      <a href={REPO_URL} target="_blank" rel="noreferrer" onMouseEnter={() => setGhHover(true)} onMouseLeave={() => setGhHover(false)}
-        style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", marginTop: 0, borderRadius: rad.sm, ...tokens.type.sm, color: ghHover ? pal.text : pal.textSecondary }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" /></svg>
-        GitHub
-      </a>
       <div style={{ padding: "2px 10px 0", ...tokens.type.xs, color: pal.textTertiary, lineHeight: 1.5 }}>
         Built by <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.textSecondary }}>Chris Halaska</a> and <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.textSecondary }}>Halaska Studio</a>
       </div>

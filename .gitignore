@@ -39,3 +39,6 @@ halaska-kit/npm/halaska-kit.jsx
 halaska-kit/npm/README.md
 halaska-kit/npm/LICENSE
 halaska-kit/npm/*.tgz
+
+# shadcn registry: generated from the kit on prebuild
+halaska-kit/public/r/

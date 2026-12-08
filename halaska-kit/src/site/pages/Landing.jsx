@@ -1,23 +1,26 @@
-// The landing page: whole screens first, then patterns, then single
-// components, so a visitor sees the three tiers in order. The shell supplies
-// the header, footer and floating copy button.
-import { useEffect, useRef, useState } from "react";
+// The landing page leads with live components, then whole screens made of
+// them, then the styles, then everything in the kit in one filterable wall.
+// The shell supplies the header, footer and floating copy button.
+import { useEffect, useState } from "react";
 import {
   usePal, tokens, motion,
   Button, TextInput, Select, SwitchToggle, Checkbox, Tabs, Card as KitCard, CardHeader, Stat,
   Avatar, AvatarGroup, Badge, Progress, ProgressCircle, Table, Calendar, Toast, AlertBanner,
-  Orb, ThinkingSteps, ConfidenceBar, Snippet, Kbd,
+  Orb, ThinkingSteps, ConfidenceBar, Snippet, Kbd, Heading, KIT_TYPE_STYLES,
 } from "../kit";
+import { CodeBlock } from "../ui/CodeBlock";
 import { useSite, usePageMeta } from "../state";
-import { GROUPS, COMPONENTS, SCREENS, COUNTS } from "../registry";
+import { BRAND_COLORS, DEFAULT_SWATCH } from "../ui/Branded";
+import { CornerIcon } from "../chrome/FloatingCopy";
+import { GROUPS, PATTERNS, COMPONENTS, SCREENS, COUNTS } from "../registry";
 import { Link, navigate } from "../router";
 import { ScreenStage, BeforeAfter, LayoutToggle, useLayout, spotsFor } from "../ui/ScreenStage";
 import { PreviewFrame } from "../ui/PreviewFrame";
 import { Branded } from "../ui/Branded";
-import { Count, TagPill, tagTone, Card, FRAME_RADIUS } from "../ui/bits";
+import { Count, TagPill, tagTone, FRAME_RADIUS } from "../ui/bits";
 import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
-import { useGitHubStars, REPO_URL } from "../chrome/GitHubStars";
+import { useGitHubStars, REPO_URL, GitHubStarButton } from "../chrome/GitHubStars";
 
 const GAP = "clamp(72px, 10vw, 112px)";
 // Landing headline face: "suisse" (Suisse Int'l Medium) or "raster" (FK Raster Roman Compact). Styles in site.css.
@@ -280,67 +283,250 @@ function SnippetTile() {
   );
 }
 
-// ─── 5. Patterns, one at a time ───────────────────────────────
-// Six thumbnails at a third of their size showed nothing. One pattern at full
-// size, cycling through the groups, shows what a pattern is. One per group;
-// the tabs jump, hovering or focusing pauses the cycle.
-const REEL = GROUPS.map((group) => ({ group, p: group.patterns[0] })).filter(({ p }) => p && p.Component);
-const REEL_MS = 7000;
-const REEL_HEIGHT = Math.max(...REEL.map(({ p }) => Math.max(280, (p.height || 480) - 72)));
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function PatternReel() {
+// ─── 3. Screens, one tabbed frame ─────────────────────────────
+// Before and after, then each complete screen, behind one set of tabs.
+const BEFORE = "Before and after";
+function ScreensTabs({ layout, setLayout }) {
   const pal = usePalette();
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [still] = useState(reducedMotion);
-  const tabsRef = useRef(null);
-  useEffect(() => {
-    const tabs = tabsRef.current; const on = tabs && tabs.children[i];
-    if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
-  }, [i, still]);
-  useEffect(() => {
-    if (paused || still) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % REEL.length), REEL_MS);
-    return () => clearTimeout(t);
-  }, [i, paused, still]);
-  const { group, p } = REEL[i];
+  const tabs = [BEFORE, ...SCREENS.map((s) => s.name)];
+  const [tab, setTab] = useState(BEFORE);
+  const screen = SCREENS.find((s) => s.name === tab);
   return (
-    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div ref={tabsRef} className="reel-tabs" role="tablist" aria-label="Pattern groups" style={{ "--reel-ms": `${REEL_MS}ms`, borderBottom: `1px solid ${pal.borderSubtle}` }}>
-        {REEL.map(({ group: g }, k) => (
-          <button key={g.id} type="button" role="tab" aria-selected={k === i} className="reel-tab" data-on={k === i} data-paused={paused || still}
-            onClick={() => setI(k)}
-            style={{
-              border: "none", background: "transparent", cursor: "pointer", padding: "10px 12px", fontFamily: tokens.font.sans,
-              ...tokens.type.sm, fontWeight: k === i ? tokens.weight.medium : tokens.weight.regular, whiteSpace: "nowrap",
-              color: k === i ? pal.text : pal.textTertiary, transition: `color ${motion.fast} ${motion.easeOut}`,
-            }}>{g.title}</button>
-        ))}
+    <div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+        <Tabs tabs={tabs} value={tab} onChange={setTab} />
+        <LayoutToggle value={layout} onChange={setLayout} />
       </div>
-      <div key={p.id} style={{ animation: `site-fade ${motion.smooth} ${motion.easeOut} both` }}>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, margin: "24px 0 14px" }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text, letterSpacing: "-0.01em" }}>{p.title}</div>
-            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: "4px 0 0", maxWidth: 420 }}>{p.docs.useWhen || p.desc}</p>
-          </div>
-          <Link to={`/patterns/${p.slug}`} className="tl-link" style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.textSecondary, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6, paddingTop: 4 }}>
-            <span className="tl">Details</span><span aria-hidden="true" style={{ color: pal.textTertiary }}>→</span>
-          </Link>
-        </div>
-        <PreviewFrame toolbar={false} housed={p.housed} align="top" minHeight={REEL_HEIGHT}>
-          <p.Component />
-        </PreviewFrame>
-        <p style={{ ...tokens.type.sm, color: pal.textTertiary, margin: "14px 0 0" }}>
-          One of {group.patterns.length} in <Link to={`/patterns#${group.id}`} className="tl" style={{ color: pal.textSecondary }}>{group.title}</Link>.
-        </p>
+      <div key={tab} style={{ animation: `site-fade ${motion.smooth} ${motion.easeOut} both` }}>
+        {screen
+          ? <div className={layout === "mobile" ? "screens-mobile" : undefined}><ScreenBlock screen={screen} layout={layout} /></div>
+          : <>
+              <p style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 20px", maxWidth: 420 }}>
+                On the left, a chat screen as a coding agent left it. On the right, the same content and data built from the kit. Drag to compare.
+              </p>
+              <BeforeAfter layout={layout} />
+            </>}
       </div>
     </div>
   );
 }
 
+// ─── 4. Styles ────────────────────────────────────────────────
+// The same controls as the floating bar, out in the open, over a sample that
+// restyles as you pick. The choice applies to every preview on the site.
+const CORNER_NAMES = { sharp: "Sharp", tight: "Tight", soft: "Soft", round: "Round" };
+function Segment({ label, options, value, onChange }) {
+  const pal = usePalette();
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
+      <span style={{ ...tokens.type.xs, color: pal.textTertiary, fontFamily: tokens.font.mono, letterSpacing: "0.08em", textTransform: "uppercase" }}>{label}</span>
+      <div role="radiogroup" aria-label={label} style={{ display: "inline-flex", flexWrap: "wrap", gap: 2, padding: 3, borderRadius: 10, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}`, alignSelf: "flex-start" }}>
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <button key={String(o.value)} type="button" role="radio" aria-checked={on} aria-label={o.label} title={o.label} onClick={() => onChange(o.value)}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: o.swatch ? "0 8px" : "0 10px", border: "none", cursor: "pointer", borderRadius: 7,
+                fontFamily: tokens.font.sans, ...tokens.type.sm, fontWeight: on ? tokens.weight.medium : tokens.weight.regular,
+                background: on ? pal.bgElevated : "transparent", color: on ? pal.text : pal.textTertiary,
+                boxShadow: on ? `0 1px 2px ${pal.shadow}, 0 0 0 1px ${pal.borderSubtle}` : "none",
+                transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.normal} ${motion.easeInOut}`,
+              }}>
+              {o.swatch ? <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 8, background: o.swatch }} /> : o.icon}
+              {!o.swatch && o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+function StyleSample() {
+  const pal = usePalette();
+  const [auto, setAuto] = useState(true);
+  const [note, setNote] = useState("");
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 16, width: 720, maxWidth: "100%", alignItems: "start" }}>
+      <KitCard padding={20}>
+        <div style={col(14)}>
+          <div style={row(8)}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
+          <Heading level={4}>Refund request from Acme</Heading>
+          <TextInput label="Note to the customer" placeholder="Add a line to the reply" value={note} onChange={setNote} />
+          <div style={row(8)}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button></div>
+        </div>
+      </KitCard>
+      <KitCard padding={20}>
+        <div style={col(16)}>
+          <Stat label="Resolved by Alpha" value="184" change="+12%" />
+          <Progress value={72} />
+          <SwitchToggle checked={auto} onChange={setAuto} label="Draft replies automatically" />
+          <div style={row(6)}><Badge>Draft</Badge><Badge variant="success">Resolved</Badge><Badge variant="warning">Waiting</Badge></div>
+        </div>
+      </KitCard>
+    </div>
+  );
+}
+function StylesBlock() {
+  const { theme, setTheme, brand, setBrand } = useSite();
+  const colors = [{ value: null, label: "Default", swatch: DEFAULT_SWATCH }, ...BRAND_COLORS.map((c) => ({ value: c.value, label: c.name, swatch: c.value }))];
+  const custom = brand.color && !colors.some((c) => c.value === brand.color);
+  if (custom) colors.push({ value: brand.color, label: "Your colour", swatch: brand.color });
+  return (
+    <div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "20px 32px", marginBottom: 24 }}>
+        <Segment label="Corners" value={brand.radius} onChange={(v) => setBrand({ radius: v })}
+          options={Object.keys(CORNER_NAMES).map((k) => ({ value: k, label: CORNER_NAMES[k], icon: <CornerIcon kind={k} /> }))} />
+        <Segment label="Colour" value={brand.color} onChange={(v) => setBrand({ color: v })} options={colors} />
+        <Segment label="Headlines" value={brand.type} onChange={(v) => setBrand({ type: v })}
+          options={Object.entries(KIT_TYPE_STYLES).map(([k, t]) => ({ value: k, label: t.name, icon: <span aria-hidden="true" style={{ fontFamily: `'${t.heading}', ${tokens.font.sans}`, fontWeight: 500 }}>Aa</span> }))} />
+        <Segment label="Mode" value={theme} onChange={setTheme}
+          options={[{ value: "light", label: "Light", icon: <span aria-hidden="true">&#9728;</span> }, { value: "dark", label: "Dark", icon: <span aria-hidden="true">&#9790;</span> }]} />
+      </div>
+      <PreviewFrame toolbar={false} minHeight={320}><StyleSample /></PreviewFrame>
+    </div>
+  );
+}
+
+// ─── 5. Everything in the kit ─────────────────────────────────
+// Patterns and components in one wall, with filters.
+const FILTERS = ["All", "Patterns", "Components", "AI"];
+function KitWall() {
+  const pal = usePalette();
+  const [filter, setFilter] = useState("All");
+  const items = [
+    ...PATTERNS.map((p) => ({ key: `p-${p.slug}`, name: p.title, to: `/patterns/${p.slug}`, kind: "Patterns", tags: [] })),
+    ...COMPONENTS.map((c) => ({ key: `c-${c.slug}`, name: c.name, to: `/components/${c.slug}`, kind: "Components", tags: c.tags || [] })),
+  ];
+  const shown = items.filter((it) => filter === "All" || it.kind === filter || (filter === "AI" && (it.kind === "Patterns" || it.tags.includes("AI"))));
+  const count = (f) => items.filter((it) => f === "All" || it.kind === f || (f === "AI" && (it.kind === "Patterns" || it.tags.includes("AI")))).length;
+  return (
+    <div>
+      <div role="radiogroup" aria-label="Filter" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
+        {FILTERS.map((f) => {
+          const on = f === filter;
+          return (
+            <button key={f} type="button" role="radio" aria-checked={on} onClick={() => setFilter(f)} style={{
+              display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", cursor: "pointer", borderRadius: tokens.radius.pill,
+              fontFamily: tokens.font.sans, ...tokens.type.sm, fontWeight: tokens.weight.medium,
+              border: `1px solid ${on ? pal.text : pal.borderSubtle}`, background: on ? pal.text : pal.bgElevated, color: on ? pal.bg : pal.textSecondary,
+              transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.fast} ${motion.easeOut}`,
+            }}>
+              {f === "AI" ? "AI only" : f}<span style={{ fontFamily: tokens.font.mono, fontSize: 11, opacity: 0.7 }}>{count(f)}</span>
+            </button>
+          );
+        })}
+      </div>
+      {["Patterns", "Components"].map((kind) => {
+        const list = shown.filter((it) => it.kind === kind);
+        if (!list.length) return null;
+        return (
+          <div key={kind} style={{ marginTop: 20 }}>
+            <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: pal.textTertiary, padding: "0 0 8px", borderBottom: `1px solid ${pal.borderSubtle}`, marginBottom: 8 }}>{kind} · {list.length}</div>
+            <div className="grid-names">
+              {list.map((it) => (
+                <Link key={it.key} to={it.to} className="tl-link" style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", minWidth: 0, ...tokens.type.base, color: pal.textSecondary }}>
+                  <span className="tl" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{it.name}</span>
+                  {it.tags.map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}
+                </Link>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginTop: 32 }}>
+        <ViewAllButton to="/patterns">{`Browse ${COUNTS.patterns} patterns`}</ViewAllButton>
+        <ViewAllButton to="/components">{`Browse ${COUNTS.components} components`}</ViewAllButton>
+      </div>
+    </div>
+  );
+}
+function ViewAllButton({ to, children }) {
+  const { theme } = useSite();
+  return <Button theme={theme} variant="secondary" size="lg" iconRight="→" onClick={() => navigate(to)}>{children}</Button>;
+}
+
 // ─── 7. How it works ──────────────────────────────────────────
 
+
+// ─── 6. Setup ─────────────────────────────────────────────────
+// Three ways in, one line each. The prompt is the main one, so it leads.
+const SETUP = [
+  { id: "prompt", label: "Prompt" },
+  { id: "shadcn", label: "shadcn" },
+  { id: "curl", label: "Download" },
+];
+function SetupTabs() {
+  const pal = usePalette();
+  const [tab, setTab] = useState("prompt");
+  return (
+    <div style={{ borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden" }}>
+      <div role="tablist" aria-label="How to install" style={{ display: "flex", gap: 2, padding: "6px 8px", borderBottom: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle }}>
+        {SETUP.map((t) => {
+          const on = t.id === tab;
+          return (
+            <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.id)} style={{
+              height: 28, padding: "0 12px", border: "none", cursor: "pointer", borderRadius: 7, fontFamily: tokens.font.sans, ...tokens.type.sm,
+              fontWeight: on ? tokens.weight.medium : tokens.weight.regular, background: on ? pal.bgElevated : "transparent", color: on ? pal.text : pal.textTertiary,
+              boxShadow: on ? `0 1px 2px ${pal.shadow}, 0 0 0 1px ${pal.borderSubtle}` : "none",
+            }}>{t.label}</button>
+          );
+        })}
+      </div>
+      <div style={{ padding: 20 }}>
+        {tab === "prompt" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: 0 }}>Five lines for Claude Code, Cursor, Codex or any agent that can fetch a file. It installs the kit and restyles what you've built, one screen at a time.</p>
+            <InlineGate placement="how-it-works" />
+          </div>
+        )}
+        {tab === "shadcn" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <CodeBlock code="npx shadcn@latest add https://ui.halaska.com/r/halaska-ui.json" />
+            <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: 0 }}>Adds the kit to components/halaska-kit.jsx. Or add one component, such as <code>/r/button.json</code>.</p>
+          </div>
+        )}
+        {tab === "curl" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <CodeBlock code="curl -o src/halaska-kit.jsx https://ui.halaska.com/halaska-kit.jsx" />
+            <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: 0 }}>One file. It needs react and react-dom, nothing else.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Small pictures for the three steps, drawn from text and kit parts.
+function StepArt({ step }) {
+  const pal = usePalette();
+  const mono = { fontFamily: tokens.font.mono, fontSize: 11, lineHeight: 1.7 };
+  if (step === 0) return (
+    <div style={{ width: "100%", maxWidth: 220, borderRadius: 8, background: pal.bgElevated, border: `1px solid ${pal.borderSubtle}`, padding: "10px 12px", ...mono, color: pal.textSecondary }}>
+      <div style={{ color: pal.text }}>Use Halaska UI.</div>
+      <div>Fetch ui.halaska.com/install.md</div>
+      <div style={{ opacity: 0.6 }}>Keep my routes and data…</div>
+      <div style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, padding: "2px 8px", borderRadius: 6, background: pal.text, color: pal.bg, fontFamily: tokens.font.sans, fontSize: 11 }}>⧉ Copied</div>
+    </div>
+  );
+  if (step === 1) return (
+    <div style={{ width: "100%", maxWidth: 220, borderRadius: 8, background: "#111", padding: "10px 12px", ...mono, color: "#bbb" }}>
+      <div><span style={{ color: "#7ee787" }}>›</span> curl -o src/halaska-kit.jsx</div>
+      <div style={{ color: "#888" }}>  ✓ 1 file, 0 dependencies</div>
+      <div><span style={{ color: "#7ee787" }}>›</span> Restyling Chat…</div>
+    </div>
+  );
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div style={{ width: 72, height: 54, borderRadius: 4, border: `1px dashed ${pal.border}`, background: pal.bg, display: "flex", flexDirection: "column", gap: 4, padding: 6 }}>
+        <span style={{ height: 5, width: "70%", background: pal.border }} /><span style={{ height: 5, width: "50%", background: pal.border }} /><span style={{ height: 10, width: 28, marginTop: "auto", background: pal.border }} />
+      </div>
+      <span style={{ color: pal.textTertiary }}>→</span>
+      <div style={{ width: 72, height: 54, borderRadius: 8, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, boxShadow: `0 2px 8px ${pal.shadow}`, display: "flex", flexDirection: "column", gap: 4, padding: 7 }}>
+        <span style={{ height: 5, width: "70%", borderRadius: 3, background: pal.text, opacity: 0.8 }} /><span style={{ height: 5, width: "50%", borderRadius: 3, background: pal.textTertiary, opacity: 0.5 }} /><span style={{ height: 10, width: 28, marginTop: "auto", borderRadius: 5, background: pal.accent }} />
+      </div>
+    </div>
+  );
+}
 
 export function Landing() {
   usePageMeta(null, "A UI kit for AI products. Screens, AI UX patterns and components in one React file, made for founders building with coding agents.");
@@ -356,18 +542,21 @@ export function Landing() {
       {/* 1. Hero */}
       <section style={{ paddingTop: 72 }}>
         <div style={{ maxWidth: 640 }}>
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
           <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer" style={{
-            display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 20, padding: "5px 12px 5px 10px", borderRadius: tokens.radius.pill,
+            display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 12px 5px 10px", borderRadius: tokens.radius.pill,
             border: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle, ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.textSecondary,
           }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ color: pal.text }}><path d="M20 12 12 20M18.5 3.5 3.5 18.5" /></svg>
             Built on shadcn/ui
           </a>
+          <GitHubStarButton height={30.5} pill />
+          </div>
           <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(34px, 6.4vw, 56px)", color: pal.text, margin: 0 }}>
             Make your AI prototype look designed.
           </h1>
           <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "20px 0 28px", maxWidth: 420 }}>
-            Built on the shadcn/ui base, so the foundations are already solid. On top of it, our own UI and UX adaptations for AI interfaces, and a styling pass so the result looks designed. One React file, made for founders building with coding agents.
+            Free, MIT-licensed components and patterns for AI products: {COUNTS.components} components and {COUNTS.patterns} patterns in one React file, built on shadcn/ui. Paste one prompt into your coding agent and it applies them.
           </p>
           <InlineGate placement="hero" size="lg" />
           <p style={{ ...tokens.type.sm, color: pal.textTertiary, margin: "18px 0 0" }}>
@@ -381,31 +570,8 @@ export function Landing() {
         </div>
       </section>
 
-      {/* 2. Before and after */}
-      <section style={{ marginTop: GAP }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
-          <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-            <Eyebrow>Before and after</Eyebrow>
-            <h2 style={{ ...tokens.type.xl, fontWeight: tokens.weight.semibold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>The same screen, with the kit applied</h2>
-            <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "10px 0 0", maxWidth: 420 }}>
-              On the left, a chat screen as a coding agent left it. On the right, the same content and data built from the kit.
-            </p>
-          </div>
-          <LayoutToggle value={layout} onChange={setLayout} />
-        </div>
-        <BeforeAfter layout={layout} />
-      </section>
-
-      {/* 3. Screens */}
-      <Block eyebrow="Screens" title={SCREENS.length === 1 ? "A complete screen, built only from the kit" : "Complete screens, built only from the kit"} lead="Each marker names the pattern used in that part of the screen.">
-        <div style={{ marginBottom: 28 }}><LayoutToggle value={layout} onChange={setLayout} /></div>
-        <div className={layout === "mobile" ? "screens-mobile" : undefined} style={{ display: "flex", flexDirection: "column", gap: 56 }}>
-          {SCREENS.map((s) => <ScreenBlock key={s.slug} screen={s} layout={layout} />)}
-        </div>
-      </Block>
-
-      {/* 4. Component sampler */}
-      <Block eyebrow="Components" title="Components, from buttons to agents" lead="The base set you expect, plus the parts an AI product needs.">
+      {/* 2. Live components, first */}
+      <Block eyebrow="Components" title="Components, from buttons to agents" lead="The base set you expect, plus the parts an AI product needs. Every one is live; click through for its page and code.">
         <div className="masonry">
           <ButtonTile /><CalendarTile /><OrbTile /><InputTile /><ThinkingTile /><CardTile /><TableTile />
           <ConfidenceTile /><SwitchTile /><AlertTile /><TabsTile /><AvatarTile /><ProgressTile /><SnippetTile />
@@ -413,73 +579,86 @@ export function Landing() {
         <ViewAll to="/components">{`View all ${COUNTS.components} components`}</ViewAll>
       </Block>
 
-      {/* 5. Patterns by lifecycle */}
-      <Block eyebrow="Patterns" title="Patterns for every stage of an agent's work" lead={`${COUNTS.patterns} patterns in ${GROUPS.length} groups, from the first prompt to the audit log.`}>
-        <PatternReel />
-        <ViewAll to="/patterns">{`View all ${COUNTS.patterns} patterns`}</ViewAll>
+      {/* 3. Whole screens, made of the components */}
+      <Block eyebrow="Screens" title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
+        <ScreensTabs layout={layout} setLayout={setLayout} />
       </Block>
 
-      {/* 6. Components index */}
-      <Block eyebrow="Index" title="Every component" lead={`Follows the shadcn/ui component list, with Halaska additions tagged. ${COUNTS.components} components in total.`}>
-        <div className="grid-names">
-          {COMPONENTS.map((c) => (
-            <Link key={c.slug} to={`/components#${c.slug}`} className="tl-link" style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", minWidth: 0, ...tokens.type.base, color: pal.textSecondary }}>
-              <span className="tl" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{c.name}</span>
-              {(c.tags || []).map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}
-            </Link>
-          ))}
-        </div>
+      {/* 4. Styles */}
+      <Block eyebrow="Styles" title="Make it yours, and see it in place" lead="Corners, colour, headline font, light and dark. Pick here and every preview on the site follows; the same settings work in your project.">
+        <StylesBlock />
+        <div style={{ marginTop: 20 }}><ArrowLink to="/styles">More on styles</ArrowLink></div>
       </Block>
 
-      {/* 7. How it works */}
-      <Block eyebrow="How it works" title="Three steps, no setup">
-        <ol style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 24 }}>
+      {/* 5. Everything in the kit */}
+      <Block eyebrow="Index" title="Everything in the kit" lead={`${COUNTS.patterns} patterns for every stage of an agent's work and ${COUNTS.components} components that follow the shadcn/ui list, with Halaska additions tagged.`}>
+        <KitWall />
+      </Block>
+
+      {/* 6. How it works */}
+      <Block eyebrow="How it works" title="One prompt, and the kit is in" lead="Paste the prompt into your coding agent, or add the file yourself with one command.">
+        <SetupTabs />
+        <ol className="how-steps" style={{ listStyle: "none", padding: 0, margin: "40px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
           {HOW.map(([title, body], i) => (
-            <li key={title} style={{ paddingTop: 16, borderTop: `1px solid ${pal.borderSubtle}` }}>
-              <div style={{ fontFamily: tokens.font.mono, fontSize: 12, color: pal.accentText, marginBottom: 10 }}>{`0${i + 1}`}</div>
-              <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>{title}</div>
-              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "6px 0 0" }}>{body}</p>
+            <li key={title} style={{ display: "flex", flexDirection: "column", borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden" }}>
+              <div aria-hidden="true" style={{ height: 132, background: pal.bgSubtle, borderBottom: `1px solid ${pal.borderSubtle}`, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+                <StepArt step={i} />
+              </div>
+              <div style={{ padding: 18 }}>
+                <div style={{ fontFamily: tokens.font.mono, fontSize: 12, color: pal.accentText, marginBottom: 8 }}>{`0${i + 1}`}</div>
+                <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>{title}</div>
+                <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "6px 0 0" }}>{body}</p>
+              </div>
             </li>
           ))}
         </ol>
-        <InlineGate placement="how-it-works" />
       </Block>
 
-      {/* FAQ */}
+      {/* 7. FAQ */}
       <Block id="faq" eyebrow="FAQ" title="Questions people ask">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: "28px 40px" }}>
-          {FAQ.map(([q, a]) => (
-            <div key={q}>
-              <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, margin: "0 0 6px" }}>{q}</h3>
-              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: 0 }}>{a}</p>
-            </div>
+        <div style={{ borderTop: `1px solid ${pal.borderSubtle}`, maxWidth: 760 }}>
+          {FAQ.map(([q, a], i) => (
+            <details key={q} className="faq-item" open={i === 0} style={{ borderBottom: `1px solid ${pal.borderSubtle}` }}>
+              <summary style={{ display: "flex", alignItems: "center", gap: 16, padding: "18px 0", cursor: "pointer", listStyle: "none", ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text }}>
+                <h3 style={{ font: "inherit", margin: 0, flex: 1 }}>{q}</h3>
+                <span className="faq-plus" aria-hidden="true" style={{ color: pal.textTertiary, fontSize: 18, lineHeight: 1 }}>+</span>
+              </summary>
+              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.7, margin: "0 0 20px", maxWidth: 620 }}>{a}</p>
+            </details>
           ))}
         </div>
       </Block>
 
       {/* 8. Built by a studio */}
-      <Block eyebrow="Studio" title="Built by a studio">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 24, alignItems: "start" }}>
-          <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.7, margin: 0, maxWidth: 420 }}>
-            Halaska UI is made by <Link to="https://chrishalaska.com" className="tl" style={textLink}>Chris Halaska</Link> and <Link to="https://halaska.com" className="tl" style={textLink}>Halaska Studio</Link>.
-            Halaska Studio is an AI-first product design studio.
-            This is the kit behind <Link to="https://dash.halaska.com" className="tl" style={textLink}>Dash</Link>, where we take a founder's prototype and make it look designed.
-            <span style={{ display: "flex", flexWrap: "wrap", gap: "6px 20px", marginTop: 16, ...tokens.type.sm }}>
-              <Link to="https://chrishalaska.com" className="tl" style={textLink}>chrishalaska.com</Link>
-              <Link to="https://x.com/chalaska" className="tl" style={textLink}>X</Link>
-              <Link to="https://www.linkedin.com/in/chrishalaska" className="tl" style={textLink}>LinkedIn</Link>
-              <Link to="https://halaska.com" className="tl" style={textLink}>halaska.com</Link>
-            </span>
-          </p>
-          <Card style={{ padding: 24, gap: 8 }}>
-            <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>Need a hand with yours?</div>
-            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 10px" }}>
-              We design and build AI product interfaces with founders. Tell us what you are making.
-            </p>
-            <div><Button variant="primary" iconRight="↗" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")}>Book a call</Button></div>
-          </Card>
+      <section style={{ marginTop: GAP }}>
+        <div className="cta-block" style={{
+          position: "relative", overflow: "hidden", borderRadius: FRAME_RADIUS, padding: "clamp(28px, 5vw, 56px)",
+          background: theme === "dark" ? "#f4f4f2" : "#111111", color: theme === "dark" ? "#111111" : "#f4f4f2",
+        }}>
+          <div aria-hidden="true" className="cta-grid" />
+          <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 32, alignItems: "end" }}>
+            <div>
+              <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.6, marginBottom: 14 }}>Built by a studio</div>
+              <h2 style={{ fontSize: "clamp(26px, 4vw, 38px)", lineHeight: 1.1, fontWeight: tokens.weight.semibold, letterSpacing: "-0.025em", margin: 0 }}>Want it designed into your product?</h2>
+              <p style={{ ...tokens.type.md, lineHeight: 1.65, opacity: 0.72, margin: "14px 0 0", maxWidth: 460 }}>
+                Halaska UI is made by <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Chris Halaska</a> and <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Halaska Studio</a>, an AI-first product design studio. It's the kit behind <a href="https://dash.halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Dash</a>, where we take a founder's prototype and make it look designed.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+              <button type="button" className="cta-btn" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")} style={{
+                display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 20px", border: "none", cursor: "pointer", borderRadius: 10,
+                background: theme === "dark" ? "#111111" : "#ffffff", color: theme === "dark" ? "#ffffff" : "#111111", fontFamily: tokens.font.sans, ...tokens.type.base, fontWeight: tokens.weight.semibold,
+              }}>Book a call <span aria-hidden="true">↗</span></button>
+              <span style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", ...tokens.type.sm, opacity: 0.72 }}>
+                <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>chrishalaska.com</a>
+                <a href="https://x.com/chalaska" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>X</a>
+                <a href="https://www.linkedin.com/in/chrishalaska" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>LinkedIn</a>
+                <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>halaska.com</a>
+              </span>
+            </div>
+          </div>
         </div>
-      </Block>
+      </section>
     </div>
   );
 }

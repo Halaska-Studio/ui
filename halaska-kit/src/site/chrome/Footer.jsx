@@ -27,7 +27,7 @@ export function Footer() {
         </div>
         <div style={{ display: "flex", gap: 48, flexWrap: "wrap" }}>
           {col("Browse", [["Screens", "/screens"], ["Patterns", "/patterns"], ["Components", "/components"]])}
-          {col("Docs", [["Install", "/docs/install"], ["Styles", "/styles"], ["Theming", "/docs/theming"], ["Changelog", "/changelog"], ["llms.txt", "https://ui.halaska.com/llms.txt"]])}
+          {col("Docs", [["Introduction", "/docs"], ["Install", "/docs/install"], ["Styles", "/styles"], ["Theming", "/docs/theming"], ["Accessibility", "/docs/accessibility"], ["Changelog", "/changelog"], ["llms.txt", "https://ui.halaska.com/llms.txt"]])}
           {col("Studio", [["Halaska Studio", "https://halaska.com"], ["Dash", "https://dash.halaska.com"], ["Book a call", "https://halaska.com/book"], ["GitHub", REPO_URL]])}
           {col("Chris Halaska", [["chrishalaska.com", "https://chrishalaska.com"], ["X", "https://x.com/chalaska"], ["LinkedIn", "https://www.linkedin.com/in/chrishalaska"]])}
         </div>
