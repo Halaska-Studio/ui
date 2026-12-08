@@ -109,45 +109,91 @@ function EndScene() {
   );
 }
 
+// ── The cuts ──
+// Each cut has its own camera move, kept small: the outgoing scene leaves one
+// way, the next arrives from the other. A few scenes also push in slowly while
+// they hold. t: transform, b: blur. "in" is where a scene arrives from,
+// "out" where the scene before it leaves to. d: a short wait before a scene
+// arrives, so a big change (into or out of dark) reads as two beats.
+const CUTS = {
+  chat: { in: { t: "scale(1.06)", b: 8 }, out: { t: "scale(0.94)", b: 8 } }, // zoom through, on the loop
+  reason: { in: { t: "translateY(36px)", b: 6 }, out: { t: "translateY(-36px)", b: 6 } }, // pan up
+  tasks: { in: { t: "translateX(70px)", b: 6 }, out: { t: "translateX(-70px)", b: 6 } }, // pan left
+  trace: { in: { t: "scale(0.9)", b: 10 }, out: { t: "scale(1.12)", b: 10 } }, // zoom in through
+  question: { in: { t: "scale(1.08)", b: 10 }, out: { t: "scale(0.94)", b: 6 } }, // pull back
+  styles: { in: { t: "none", b: 14, d: 150 }, out: { t: "none", b: 14 } }, // plain blur
+  end: { in: { t: "translateY(40px)", b: 8, d: 300 }, out: { t: "translateY(-40px)", b: 8 } }, // pan up
+};
+const DRIFT = { trace: 1.02, question: 1.035, end: 1.05 }; // slow push-in while the scene holds
+const CUT_MS = 520;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const REEL_CSS = `
+@keyframes reel-in { from { transform: var(--reel-t); filter: blur(var(--reel-b)); opacity: 0 } to { transform: none; filter: blur(0); opacity: 1 } }
+@keyframes reel-out { from { transform: none; filter: blur(0); opacity: 1 } to { transform: var(--reel-t); filter: blur(var(--reel-b)); opacity: 0 } }
+@keyframes reel-drift { from { transform: scale(1) } to { transform: scale(var(--reel-z)) } }`;
+const LOOK = { radius: "tight", color: null, type: "clean" };
+
+function SceneBody({ id, setLook }) {
+  if (id === "chat") return <ChatScene />;
+  if (id === "reason") return <div style={{ width: W }}><ReasoningSteps stepMs={650} collapsed={false} /></div>;
+  if (id === "tasks") return <div style={{ width: W }}><TaskList stepMs={650} /></div>;
+  if (id === "trace") return <div style={{ width: 400 }}><TraceWaterfall /></div>;
+  if (id === "question") return <div style={{ width: W }}><QuestionCard /></div>;
+  if (id === "styles") return <StylesScene setLook={setLook} />;
+  return <EndScene />;
+}
+
 // @example Halaska UI in 30 seconds | Five live AI components, then one card through every corner, colour, headline face and mode, with the styles counted.
 export function HalaskaUIReel() {
   const base = useThemeContext() || "light";
   const [round, setRound] = useState(0);
   const [i, setI] = useState(0);
-  const [look, setLook] = useState({ radius: "tight", color: null, type: "clean", mode: base });
-  const timer = useRef();
+  const [look, setLook] = useState({ ...LOOK, mode: base });
+  const [leaving, setLeaving] = useState(null); // the scene on its way out, frozen in its last look
+  const lookRef = useRef(look); lookRef.current = look;
   useEffect(() => {
-    timer.current = setTimeout(() => {
+    const t = setTimeout(() => {
+      const id = SCENES[i].id;
+      setLeaving({ key: `${round}-${id}`, id, look: id === "styles" ? lookRef.current : { ...LOOK, mode: base }, next: SCENES[(i + 1) % SCENES.length].id });
       if (i === SCENES.length - 1) { setI(0); setRound((r) => r + 1); } else setI(i + 1);
     }, SCENES[i].ms);
-    return () => clearTimeout(timer.current);
+    return () => clearTimeout(t);
   }, [i, round]);
+  useEffect(() => { if (!leaving) return; const t = setTimeout(() => setLeaving(null), CUT_MS); return () => clearTimeout(t); }, [leaving]);
   const scene = SCENES[i].id;
   const styled = scene === "styles";
-  const mode = styled ? look.mode : base;
-  useEffect(() => { if (!styled) setLook({ radius: "tight", color: null, type: "clean", mode: base }); }, [styled, base]);
+  useEffect(() => { if (!styled) setLook({ ...LOOK, mode: base }); }, [styled, base]);
+  const current = { key: `${round}-${scene}`, id: scene, look: styled ? look : { ...LOOK, mode: base } };
+  const mode = current.look.mode;
+  const layers = leaving ? [leaving, current] : [current];
 
   return (
-    <ThemeProvider theme={mode}>
-      <BrandProvider radius={styled ? look.radius : "tight"} color={styled ? look.color : undefined} type={styled ? look.type : "clean"}>
-        <div style={{
-          // Fills the stage, so the field can turn dark with the card.
-          alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", display: "flex", alignItems: "center", justifyContent: "center",
-          background: mode === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px", transition: "background 0.4s ease",
-        }}>
-          <div style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div key={`${round}-${scene}`} style={{ animation: round === 0 && i === 0 ? "none" : "halaska-blur-in 0.5s ease-out both" }}>
-              {scene === "chat" && <ChatScene />}
-              {scene === "reason" && <div style={{ width: W }}><ReasoningSteps stepMs={650} collapsed={false} /></div>}
-              {scene === "tasks" && <div style={{ width: W }}><TaskList stepMs={650} /></div>}
-              {scene === "trace" && <div style={{ width: 400 }}><TraceWaterfall /></div>}
-              {scene === "question" && <div style={{ width: W }}><QuestionCard /></div>}
-              {styled && <StylesScene setLook={setLook} />}
-              {scene === "end" && <EndScene />}
+    <div style={{
+      // Fills the stage, so the field can turn dark with the card.
+      alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", display: "grid", placeItems: "center", overflow: "hidden",
+      background: mode === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px", transition: "background 0.45s ease",
+    }}>
+      <style>{REEL_CSS}</style>
+      {layers.map((l) => {
+        const out = l === leaving;
+        const cut = out ? CUTS[l.next].out : CUTS[l.id].in;
+        const first = round === 0 && i === 0 && !out;
+        return (
+          <div key={l.key} style={{
+            gridArea: "1 / 1", height: H, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: out ? "none" : undefined,
+            "--reel-t": cut.t, "--reel-b": `${cut.b}px`,
+            animation: first ? "none" : `${out ? "reel-out" : "reel-in"} ${CUT_MS}ms ${EASE} ${out ? 0 : cut.d || 0}ms both`,
+          }}>
+            <div style={DRIFT[l.id] ? { "--reel-z": DRIFT[l.id], animation: `reel-drift ${SCENES.find((x) => x.id === l.id).ms + CUT_MS}ms linear both` } : undefined}>
+              <ThemeProvider theme={l.look.mode}>
+                <BrandProvider radius={l.look.radius} color={l.look.color ?? undefined} type={l.look.type}>
+                  <SceneBody id={l.id} setLook={out ? () => {} : setLook} />
+                </BrandProvider>
+              </ThemeProvider>
             </div>
           </div>
-        </div>
-      </BrandProvider>
-    </ThemeProvider>
+        );
+      })}
+    </div>
   );
 }
