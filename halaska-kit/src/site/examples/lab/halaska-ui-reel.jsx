@@ -42,31 +42,32 @@ const CAMERA = [
   { t: 20300, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.65 },
 ];
 // The card's look over time. Starts on the kit default (greyscale, Tight, Clean).
-const step = (t, from, each, list, before) => (t < from ? before : list[Math.min(list.length - 1, Math.floor((t - from) / each))]);
-const COLOURS = ["#10b981", "#f43f5e", "#3b82f6", "#8b5cf6"];
-const CORNERS = ["sharp", "round", "soft"];
-// Ends back on Clean, so the card matches the screen it lands in.
-const FACES = ["technical", "editorial", "clean"];
+const clamp = (v) => Math.min(1, Math.max(0, v));
+// A quick run of combinations: colour, corners and headline face change
+// together every 280ms, ending on violet, Soft and Clean to match the screen.
+const COMBOS = [
+  ["#10b981", "sharp", "technical"], ["#f43f5e", "round", "editorial"], ["#3b82f6", "soft", "clean"],
+  ["#f59e0b", "tight", "technical"], ["#0ea5e9", "round", "clean"], ["#ef4444", "sharp", "editorial"],
+  ["#14b8a6", "soft", "technical"], ["#6366f1", "round", "editorial"], ["#f97316", "tight", "clean"],
+  ["#ec4899", "sharp", "technical"], [null, "round", "editorial"], ["#84cc16", "soft", "clean"],
+  ["#0f766e", "tight", "editorial"], ["#e11d48", "round", "technical"], ["#2563eb", "sharp", "clean"],
+  ["#8b5cf6", "soft", "clean"],
+].map(([color, radius, type]) => ({ color, radius, type }));
+const CYCLE_AT = 7700, CYCLE_MS = 280, CYCLE_END = CYCLE_AT + COMBOS.length * CYCLE_MS;
 function lookAt(t) {
   if (t >= 20300) return { color: null, radius: "tight", type: "clean", mode: "light" };
-  return {
-    color: step(t, 7700, 450, COLOURS, null),
-    radius: step(t, 9500, 450, CORNERS, "tight"),
-    type: step(t, 10850, 500, FACES, "clean"),
-    mode: t >= 16800 ? "dark" : "light",
-  };
+  const combo = t < CYCLE_AT ? { color: null, radius: "tight", type: "clean" } : COMBOS[Math.min(COMBOS.length - 1, Math.floor((t - CYCLE_AT) / CYCLE_MS))];
+  return { ...combo, mode: t >= 16800 ? "dark" : "light" };
 }
-// What the count says while the card changes.
+// The count climbs to the 96 built-in styles while the card cycles, then on
+// to every brand colour.
 function countAt(t) {
-  if (t < 9500) return [Math.max(1, COLOURS.indexOf(lookAt(t).color) + 1), "colours"];
-  if (t < 10850) return [4 * (CORNERS.indexOf(lookAt(t).radius) + 2), "× 4 corner styles"];
-  if (t < 12350) return [16 * Math.min(3, FACES.indexOf(lookAt(t).type) + 2), "× 3 headline faces"];
-  if (t < 12800) return [96, "× light and dark"];
-  const p = Math.min(1, (t - 12800) / 1500);
+  if (t < CYCLE_END) return [Math.max(1, Math.round(96 * clamp((t - CYCLE_AT) / (CYCLE_END - CYCLE_AT)))), "styles"];
+  const p = Math.min(1, (t - CYCLE_END - 300) / 1500);
+  if (p <= 0) return [96, "styles"];
   return [96 + (ANY_COLOUR - 96) * (1 - Math.pow(1 - p, 3)), "styles, with any brand colour"];
 }
 
-const clamp = (v) => Math.min(1, Math.max(0, v));
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 function cameraAt(t) {
   const i = CAMERA.findIndex((k) => k.t > t);
@@ -153,10 +154,10 @@ const TILES = [
   [0, 3, SnippetTile], [1, 3, Verify], [2, 3, Suggest], [3, 3, SearchTile], [4, 3, Fields],
 ];
 
-// Tiles in the case-study grey of halaska.com (#FCFCFC on a white field).
+// White tiles on the grey field.
 function Frame({ x, y }) {
-  const theme = useThemeContext(); const pal = usePal(theme);
-  return <div style={{ position: "absolute", left: x, top: y, width: TW, height: TH, borderRadius: 18, background: theme === "dark" ? pal.bgElevated : "#FCFCFC", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.04)" }} />;
+  const pal = usePal(useThemeContext());
+  return <div style={{ position: "absolute", left: x, top: y, width: TW, height: TH, borderRadius: 18, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}` }} />;
 }
 function Tile({ c, r, Body }) {
   const { x, y } = cell(c, r);
@@ -213,7 +214,7 @@ function Screen() {
   const tickets = [["Acme", "Duplicate charge on 14 Oct", <Badge key="a" variant="accent">Drafted</Badge>], ["Lumen Labs", "Same invoice run, charged twice", <Badge key="b" variant="accent">Drafted</Badge>], ["Fjord Health", "Can we move to annual?", <Badge key="c" variant="warning">Waiting</Badge>], ["Cobalt Dental", "Charged twice this month", <Badge key="d">New</Badge>], ["Brightline", "Refund of $340", <Badge key="e" variant="danger">Over cap</Badge>]];
   const line = `1px solid ${pal.borderSubtle}`;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: useThemeContext() === "dark" ? pal.bgElevated : "#FCFCFC", boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
       <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", borderBottom: line }}>
         <div style={row(16)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Support</span><div style={{ width: 280 }}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /></div></div>
         <div style={row(12)}><StatusDot status="online" label="Alpha online" /><AvatarGroup names={["Dana Ruiz", "Sam Keller", "Priya Nair"]} max={3} /></div>
@@ -293,7 +294,7 @@ export function HalaskaUIReel() {
       if (field.current) {
         const d = clamp((t - 16800) / 600) * (1 - clamp((t - 20300) / 600));
         const c = (a, b) => Math.round(a + (b - a) * d);
-        field.current.style.background = base === "dark" ? "#141414" : `rgb(${c(255, 20)}, ${c(255, 20)}, ${c(255, 20)})`;
+        field.current.style.background = base === "dark" ? "#141414" : `rgb(${c(252, 20)}, ${c(252, 20)}, ${c(252, 20)})`;
       }
       const l = lookAt(t), key = JSON.stringify(l);
       if (key !== lastKey) { lastKey = key; setLook(l); }
@@ -308,8 +309,7 @@ export function HalaskaUIReel() {
     <div ref={field} style={{
       // Fills the stage, so the field can turn dark with the screen.
       alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", position: "relative", overflow: "hidden",
-      // White in light mode, so the grey tiles read the way case studies do on halaska.com.
-      background: base === "dark" ? "#141414" : "#FFFFFF", borderRadius: "0 0 11px 11px",
+      background: base === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px",
     }}>
       <ThemeProvider theme={mode}>
         <BrandProvider color={look.color ?? undefined} radius={look.radius} type={look.type}>
