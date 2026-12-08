@@ -131,6 +131,15 @@ const GLOBAL_STYLES = `
 @media (prefers-reduced-motion: reduce) {
   [data-halaska-orb] span { animation: none !important; opacity: 0.6 !important; transform: none !important; }
 }
+/* A reasoning step's glyph while that step runs: round glyphs turn, the rest breathe. */
+@keyframes halaska-glyph-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes halaska-glyph-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.7); opacity: 0.5; }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-halaska-calm] { animation: none !important; }
 }
@@ -16015,11 +16024,11 @@ const REASON_STEPS = [
 
 // Text glyphs, no emoji, so they take the text colour and render everywhere
 const REASON_KINDS = {
-  thought: { glyph: "◌", label: "Thought" },
-  search:  { glyph: "◔", label: "Searched" },
-  read:    { glyph: "▤", label: "Read" },
-  tool:    { glyph: "▸", label: "Ran a tool" },
-  write:   { glyph: "◆", label: "Wrote" },
+  thought: { glyph: "◌", label: "Thought", motion: "spin" },
+  search:  { glyph: "◔", label: "Searched", motion: "spin" },
+  read:    { glyph: "▤", label: "Read", motion: "pulse" },
+  tool:    { glyph: "▸", label: "Ran a tool", motion: "pulse" },
+  write:   { glyph: "◆", label: "Wrote", motion: "pulse" },
 };
 
 const ReasoningStepsSeconds = (ms) => (ms >= 10000 ? `${Math.round(ms / 1000)}s` : `${(ms / 1000).toFixed(1)}s`);
@@ -16039,7 +16048,13 @@ function ReasoningStepsRow({ step, state, stepMs, theme }) {
         width: 14, flexShrink: 0, textAlign: "center", ...tokens.type.sm, lineHeight: "19px",
         fontFamily: tokens.font.mono, color: active ? pal.accent : pal.textTertiary,
         transition: `color ${motion.smooth} ${motion.easeInOut}`,
-      }}>{kind.glyph}</span>
+      }}>
+        {/* The glyph moves while its step runs, and settles when it is done. */}
+        <span data-halaska-calm="" style={{
+          display: "inline-block", transformOrigin: "50% 55%",
+          animation: active ? (kind.motion === "spin" ? "halaska-glyph-spin 1.1s linear infinite" : "halaska-glyph-pulse 0.9s ease-in-out infinite") : "none",
+        }}>{kind.glyph}</span>
+      </span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <Text size="sm" weight={active ? "medium" : "regular"} theme={theme}
           style={{ display: "block", color: active ? pal.text : pal.textSecondary, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{step.label}</Text>

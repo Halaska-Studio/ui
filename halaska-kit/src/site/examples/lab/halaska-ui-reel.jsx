@@ -24,6 +24,7 @@ const TW = 400, TH = 340, GAP = 40;
 const cell = (c, r) => ({ x: c * (TW + GAP), y: r * (TH + GAP) });
 const THINK = cell(2, 1), REFUND = cell(3, 2);
 const CARD = { x: REFUND.x + 20, y: REFUND.y + 80, w: 360 }; // the refund card
+const REFUND_H = 196; // fixed, so restyling never moves anything
 // The support screen the card belongs to, drawn around it.
 const SCREEN = { x: 700, y: 600, w: 1040, h: 580 };
 
@@ -31,8 +32,8 @@ const SCREEN = { x: 700, y: 600, w: 1040, h: 580 };
 const LOOP = 21000;
 // Camera stops: time, the world point in the middle of the frame, and zoom.
 const CAMERA = [
-  { t: 0, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1 },
-  { t: 2900, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1.03 },
+  { t: 0, x: THINK.x + TW / 2, y: THINK.y + TH / 2, s: 1.25 },
+  { t: 2900, x: THINK.x + TW / 2, y: THINK.y + TH / 2, s: 1.29 },
   { t: 4500, x: 1080, y: 740, s: 0.4 },
   { t: 6000, x: 1200, y: 790, s: 0.38 },
   { t: 7400, x: CARD.x + 180, y: CARD.y + 135, s: 1.08 },
@@ -152,9 +153,10 @@ const TILES = [
   [0, 3, SnippetTile], [1, 3, Verify], [2, 3, Suggest], [3, 3, SearchTile], [4, 3, Fields],
 ];
 
+// Tiles in the case-study grey of halaska.com (#FCFCFC on a white field).
 function Frame({ x, y }) {
-  const pal = usePal(useThemeContext());
-  return <div style={{ position: "absolute", left: x, top: y, width: TW, height: TH, borderRadius: 18, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}` }} />;
+  const theme = useThemeContext(); const pal = usePal(theme);
+  return <div style={{ position: "absolute", left: x, top: y, width: TW, height: TH, borderRadius: 18, background: theme === "dark" ? pal.bgElevated : "#FCFCFC", boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.04)" }} />;
 }
 function Tile({ c, r, Body }) {
   const { x, y } = cell(c, r);
@@ -171,10 +173,12 @@ function Tile({ c, r, Body }) {
 function RefundCard() {
   const pal = usePal(useThemeContext());
   return (
-    <Card padding={20}>
+    <Card padding={20} style={{ height: REFUND_H, boxSizing: "border-box" }}>
       <div style={col(14)}>
-        <div style={row(8)}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
-        <Heading level={4}>Refund request from Acme</Heading>
+        <div style={{ ...row(8), height: 22 }}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
+        {/* A fixed line for the headline, so the card keeps its height and every
+            position as the face changes. */}
+        <div style={{ height: 30, display: "flex", alignItems: "center", whiteSpace: "nowrap", overflow: "visible" }}><Heading level={4} style={{ margin: 0, whiteSpace: "nowrap" }}>Refund request from Acme</Heading></div>
         <ConfidenceBar value={92} label="Duplicate of #4790" />
         <div style={row(8)}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button></div>
       </div>
@@ -209,7 +213,7 @@ function Screen() {
   const tickets = [["Acme", "Duplicate charge on 14 Oct", <Badge key="a" variant="accent">Drafted</Badge>], ["Lumen Labs", "Same invoice run, charged twice", <Badge key="b" variant="accent">Drafted</Badge>], ["Fjord Health", "Can we move to annual?", <Badge key="c" variant="warning">Waiting</Badge>], ["Cobalt Dental", "Charged twice this month", <Badge key="d">New</Badge>], ["Brightline", "Refund of $340", <Badge key="e" variant="danger">Over cap</Badge>]];
   const line = `1px solid ${pal.borderSubtle}`;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: useThemeContext() === "dark" ? pal.bgElevated : "#FCFCFC", boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
       <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", borderBottom: line }}>
         <div style={row(16)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Support</span><div style={{ width: 280 }}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /></div></div>
         <div style={row(12)}><StatusDot status="online" label="Alpha online" /><AvatarGroup names={["Dana Ruiz", "Sam Keller", "Priya Nair"]} max={3} /></div>
@@ -246,7 +250,7 @@ function Screen() {
 // @example Halaska UI in 21 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
 export function HalaskaUIReel() {
   const base = useThemeContext() || "light";
-  const field = useRef(null), world = useRef(null), url = useRef(null);
+  const field = useRef(null), world = useRef(null);
   const start = useRef(performance.now());
   const [round, setRound] = useState(0);
   const [look, setLook] = useState(() => lookAt(0));
@@ -279,16 +283,18 @@ export function HalaskaUIReel() {
         w.style.setProperty("--reel-canvas", String(1 - screen));
         // Fade out at the end, fade back in at the top of the loop.
         const out = clamp((t - 20300) / 600), back = r > 0 ? clamp(t / 400) : 1;
-        w.style.opacity = String((1 - out) * back);
-        w.style.filter = out + (1 - back) > 0.001 ? `blur(${(out + (1 - back)) * 8}px)` : "none";
+        // A soft blur dip as the screen turns dark, so the switch reads as one move.
+        const dip = clamp(1 - Math.abs(t - 16950) / 320);
+        const blur = (out + (1 - back)) * 8 + dip * 5;
+        w.style.opacity = String((1 - out) * back * (1 - dip * 0.25));
+        w.style.filter = blur > 0.01 ? `blur(${blur}px)` : "none";
       }
       // The field fades to dark with the screen, and back to light at the end.
       if (field.current) {
         const d = clamp((t - 16800) / 600) * (1 - clamp((t - 20300) / 600));
         const c = (a, b) => Math.round(a + (b - a) * d);
-        field.current.style.background = base === "dark" ? "#141414" : `rgb(${c(252, 20)}, ${c(252, 20)}, ${c(252, 20)})`;
+        field.current.style.background = base === "dark" ? "#141414" : `rgb(${c(255, 20)}, ${c(255, 20)}, ${c(255, 20)})`;
       }
-      if (url.current) url.current.style.opacity = String(clamp((t - 17500) / 600) * (1 - clamp((t - 20000) / 400)));
       const l = lookAt(t), key = JSON.stringify(l);
       if (key !== lastKey) { lastKey = key; setLook(l); }
       raf = requestAnimationFrame(tick);
@@ -302,22 +308,24 @@ export function HalaskaUIReel() {
     <div ref={field} style={{
       // Fills the stage, so the field can turn dark with the screen.
       alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", position: "relative", overflow: "hidden",
-      background: base === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px",
+      // White in light mode, so the grey tiles read the way case studies do on halaska.com.
+      background: base === "dark" ? "#141414" : "#FFFFFF", borderRadius: "0 0 11px 11px",
     }}>
       <ThemeProvider theme={mode}>
         <BrandProvider color={look.color ?? undefined} radius={look.radius} type={look.type}>
           <div ref={world} key={round} style={{ position: "absolute", left: "50%", top: "50%", width: 0, height: 0, transformOrigin: "0 0" }}>
             {TILES.map(([c, r, Body]) => <Tile key={`${c}-${r}`} c={c} r={r} Body={Body} />)}
-            <div style={{ opacity: "var(--reel-frame)" }}><Frame x={THINK.x} y={THINK.y} /></div>
-            <div style={{ position: "absolute", left: THINK.x + 20, top: THINK.y + 70, width: 360, opacity: "var(--reel-canvas)" }}>
-              <ReasoningSteps steps={THINK_STEPS} collapsed={false} />
+            <div style={{ opacity: "var(--reel-canvas)" }}>
+              <Frame x={THINK.x} y={THINK.y} />
+              <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y, width: TW - 48, height: TH, display: "flex", alignItems: "center" }}>
+                <div style={{ width: "100%" }}><ReasoningSteps steps={THINK_STEPS} collapsed={false} /></div>
+              </div>
             </div>
             <Screen />
             <div style={{ opacity: "var(--reel-frame)" }}><Frame x={REFUND.x} y={REFUND.y} /></div>
             <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w }}><RefundCard /></div>
             <Count clock={clock} />
           </div>
-          <div ref={url} style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", fontFamily: tokens.font.mono, fontSize: 13, color: mode === "dark" ? "#a3a3a3" : "#737373", opacity: 0 }}>ui.halaska.com</div>
         </BrandProvider>
       </ThemeProvider>
     </div>
