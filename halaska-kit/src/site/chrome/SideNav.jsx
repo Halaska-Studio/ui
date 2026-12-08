@@ -1,4 +1,4 @@
-// The site's only navigation: the name, search, the Copy prompt button, and
+// The site's only navigation: the name, the GitHub star button, search, the Copy prompt button, and
 // four accordions (Screens, Patterns, Components, Get started). Pattern and
 // component links scroll to the item's block on its index page, where the
 // previews live; the detail page is one link further. Sections start
@@ -12,8 +12,9 @@ import { Link, useLocation } from "../router";
 import { GROUPS, COMPONENTS, SCREENS } from "../registry";
 import { freshness } from "../data/components/index.js";
 import { TagPill, tagTone } from "../ui/bits";
+import { GitHubStarButton, REPO_URL } from "./GitHubStars";
 
-export const REPO_URL = "https://github.com/Halaska-Studio/ui";
+export { REPO_URL };
 // The feedback dialog (Sayso). The widget script in index.html opens it for
 // any element carrying data-sayso-open; this key picks the dialog widget
 // rather than the launcher in the corner.
@@ -84,6 +85,7 @@ export function SideNav({ onNavigate, onCollapse }) {
           </svg>
           <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>Halaska UI</span>
         </Link>
+        <GitHubStarButton />
         {onCollapse}
       </div>
 
