@@ -83,7 +83,7 @@ export function PatternsIndex() {
   useScrollSpy(PATTERNS.map((p) => p.slug));
   return (
     <DetailLayout wide sections={GROUPS.map((g) => ({ id: g.id, title: g.title }))}>
-      <PageHeader eyebrow="Patterns" title={`${COUNTS.patterns} AI UX patterns`} lead="The moments every AI product has to get right, grouped by where they sit in the life of a task. Scroll through them here; open one for the states, guidance and code." />
+      <PageHeader title={`${COUNTS.patterns} AI UX patterns`} lead="The moments every AI product has to get right, grouped by where they sit in the life of a task. Scroll through them here; open one for the states, guidance and code." />
       <JumpChips items={GROUPS.map((g) => [`/patterns#${g.id}`, g.title, g.patterns.length])} />
       {GROUPS.map((g) => (
         <Section key={g.id} id={g.id} title={g.title} lead={GROUP_INTROS[g.id] || g.blurb}>
@@ -101,7 +101,7 @@ export function ScreensIndex() {
   const [layout, setLayout] = useLayout();
   return (
     <DetailLayout wide>
-      <PageHeader eyebrow="Screens" title="Full-screen examples" lead="Whole product screens built only from the kit's patterns and components, annotated so you can see which piece does what." />
+      <PageHeader title="Full-screen examples" lead="Whole product screens built only from the kit's patterns and components, annotated so you can see which piece does what." />
       <div style={{ marginBottom: 24 }}><LayoutToggle value={layout} onChange={setLayout} /></div>
       <div className={layout === "mobile" ? "screens-mobile" : undefined} style={{ display: "flex", flexDirection: "column", gap: 40 }}>
         {SCREENS.map((s) => (
@@ -131,7 +131,7 @@ export function ComponentsIndex() {
   useScrollSpy(COMPONENTS.map((c) => c.slug));
   return (
     <DetailLayout wide sections={[...groups.map(([g]) => ({ id: gid(g), title: g })), ...(PARITY.length ? [{ id: "parity", title: "shadcn/ui parity" }] : [])]}>
-      <PageHeader eyebrow="Components" title={`${COUNTS.components} components`} lead={PARITY_SUMMARY || "The base layer under the patterns. Names follow shadcn/ui where an equivalent exists; the Halaska additions are tagged."} />
+      <PageHeader title={`${COUNTS.components} components`} lead={PARITY_SUMMARY || "The base layer under the patterns. Names follow shadcn/ui where an equivalent exists; the Halaska additions are tagged."} />
       <JumpChips items={groups.map(([g, list]) => [`/components#${gid(g)}`, g, list.length])} />
       {groups.map(([g, list]) => (
         <Section key={g} id={gid(g)} title={g} lead={`${list.length} components`}>

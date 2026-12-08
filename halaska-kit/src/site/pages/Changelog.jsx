@@ -18,7 +18,7 @@ export function Changelog() {
   const pal = usePal(theme);
   return (
     <DetailLayout>
-      <PageHeader eyebrow="Docs" title="Changelog" lead="What shipped, newest first.">
+      <PageHeader title="Changelog" lead="What shipped, newest first.">
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
           <TagPill tone="accent">v{VERSION}</TagPill>
           <span style={{ ...tokens.type.sm, color: pal.textTertiary }}>Current version</span>

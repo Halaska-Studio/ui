@@ -106,7 +106,7 @@ export function SideNav({ onNavigate, onCollapse }) {
           <NavLink pal={pal} to="/patterns" active={is("/patterns")}>All patterns</NavLink>
           {GROUPS.map((g) => (
             <div key={g.id}>
-              <div style={{ padding: "12px 10px 4px", ...tokens.type.xs, fontFamily: tokens.font.mono, letterSpacing: "0.06em", textTransform: "uppercase", color: pal.textTertiary }}>{g.title}</div>
+              <div style={{ padding: "12px 10px 4px", ...tokens.type.xs, fontWeight: 500, color: pal.textTertiary }}>{g.title}</div>
               {g.patterns.map((p) => <NavLink key={p.id} pal={pal} to={`/patterns#${p.slug}`} active={isItem("/patterns", p.slug)}>{p.title}</NavLink>)}
             </div>
           ))}

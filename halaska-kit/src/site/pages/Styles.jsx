@@ -132,7 +132,7 @@ function RolePanel({ theme, color, chrome }) {
   const p = color ? brandPalette(theme, color) : tokens[theme];
   return (
     <div style={{ borderRadius: FRAME_RADIUS, overflow: "hidden", border: `1px solid ${chrome.borderSubtle}`, background: p.bg, fontFamily: tokens.font.sans }}>
-      <div style={{ padding: "10px 14px", ...tokens.type.xs, fontFamily: tokens.font.mono, letterSpacing: "0.06em", textTransform: "uppercase", color: p.textTertiary, borderBottom: `1px solid ${p.borderSubtle}` }}>{theme}</div>
+      <div style={{ padding: "10px 14px", ...tokens.type.xs, fontWeight: 500, color: p.textTertiary, borderBottom: `1px solid ${p.borderSubtle}` }}>{theme === "dark" ? "Dark" : "Light"}</div>
       {ROLES.map((r) => (
         <div key={r.key} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 14px", borderBottom: `1px solid ${p.borderSubtle}` }}>
           <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 6, flexShrink: 0, background: p[r.key], boxShadow: `inset 0 0 0 1px ${p.borderInput}` }} />
@@ -177,7 +177,7 @@ export function Styles() {
 
   return (
     <DetailLayout sections={SECTIONS} wide>
-      <PageHeader eyebrow="Docs" title="Styles"
+      <PageHeader title="Styles"
         lead="See the kit in your brand. Pick a colour, a headline style and a corner feel. Every preview on this site follows, and the same three settings work in your project." />
 
       <Section id="style" title="Your style" lead="The same controls sit in the bar at the foot of every page.">

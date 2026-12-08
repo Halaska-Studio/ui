@@ -70,7 +70,7 @@ export function ScreenPage({ slug }) {
   const sections = [{ id: "anatomy", title: "Anatomy" }, { id: "built-from", title: "Built from" }, { id: "code", title: "Code" }];
   return (
     <DetailLayout sections={sections} wide>
-      <PageHeader eyebrow={`${screen.paradigm} paradigm`} eyebrowTo="/screens" title={screen.name} lead={screen.scenario} />
+      <PageHeader title={screen.name} lead={screen.scenario} />
 
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
         <LayoutToggle value={layout} onChange={(v) => { setLayout(v); setSpot(null); }} />

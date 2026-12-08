@@ -28,16 +28,10 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia &
 const HERO_FACE = "suisse";
 const usePalette = () => usePal(useSite().theme);
 
-function Eyebrow({ children }) {
-  const pal = usePalette();
-  return <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: pal.textTertiary, marginBottom: 12 }}>{children}</div>;
-}
-
-function Block({ eyebrow, title, lead, children, id }) {
+function Block({ title, lead, children, id }) {
   const pal = usePalette();
   return (
     <section id={id} style={{ marginTop: GAP, scrollMarginTop: 28 }}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <h2 style={{ ...tokens.type.xl, fontWeight: tokens.weight.semibold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>{title}</h2>
       {lead && <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "10px 0 0", maxWidth: 420 }}>{lead}</p>}
       <div style={{ marginTop: 32 }}>{children}</div>
@@ -77,7 +71,7 @@ function ScreenBlock({ screen, layout }) {
     <div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
         <Link to={`/screens/${screen.slug}`} className="tl" style={{ ...tokens.type.lg, fontWeight: tokens.weight.semibold, color: pal.text }}>{screen.name}</Link>
-        <span style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: pal.textTertiary }}>{screen.paradigm}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: pal.textTertiary }}>{screen.paradigm}</span>
       </div>
       <p style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 20px", maxWidth: 420 }}>{screen.description}</p>
       <ScreenStage screen={screen} layout={layout} hotspots activeSpot={spot} onSpot={setSpot} />
@@ -320,7 +314,7 @@ function Segment({ label, options, value, onChange }) {
   const pal = usePalette();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-      <span style={{ ...tokens.type.xs, color: pal.textTertiary, fontFamily: tokens.font.mono, letterSpacing: "0.08em", textTransform: "uppercase" }}>{label}</span>
+      <span style={{ ...tokens.type.xs, color: pal.textTertiary, fontWeight: 500 }}>{label}</span>
       <div role="radiogroup" aria-label={label} style={{ display: "inline-flex", flexWrap: "wrap", gap: 2, padding: 3, borderRadius: 10, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}`, alignSelf: "flex-start" }}>
         {options.map((o) => {
           const on = o.value === value;
@@ -422,7 +416,7 @@ function KitWall() {
         if (!list.length) return null;
         return (
           <div key={kind} style={{ marginTop: 20 }}>
-            <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: pal.textTertiary, padding: "0 0 8px", borderBottom: `1px solid ${pal.borderSubtle}`, marginBottom: 8 }}>{kind} · {list.length}</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: pal.textTertiary, padding: "0 0 8px", borderBottom: `1px solid ${pal.borderSubtle}`, marginBottom: 8 }}>{kind} · {list.length}</div>
             <div className="grid-names">
               {list.map((it) => (
                 <Link key={it.key} to={it.to} className="tl-link" style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", minWidth: 0, ...tokens.type.base, color: pal.textSecondary }}>
@@ -712,7 +706,7 @@ export function Landing() {
       </section>
 
       {/* 2. Live components, first */}
-      <Block eyebrow="Components" title="Components, from buttons to agents" lead="The base set you expect, plus the parts an AI product needs. Every one is live; click through for its page and code.">
+      <Block title="Components, from buttons to agents" lead="The base set you expect, plus the parts an AI product needs. Every one is live; click through for its page and code.">
         <div className="masonry">
           <ButtonTile /><CalendarTile /><OrbTile /><InputTile /><ThinkingTile /><CardTile /><TableTile />
           <ConfidenceTile /><SwitchTile /><AlertTile /><TabsTile /><AvatarTile /><ProgressTile /><SnippetTile />
@@ -721,23 +715,23 @@ export function Landing() {
       </Block>
 
       {/* 3. Whole screens, made of the components */}
-      <Block eyebrow="Screens" title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
+      <Block title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
         <ScreensTabs layout={layout} setLayout={setLayout} />
       </Block>
 
       {/* 4. Styles */}
-      <Block eyebrow="Styles" title="Make it yours, and see it in place" lead="Corners, colour, headline font, light and dark. Pick here and every preview on the site follows; the same settings work in your project.">
+      <Block title="Make it yours, and see it in place" lead="Corners, colour, headline font, light and dark. Pick here and every preview on the site follows; the same settings work in your project.">
         <StylesBlock />
         <div style={{ marginTop: 20 }}><ArrowLink to="/styles">More on styles</ArrowLink></div>
       </Block>
 
       {/* 5. Everything in the kit */}
-      <Block eyebrow="Index" title="Everything in the kit" lead={`${COUNTS.patterns} patterns for every stage of an agent's work and ${COUNTS.components} components that follow the shadcn/ui list, with Halaska additions tagged.`}>
+      <Block title="Everything in the kit" lead={`${COUNTS.patterns} patterns for every stage of an agent's work and ${COUNTS.components} components that follow the shadcn/ui list, with Halaska additions tagged.`}>
         <KitWall />
       </Block>
 
       {/* 6. How it works */}
-      <Block eyebrow="How it works" title="One prompt, and the kit is in" lead="Paste the prompt into your coding agent, or add the file yourself with one command.">
+      <Block title="One prompt, and the kit is in" lead="Paste the prompt into your coding agent, or add the file yourself with one command.">
         <SetupTabs />
         <ol className="how-steps" style={{ listStyle: "none", padding: 0, margin: "40px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
           {HOW.map(([title, body], i) => (
