@@ -25,8 +25,9 @@ const SECTIONS = [
 
 const CORNERS = {
   sharp: { name: "Sharp", note: "Precise, with a slight ease." },
+  tight: { name: "Tight", note: "Crisp, with small corners. The kit as designed." },
   soft: { name: "Soft", note: "A quieter, middle corner." },
-  round: { name: "Round", note: "The kit as designed. Close to iOS." },
+  round: { name: "Round", note: "Fully round pills. Close to iOS." },
 };
 const TYPE_NOTES = {
   clean: "Neutral and quiet. The kit as designed.",
@@ -163,7 +164,7 @@ export function Styles() {
   const neutral = brand.color ? neutralPalette(brand.color) : tonalPalette("#808080");
   const changed = brand.color !== BRAND_DEFAULT.color || brand.type !== BRAND_DEFAULT.type || brand.radius !== BRAND_DEFAULT.radius;
   const label = { ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text, margin: "0 0 10px" };
-  const props = [brand.color && `color="${brand.color}"`, brand.type !== "clean" && `type="${brand.type}"`, brand.radius !== "round" && `radius="${brand.radius}"`].filter(Boolean).join(" ");
+  const props = [brand.color && `color="${brand.color}"`, brand.type !== "clean" && `type="${brand.type}"`, brand.radius !== "tight" && `radius="${brand.radius}"`].filter(Boolean).join(" ");
   const code = `import { BrandProvider, ThemeProvider } from "./halaska-kit";
 
 // Wrap once. Every kit component inside follows.

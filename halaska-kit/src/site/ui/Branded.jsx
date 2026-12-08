@@ -8,7 +8,7 @@ import { useSite } from "../state";
 // all is the greyscale default, and any other colour goes in as a hex code.
 const OFFERED = ["Violet", "Blue", "Emerald"];
 export const BRAND_COLORS = ACCENT_COLORS.filter((c) => OFFERED.includes(c.name));
-export const BRAND_DEFAULT = { color: null, type: "clean", radius: "round" };
+export const BRAND_DEFAULT = { color: null, type: "clean", radius: "tight" };
 // How the default theme is drawn as a swatch: half dark grey, half light grey.
 export const DEFAULT_SWATCH = "linear-gradient(135deg, #3a3a3a 50%, #c9c9c9 50%)";
 

@@ -10,10 +10,10 @@ import { promptLabel } from "../email/gate";
 import { BRAND_COLORS, DEFAULT_SWATCH, normalHex } from "../ui/Branded";
 
 // A corner drawn at the radius each corner style stands for.
-const CORNER_PATHS = { sharp: "M3.5 12.5V5.5a2 2 0 0 1 2-2h7", soft: "M3.5 12.5V8a4.5 4.5 0 0 1 4.5-4.5h4.5", round: "M3.5 12.5a9 9 0 0 1 9-9" };
-const CORNER_NAMES = { sharp: "Sharp", soft: "Soft", round: "Round" };
+const CORNER_PATHS = { sharp: "M3.5 12.5V5.5a2 2 0 0 1 2-2h7", tight: "M3.5 12.5V6.5a3 3 0 0 1 3-3h6", soft: "M3.5 12.5V8a4.5 4.5 0 0 1 4.5-4.5h4.5", round: "M3.5 12.5a9 9 0 0 1 9-9" };
+const CORNER_NAMES = { sharp: "Sharp", tight: "Tight", soft: "Soft", round: "Round" };
 export function CornerIcon({ kind, size = 14 }) {
-  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CORNER_PATHS[kind] || CORNER_PATHS.round} /></svg>;
+  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={CORNER_PATHS[kind] || CORNER_PATHS.tight} /></svg>;
 }
 const headingFace = (id) => `'${(KIT_TYPE_STYLES[id] || KIT_TYPE_STYLES.clean).heading}', ${tokens.font.sans}`;
 

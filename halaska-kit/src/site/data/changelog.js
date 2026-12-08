@@ -1,6 +1,10 @@
 // Dated list of what shipped. Newest first. Pure data.
 export const VERSION = "1.1.0";
 export const CHANGELOG = [
+  { date: "2026-12-08", title: "Tighter corners", items: [
+    "Tight is the new default corner style, in the kit and on this site: crisper cards, buttons and inputs, and chips and tags with a small corner instead of a full pill. Pass radius=\"round\" to BrandProvider, or pick Round in the action bar, for the earlier look.",
+    "Every component preview sits centred on a quiet 4:3 stage, the same framing as the shots.",
+  ] },
   { date: "2026-12-02", title: "Shots, and a link to every example", items: [
     "Shots: a new page of small motion studies, as posted on X. Each one is live with its code and lives in the kit.",
     "The Lab: one-off pieces that are not components yet, each on its own page. The first is Refine with chat, a customer rating chart you change by asking in plain words.",

@@ -278,17 +278,18 @@ const tokens = {
 const radiusFor = (height) => Math.round(height / 6) * 2;
 const BUTTON_HEIGHT = { sm: 30, md: 36, lg: 42, xl: 48 };
 
-// Corner styles. Round is the kit's default; Soft is the plain token values;
-// Sharp keeps a small radius so nothing is cut square.
-const KIT_RADIUS_STYLES = { sharp: 0.35, soft: 1, round: 1.6 };
+// Corner styles. Tight is the kit's default: crisp corners and chips with a
+// small corner. Soft is the plain token values; Round is the softer, iOS-like
+// look; Sharp keeps a small radius so nothing is cut square.
+const KIT_RADIUS_STYLES = { sharp: 0.35, tight: 0.6, soft: 1, round: 1.6 };
 // Radii as CSS lengths that scale with the corner style in scope
-// (--halaska-r, set by BrandProvider; Round when nothing sets it).
+// (--halaska-r, set by BrandProvider; Tight when nothing sets it).
 // tokens.radius stays in plain numbers: the Soft values.
-const rr = (n) => `calc(${n}px * var(--halaska-r, ${KIT_RADIUS_STYLES.round}))`;
+const rr = (n) => `calc(${n}px * var(--halaska-r, ${KIT_RADIUS_STYLES.tight}))`;
 // rad.pill is for chips, tags and other text-carrying pills: fully round
-// in Round, a small corner in Soft and Sharp (--halaska-pill). Shapes that
+// in Round, a small corner in Tight, Soft and Sharp (--halaska-pill). Shapes that
 // must stay round whatever the style (switch tracks, dots) use rad.pill.
-const rad = { xs: rr(4), sm: rr(8), md: rr(16), lg: rr(24), xl: rr(32), pill: "var(--halaska-pill, 999px)" };
+const rad = { xs: rr(4), sm: rr(8), md: rr(16), lg: rr(24), xl: rr(32), pill: "var(--halaska-pill, 5px)" };
 
 // Title text: the face, weight, tracking and size follow the type style in
 // scope. With no style set this is the plain token, in the sans face.
@@ -514,12 +515,12 @@ function loadKitTypeStyle(style) {
  * style and a corner feel. Nothing outside it changes.
  * @prop color   string, a hex colour. Becomes the primary action colour, and every grey takes a trace of its hue. Leave it out for the greyscale default.
  * @prop type    "clean" | "editorial" | "technical", the headline style (see KIT_TYPE_STYLES). Default "clean".
- * @prop radius  "sharp" | "soft" | "round", or a number that multiplies every corner radius. Default "round".
+ * @prop radius  "sharp" | "tight" | "soft" | "round", or a number that multiplies every corner radius. Default "tight".
  */
-function BrandProvider({ color, type = "clean", radius = "round", children }) {
+function BrandProvider({ color, type = "clean", radius = "tight", children }) {
   const style = KIT_TYPE_STYLES[type] || KIT_TYPE_STYLES.clean;
   useEffect(() => { loadKitTypeStyle(style); }, [style]);
-  const scale = typeof radius === "number" ? radius : KIT_RADIUS_STYLES[radius] ?? KIT_RADIUS_STYLES.round;
+  const scale = typeof radius === "number" ? radius : KIT_RADIUS_STYLES[radius] ?? KIT_RADIUS_STYLES.tight;
   const custom = style !== KIT_TYPE_STYLES.clean;
   return (
     <BrandContext.Provider value={isHex(color) ? (String(color).trim().startsWith("#") ? String(color).trim() : `#${String(color).trim()}`) : null}>

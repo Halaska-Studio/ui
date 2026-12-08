@@ -64,8 +64,8 @@ const ACCENT_CODE = `import { BrandProvider, ThemeProvider } from "./halaska-kit
 
 // color: the primary action, and a trace of its hue in every grey.
 // type: "clean" | "editorial" | "technical"
-// radius: "sharp" | "soft" | "round"
-<BrandProvider color="#10b981" type="clean" radius="round">
+// radius: "sharp" | "tight" | "soft" | "round"
+<BrandProvider color="#10b981" type="clean" radius="tight">
   <ThemeProvider theme="light">
     <App />
   </ThemeProvider>
