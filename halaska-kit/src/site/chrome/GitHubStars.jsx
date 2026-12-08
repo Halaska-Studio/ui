@@ -46,7 +46,8 @@ export const GitHubMark = ({ size = 14 }) => (
 
 // A 28px button with a hairline, in the kit's corner style. The count fades in
 // beside "Star" once it is known, so the button grows once and never jumps back.
-export function GitHubStarButton({ height = 28 }) {
+// `pill` matches the hero's "Built on shadcn/ui" badge it sits beside.
+export function GitHubStarButton({ height = 28, pill = false }) {
   const { theme } = useSite();
   const pal = usePal(theme);
   const stars = useGitHubStars();
@@ -56,16 +57,17 @@ export function GitHubStarButton({ height = 28 }) {
     <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
-        display: "inline-flex", alignItems: "center", gap: 6, height, padding: "0 10px 0 8px", flexShrink: 0, boxSizing: "border-box",
-        borderRadius: rr(radiusFor(height)), background: hover ? pal.bgSubtle : pal.bg, boxShadow: `inset 0 0 0 1px ${pal.border}`,
-        ...tokens.type.xs, fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium, color: pal.text, whiteSpace: "nowrap", textDecoration: "none",
+        display: "inline-flex", alignItems: "center", gap: pill ? 8 : 6, height, padding: pill ? "0 12px 0 10px" : "0 10px 0 8px", flexShrink: 0, boxSizing: "border-box",
+        borderRadius: pill ? tokens.radius.pill : rr(radiusFor(height)),
+        background: pill ? (hover ? pal.bgMuted : pal.bgSubtle) : (hover ? pal.bgSubtle : pal.bg), boxShadow: `inset 0 0 0 1px ${pill ? pal.borderSubtle : pal.border}`,
+        ...(pill ? tokens.type.sm : tokens.type.xs), fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium, color: pill ? pal.textSecondary : pal.text, whiteSpace: "nowrap", textDecoration: "none",
         transition: `background ${motion.fast} ${motion.easeOut}`,
       }}>
-      <GitHubMark size={14} />
+      <span style={{ color: pal.text, display: "inline-flex" }}><GitHubMark size={14} /></span>
       <span>Star</span>
       {stars != null && (
         <>
-          <span aria-hidden="true" style={{ width: 1, alignSelf: "stretch", margin: "7px 0", background: pal.border }} />
+          <span aria-hidden="true" style={{ width: 1, alignSelf: "stretch", margin: pill ? "8px 0" : "7px 0", background: pill ? pal.borderSubtle : pal.border }} />
           <span className="gh-stars-n" style={{ fontVariantNumeric: "tabular-nums", color: pal.textSecondary }}>{formatStars(stars)}</span>
         </>
       )}
