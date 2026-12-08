@@ -17,7 +17,7 @@ import { Branded } from "../ui/Branded";
 import { Count, TagPill, tagTone, Card, FRAME_RADIUS } from "../ui/bits";
 import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
-import { useGitHubStars, REPO_URL } from "../chrome/GitHubStars";
+import { useGitHubStars, REPO_URL, GitHubStarButton } from "../chrome/GitHubStars";
 
 const GAP = "clamp(72px, 10vw, 112px)";
 // Landing headline face: "suisse" (Suisse Int'l Medium) or "raster" (FK Raster Roman Compact). Styles in site.css.
@@ -356,13 +356,16 @@ export function Landing() {
       {/* 1. Hero */}
       <section style={{ paddingTop: 72 }}>
         <div style={{ maxWidth: 640 }}>
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
           <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer" style={{
-            display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 20, padding: "5px 12px 5px 10px", borderRadius: tokens.radius.pill,
+            display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 12px 5px 10px", borderRadius: tokens.radius.pill,
             border: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle, ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.textSecondary,
           }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ color: pal.text }}><path d="M20 12 12 20M18.5 3.5 3.5 18.5" /></svg>
             Built on shadcn/ui
           </a>
+          <GitHubStarButton height={30.5} pill />
+          </div>
           <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(34px, 6.4vw, 56px)", color: pal.text, margin: 0 }}>
             Make your AI prototype look designed.
           </h1>
