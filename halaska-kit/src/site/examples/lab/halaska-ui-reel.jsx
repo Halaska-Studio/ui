@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ThemeProvider, BrandProvider, useThemeContext, usePal, tokens, KIT_TYPE_STYLES,
-  Card, Heading, Badge, Button, ConfidenceBar, ReasoningSteps, ChatInput, TraceWaterfall, QuestionCard,
+  Card, Heading, Badge, Button, ConfidenceBar, ReasoningSteps, ChatInput, Stepper, InputOTP, AISuggestionBadge, StreamingText,
   TextInput, Select, Checkbox, SwitchToggle, Tabs, SubtleTabs, Stat, Sparkline, Avatar, AvatarGroup,
   Orb, StatusDot, StatusBadge, Calendar, Table, Progress, ProgressCircle, AlertBanner, Toast,
   Slider, SegmentedControl, Rating, Snippet, Kbd, SearchInput, ListItem,
@@ -9,7 +9,7 @@ import {
 
 export const usage = `import { HalaskaUIReel } from "./halaska-ui-reel";
 
-// A 24 second tour of the kit, one camera move: an agent thinking, out to a
+// A 21 second tour of the kit, one camera move: an agent thinking, out to a
 // canvas of components, into one card as it takes on every colour, corner and
 // headline face, then out to the screen it lives in, and into dark mode.
 <HalaskaUIReel />`;
@@ -28,39 +28,40 @@ const CARD = { x: REFUND.x + 20, y: REFUND.y + 80, w: 360 }; // the refund card
 const SCREEN = { x: 700, y: 600, w: 1040, h: 580 };
 
 // ── The script ──
-const LOOP = 24000;
+const LOOP = 21000;
 // Camera stops: time, the world point in the middle of the frame, and zoom.
 const CAMERA = [
   { t: 0, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1 },
-  { t: 3400, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1.03 },
-  { t: 6200, x: 1080, y: 740, s: 0.4 },
-  { t: 8200, x: 1200, y: 790, s: 0.38 },
-  { t: 9900, x: CARD.x + 180, y: CARD.y + 135, s: 1.08 },
-  { t: 16600, x: CARD.x + 180, y: CARD.y + 135, s: 1.12 },
-  { t: 18600, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.62 },
-  { t: 23400, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.65 },
+  { t: 2900, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1.03 },
+  { t: 4500, x: 1080, y: 740, s: 0.4 },
+  { t: 6000, x: 1200, y: 790, s: 0.38 },
+  { t: 7400, x: CARD.x + 180, y: CARD.y + 135, s: 1.08 },
+  { t: 14100, x: CARD.x + 180, y: CARD.y + 135, s: 1.12 },
+  { t: 15700, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.62 },
+  { t: 20300, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.65 },
 ];
 // The card's look over time. Starts on the kit default (greyscale, Tight, Clean).
 const step = (t, from, each, list, before) => (t < from ? before : list[Math.min(list.length - 1, Math.floor((t - from) / each))]);
 const COLOURS = ["#10b981", "#f43f5e", "#3b82f6", "#8b5cf6"];
 const CORNERS = ["sharp", "round", "soft"];
-const FACES = ["technical", "editorial"];
+// Ends back on Clean, so the card matches the screen it lands in.
+const FACES = ["technical", "editorial", "clean"];
 function lookAt(t) {
-  if (t >= 23400) return { color: null, radius: "tight", type: "clean", mode: "light" };
+  if (t >= 20300) return { color: null, radius: "tight", type: "clean", mode: "light" };
   return {
-    color: step(t, 10200, 450, COLOURS, null),
-    radius: step(t, 12000, 450, CORNERS, "tight"),
-    type: step(t, 13350, 650, FACES, "clean"),
-    mode: t >= 19800 ? "dark" : "light",
+    color: step(t, 7700, 450, COLOURS, null),
+    radius: step(t, 9500, 450, CORNERS, "tight"),
+    type: step(t, 10850, 500, FACES, "clean"),
+    mode: t >= 16800 ? "dark" : "light",
   };
 }
 // What the count says while the card changes.
 function countAt(t) {
-  if (t < 12000) return [Math.max(1, COLOURS.indexOf(lookAt(t).color) + 1), "colours"];
-  if (t < 13350) return [4 * (CORNERS.indexOf(lookAt(t).radius) + 2), "× 4 corner styles"];
-  if (t < 14650) return [16 * (FACES.indexOf(lookAt(t).type) + 2), "× 3 headline faces"];
-  if (t < 15100) return [96, "× light and dark"];
-  const p = Math.min(1, (t - 15100) / 1500);
+  if (t < 9500) return [Math.max(1, COLOURS.indexOf(lookAt(t).color) + 1), "colours"];
+  if (t < 10850) return [4 * (CORNERS.indexOf(lookAt(t).radius) + 2), "× 4 corner styles"];
+  if (t < 12350) return [16 * Math.min(3, FACES.indexOf(lookAt(t).type) + 2), "× 3 headline faces"];
+  if (t < 12800) return [96, "× light and dark"];
+  const p = Math.min(1, (t - 12800) / 1500);
   return [96 + (ANY_COLOUR - 96) * (1 - Math.pow(1 - p, 3)), "styles, with any brand colour"];
 }
 
@@ -72,7 +73,7 @@ function cameraAt(t) {
   if (i === 0) return CAMERA[0];
   const a = CAMERA[i - 1], b = CAMERA[i], p = ease((t - a.t) / (b.t - a.t));
   // Zoom moves in log space, so zooming in and out feel the same speed.
-  return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, s: Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * p) };
+  return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, s: Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * p), moving: Math.abs(b.s / a.s - 1) > 0.1 };
 }
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
@@ -124,6 +125,13 @@ function SnippetTile() {
   const pal = usePal(useThemeContext());
   return <div style={col()}><Snippet text="curl -O https://ui.halaska.com/halaska-kit.jsx" style={{ maxWidth: "100%" }} /><div style={{ ...row(6), ...tokens.type.sm, color: pal.textSecondary }}><Kbd>⌘</Kbd><Kbd>K</Kbd><span>opens search</span></div></div>;
 }
+function Verify() {
+  const [code, setCode] = useState("4821");
+  return <div style={col(18)}><Stepper steps={["Connect", "Review", "Go live"]} current={1} /><InputOTP length={6} value={code} onChange={setCode} /></div>;
+}
+function Suggest() {
+  return <div style={col(12)}><div><AISuggestionBadge /></div><StreamingText text="Refund the two duplicate charges and send Acme the drafted reply. Both are under the $50 cap." speed={40} /></div>;
+}
 function Fields() {
   const [n, setN] = useState("Alpha"); const [i, setI] = useState("Intercom");
   return <div style={col(16)}><TextInput label="Agent name" value={n} onChange={setN} /><Select label="Inbox" value={i} onChange={setI} options={["Intercom", "Linear", "Stripe"]} /></div>;
@@ -141,7 +149,7 @@ const TILES = [
   [0, 0, Buttons], [1, 0, Switches], [2, 0, People], [3, 0, TabsTile], [4, 0, StatTile],
   [0, 1, () => <ChatInput suggestions={["What's open with Acme?"]} />], [1, 1, Confidence], [3, 1, Status], [4, 1, Cal],
   [0, 2, TableTile], [1, 2, ProgressTile], [2, 2, Alerts], [4, 2, Controls],
-  [0, 3, SnippetTile], [1, 3, () => <TraceWaterfall />], [2, 3, () => <QuestionCard />], [3, 3, SearchTile], [4, 3, Fields],
+  [0, 3, SnippetTile], [1, 3, Verify], [2, 3, Suggest], [3, 3, SearchTile], [4, 3, Fields],
 ];
 
 function Frame({ x, y }) {
@@ -235,7 +243,7 @@ function Screen() {
   );
 }
 
-// @example Halaska UI in 24 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
+// @example Halaska UI in 21 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
 export function HalaskaUIReel() {
   const base = useThemeContext() || "light";
   const field = useRef(null), world = useRef(null), url = useRef(null);
@@ -261,18 +269,26 @@ export function HalaskaUIReel() {
       const w = world.current;
       if (w) {
         w.style.transform = `scale(${cam.s * fit}) translate(${-cam.x}px, ${-cam.y}px)`;
-        const screen = clamp((t - 16700) / 1200);
+        // Composite while the camera moves, so it stays smooth; re-render sharp when it holds.
+        w.style.willChange = cam.moving ? "transform" : "auto";
+        const screen = clamp((t - 14200) / 1000);
         w.style.setProperty("--reel-tiles", String(clamp((1 - cam.s) / 0.3) * (1 - screen)));
         w.style.setProperty("--reel-frame", String(clamp((0.9 - cam.s) / 0.3) * (1 - screen)));
-        w.style.setProperty("--reel-count", String(clamp((t - 10000) / 400) * (1 - clamp((t - 16500) / 500))));
+        w.style.setProperty("--reel-count", String(clamp((t - 7500) / 400) * (1 - clamp((t - 14000) / 400))));
         w.style.setProperty("--reel-screen", String(screen));
         w.style.setProperty("--reel-canvas", String(1 - screen));
         // Fade out at the end, fade back in at the top of the loop.
-        const out = clamp((t - 23300) / 600), back = r > 0 ? clamp(t / 400) : 1;
+        const out = clamp((t - 20300) / 600), back = r > 0 ? clamp(t / 400) : 1;
         w.style.opacity = String((1 - out) * back);
         w.style.filter = out + (1 - back) > 0.001 ? `blur(${(out + (1 - back)) * 8}px)` : "none";
       }
-      if (url.current) url.current.style.opacity = String(clamp((t - 20600) / 600) * (1 - clamp((t - 23000) / 400)));
+      // The field fades to dark with the screen, and back to light at the end.
+      if (field.current) {
+        const d = clamp((t - 16800) / 600) * (1 - clamp((t - 20300) / 600));
+        const c = (a, b) => Math.round(a + (b - a) * d);
+        field.current.style.background = base === "dark" ? "#141414" : `rgb(${c(252, 20)}, ${c(252, 20)}, ${c(252, 20)})`;
+      }
+      if (url.current) url.current.style.opacity = String(clamp((t - 17500) / 600) * (1 - clamp((t - 20000) / 400)));
       const l = lookAt(t), key = JSON.stringify(l);
       if (key !== lastKey) { lastKey = key; setLook(l); }
       raf = requestAnimationFrame(tick);
@@ -286,7 +302,7 @@ export function HalaskaUIReel() {
     <div ref={field} style={{
       // Fills the stage, so the field can turn dark with the screen.
       alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", position: "relative", overflow: "hidden",
-      background: mode === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px", transition: "background 0.6s ease",
+      background: base === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px",
     }}>
       <ThemeProvider theme={mode}>
         <BrandProvider color={look.color ?? undefined} radius={look.radius} type={look.type}>

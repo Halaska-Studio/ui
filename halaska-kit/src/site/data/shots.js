@@ -16,7 +16,7 @@
 export const SHOTS = [
   {
     id: "halaska-ui-reel", lab: true,
-    title: "Halaska UI in 24 seconds",
+    title: "Halaska UI in 21 seconds",
     blurb: "One camera move through the kit: an agent thinking, out to a canvas of components, into a card as it changes colour, corners and headline face, then out to its screen and into dark mode. 96 built-in styles, over 400 million with your own brand colour.",
     added: "2026-12-08",
   },
