@@ -93,7 +93,7 @@ export function DocsInstall() {
 
   return (
     <DetailLayout sections={SECTIONS}>
-      <PageHeader eyebrow="Docs" title="Install"
+      <PageHeader title="Install"
         lead="The kit installs with one prompt. Paste it into a coding agent and the agent downloads the file, reads the guide, and rebuilds your UI with the kit one screen at a time.">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 16 }}>
           {FACTS.map((f) => (

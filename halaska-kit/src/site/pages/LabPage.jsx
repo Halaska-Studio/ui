@@ -19,7 +19,7 @@ export function LabPage({ slug }) {
   if (!shot) return <NotFound />;
   return (
     <DetailLayout>
-      <PageHeader eyebrow="Lab" eyebrowTo="/shots" title={shot.title} lead={shot.blurb}>
+      <PageHeader title={shot.title} lead={shot.blurb}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 14, ...tokens.type.sm, color: pal.textTertiary }}>
           <LinkButton path={`/lab/${shot.id}`} text="Copy link" />
           {shot.post && <ChipLink to={shot.post}>See the post on X</ChipLink>}

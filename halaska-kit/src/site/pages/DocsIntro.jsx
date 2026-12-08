@@ -35,7 +35,7 @@ export function DocsIntro() {
   const link = { color: pal.text };
   return (
     <DetailLayout sections={INTRO_SECTIONS}>
-      <PageHeader eyebrow="Docs" title="Introduction"
+      <PageHeader title="Introduction"
         lead={`Halaska UI is a free, MIT-licensed React kit for AI products: ${COUNTS.components} components and ${COUNTS.patterns} patterns in one file, built on the shadcn/ui base. It needs react and react-dom, nothing else.`} />
 
       <Section id="whats-in-it" title="What's in it" lead="Three layers, each built from the one below.">
@@ -77,7 +77,7 @@ export function DocsAccessibility() {
   const match = (c) => !q || c.name.toLowerCase().includes(q.toLowerCase());
   return (
     <DetailLayout sections={A11Y_GROUPS.map((g) => ({ id: `a11y-${g.toLowerCase().replace(/\W+/g, "-")}`, title: g }))}>
-      <PageHeader eyebrow="Docs" title="Accessibility"
+      <PageHeader title="Accessibility"
         lead="Components use native elements where they exist, so keyboard and screen reader support comes built in. Where they don't, roles, labels and focus are handled for you. These are the notes for each one." />
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter components" aria-label="Filter components"
         style={{ width: "100%", maxWidth: 320, height: 34, padding: "0 12px", borderRadius: 8, border: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle, color: pal.text, ...tokens.type.sm, fontFamily: tokens.font.sans }} />

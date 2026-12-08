@@ -31,14 +31,11 @@ export function Count({ n, label }) {
   );
 }
 
-export function PageHeader({ eyebrow, eyebrowTo, title, lead, tags = [], children }) {
+export function PageHeader({ title, lead, tags = [], children }) {
   const { theme } = useSite(); const pal = usePal(theme);
   return (
     <header style={{ marginBottom: 32 }}>
-      {eyebrow && (eyebrowTo
-        ? <Link to={eyebrowTo} style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.mono }}>{eyebrow}</Link>
-        : <span style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.mono }}>{eyebrow}</span>)}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: eyebrow ? 8 : 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", }}>
         <h1 style={{ ...tokens.type.xxl, fontWeight: tokens.weight.bold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>{title}</h1>
         {tags.map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}
       </div>

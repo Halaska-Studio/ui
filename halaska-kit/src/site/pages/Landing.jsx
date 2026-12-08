@@ -1,7 +1,7 @@
 // The landing page leads with live components, then whole screens made of
 // them, then the styles, then everything in the kit in one filterable wall.
 // The shell supplies the header, footer and floating copy button.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   usePal, tokens, motion,
   Button, TextInput, Select, SwitchToggle, Checkbox, Tabs, Card as KitCard, CardHeader, Stat,
@@ -23,20 +23,15 @@ import { FAQ, HOW } from "../data/site.js";
 import { useGitHubStars, REPO_URL, GitHubStarButton } from "../chrome/GitHubStars";
 
 const GAP = "clamp(72px, 10vw, 112px)";
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Landing headline face: "suisse" (Suisse Int'l Medium) or "raster" (FK Raster Roman Compact). Styles in site.css.
 const HERO_FACE = "suisse";
 const usePalette = () => usePal(useSite().theme);
 
-function Eyebrow({ children }) {
-  const pal = usePalette();
-  return <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: pal.textTertiary, marginBottom: 12 }}>{children}</div>;
-}
-
-function Block({ eyebrow, title, lead, children, id }) {
+function Block({ title, lead, children, id }) {
   const pal = usePalette();
   return (
     <section id={id} style={{ marginTop: GAP, scrollMarginTop: 28 }}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <h2 style={{ ...tokens.type.xl, fontWeight: tokens.weight.semibold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>{title}</h2>
       {lead && <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "10px 0 0", maxWidth: 420 }}>{lead}</p>}
       <div style={{ marginTop: 32 }}>{children}</div>
@@ -76,7 +71,7 @@ function ScreenBlock({ screen, layout }) {
     <div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
         <Link to={`/screens/${screen.slug}`} className="tl" style={{ ...tokens.type.lg, fontWeight: tokens.weight.semibold, color: pal.text }}>{screen.name}</Link>
-        <span style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: pal.textTertiary }}>{screen.paradigm}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: pal.textTertiary }}>{screen.paradigm}</span>
       </div>
       <p style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 20px", maxWidth: 420 }}>{screen.description}</p>
       <ScreenStage screen={screen} layout={layout} hotspots activeSpot={spot} onSpot={setSpot} />
@@ -319,7 +314,7 @@ function Segment({ label, options, value, onChange }) {
   const pal = usePalette();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-      <span style={{ ...tokens.type.xs, color: pal.textTertiary, fontFamily: tokens.font.mono, letterSpacing: "0.08em", textTransform: "uppercase" }}>{label}</span>
+      <span style={{ ...tokens.type.xs, color: pal.textTertiary, fontWeight: 500 }}>{label}</span>
       <div role="radiogroup" aria-label={label} style={{ display: "inline-flex", flexWrap: "wrap", gap: 2, padding: 3, borderRadius: 10, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}`, alignSelf: "flex-start" }}>
         {options.map((o) => {
           const on = o.value === value;
@@ -421,7 +416,7 @@ function KitWall() {
         if (!list.length) return null;
         return (
           <div key={kind} style={{ marginTop: 20 }}>
-            <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: pal.textTertiary, padding: "0 0 8px", borderBottom: `1px solid ${pal.borderSubtle}`, marginBottom: 8 }}>{kind} · {list.length}</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: pal.textTertiary, padding: "0 0 8px", borderBottom: `1px solid ${pal.borderSubtle}`, marginBottom: 8 }}>{kind} · {list.length}</div>
             <div className="grid-names">
               {list.map((it) => (
                 <Link key={it.key} to={it.to} className="tl-link" style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", minWidth: 0, ...tokens.type.base, color: pal.textSecondary }}>
@@ -528,6 +523,146 @@ function StepArt({ step }) {
   );
 }
 
+// ─── 7. FAQ ───────────────────────────────────────────────────
+// After Sidejob's FAQ (details.so): the heading on the left, ruled questions
+// on the right. One answer open at a time; the answer rises into a clipped
+// wrapper that grows to its height, so the rows below move down with it.
+// Hover tints the row, nudges the question and tilts the marker; an open
+// row's marker turns into a small rotated dot.
+const EASE_OUT_3 = "cubic-bezier(0.215, 0.61, 0.355, 1)"; // power3.out
+const EASE_HOVER = "cubic-bezier(0.165, 0.84, 0.44, 1)";
+function FaqAnswer({ open, id, children }) {
+  const pal = usePalette();
+  const wrap = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    const el = wrap.current; if (!el) return;
+    const still = reducedMotion();
+    if (first.current) { first.current = false; el.style.height = open ? "auto" : "0px"; return; }
+    const from = el.getBoundingClientRect().height;
+    const to = open ? el.scrollHeight : 0;
+    el.style.transition = "none"; el.style.height = `${from}px`;
+    void el.offsetHeight;
+    el.style.transition = still ? "none" : `height ${open ? 700 : 450}ms ${EASE_OUT_3}`;
+    el.style.height = `${to}px`;
+    if (!open) return;
+    const done = () => { if (wrap.current) wrap.current.style.height = "auto"; };
+    if (still) { done(); return; }
+    el.addEventListener("transitionend", done, { once: true });
+    return () => el.removeEventListener("transitionend", done);
+  }, [open]);
+  return (
+    <div ref={wrap} id={id} role="region" aria-hidden={!open} style={{ overflow: "hidden", height: 0 }}>
+      <p style={{
+        ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.7, margin: 0, padding: "0 48px 22px 0", maxWidth: 620,
+        transform: open ? "translateY(0)" : "translateY(1.1em)",
+        transition: reducedMotion() ? "none" : `transform ${open ? 700 : 450}ms ${EASE_OUT_3}`,
+      }}>{children}</p>
+    </div>
+  );
+}
+function FaqList() {
+  const pal = usePalette();
+  const [openIdx, setOpenIdx] = useState(0);
+  const [hover, setHover] = useState(null);
+  const [pressed, setPressed] = useState(null);
+  return (
+    <div className="faq-grid" style={{ borderTop: `1px solid ${pal.borderSubtle}`, paddingTop: 28 }}>
+      <div className="faq-side">
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: 3, background: pal.accent, flexShrink: 0 }} />
+          <h2 style={{ ...tokens.type.xl, fontWeight: tokens.weight.semibold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>Any questions?</h2>
+        </div>
+        <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "12px 0 0", maxWidth: 280 }}>
+          The short answers. The <Link to="/docs" className="tl" style={{ color: pal.text }}>docs</Link> have the rest.
+        </p>
+      </div>
+      <div className="faq-list">
+        {FAQ.map(([q, a], i) => {
+          const open = openIdx === i;
+          const hot = hover === i;
+          return (
+            <div key={q} style={{ borderBottom: `1px solid ${pal.borderSubtle}` }}>
+              <h3 style={{ margin: 0 }}>
+                <button type="button" aria-expanded={open} aria-controls={`faq-a-${i}`}
+                  onClick={() => { setOpenIdx(open ? null : i); setPressed(i); }}
+                  onMouseEnter={() => setHover(i)} onMouseLeave={() => { setHover(null); setPressed(null); }}
+                  style={{
+                    width: "100%", display: "flex", alignItems: "center", gap: 16, border: "none", cursor: "pointer", textAlign: "left",
+                    padding: "20px 0", fontFamily: tokens.font.sans, color: pal.text,
+                    background: hot && pressed !== i ? pal.bgSubtle : "transparent",
+                    transition: `background 450ms ${EASE_HOVER}`,
+                  }}>
+                  <span style={{
+                    flex: 1, minWidth: 0, fontSize: "clamp(17px, 1.6vw, 21px)", lineHeight: 1.3, fontWeight: tokens.weight.semibold, letterSpacing: "-0.015em",
+                    paddingLeft: hot ? 10 : 0, transition: `padding 450ms ${EASE_HOVER}`,
+                  }}>{q}</span>
+                  <span style={{ paddingRight: hot ? 10 : 4, transition: `padding 450ms ${EASE_HOVER}`, display: "inline-flex" }}>
+                    <span aria-hidden="true" style={{
+                      width: 12, height: 12, background: pal.accent, flexShrink: 0,
+                      borderRadius: open ? 6 : hot ? 4 : 2.5,
+                      transform: open ? "rotate(45deg) scale(0.72)" : hot ? "rotate(-16deg) scale(0.82)" : "none",
+                      transition: `transform 450ms ${EASE_HOVER}, border-radius 450ms ${EASE_HOVER}`,
+                    }} />
+                  </span>
+                </button>
+              </h3>
+              <FaqAnswer open={open} id={`faq-a-${i}`}>{a}</FaqAnswer>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── 8. Studio call to action ─────────────────────────────────
+// After Instantly's CTA (details.so), in our greys: a wide rounded panel with
+// centred copy and two pill buttons. The copy rises into place once, the first
+// time it scrolls into view, on desktop only.
+function StudioCta() {
+  const { theme, gate } = useSite();
+  const pal = usePalette();
+  const ref = useRef(null);
+  const [shown, setShown] = useState(() => typeof window === "undefined" || reducedMotion() || window.innerWidth < 992);
+  useEffect(() => {
+    if (shown || !ref.current || typeof IntersectionObserver === "undefined") { setShown(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { rootMargin: "0px 0px -22% 0px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const pill = { display: "inline-flex", alignItems: "center", gap: 8, height: 46, padding: "0 22px", borderRadius: 999, cursor: "pointer", fontFamily: tokens.font.sans, ...tokens.type.base, fontWeight: tokens.weight.semibold };
+  return (
+    <div ref={ref} className="cta-panel" style={{
+      position: "relative", overflow: "hidden", borderRadius: 24, border: `1px solid ${pal.borderSubtle}`,
+      background: theme === "dark" ? pal.bgSubtle : "#F4F4F2", padding: "clamp(72px, 11vw, 150px) 24px", textAlign: "center",
+    }}>
+      <div aria-hidden="true" className="cta-grid" style={{ color: pal.text }} />
+      <div style={{
+        position: "relative", display: "flex", flexDirection: "column", alignItems: "center",
+        opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(100px)",
+        transition: `opacity 1000ms ${EASE_HOVER}, transform 1000ms ${EASE_HOVER}`,
+      }}>
+        <h2 style={{ fontSize: "clamp(28px, 4vw, 40px)", lineHeight: 1.1, fontWeight: tokens.weight.semibold, letterSpacing: "-0.025em", color: pal.text, margin: 0, maxWidth: 620 }}>
+          Want it designed into your product?
+        </h2>
+        <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.6, margin: "14px 0 0", maxWidth: 460 }}>
+          Halaska Studio designs and builds AI product interfaces with founders. This is the kit behind <a href="https://dash.halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.text }}>Dash</a>.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 28 }}>
+          <button type="button" className="cta-btn" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")}
+            style={{ ...pill, border: "none", background: pal.text, color: pal.bg }}>Book a call <span aria-hidden="true">↗</span></button>
+          <button type="button" className="cta-btn" onClick={() => gate.requestPrompt({ placement: "cta" })}
+            style={{ ...pill, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, color: pal.text }}>Use the kit</button>
+        </div>
+        <p style={{ ...tokens.type.sm, color: pal.textTertiary, margin: "24px 0 0" }}>
+          Made by <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.textSecondary }}>Chris Halaska</a> and <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.textSecondary }}>Halaska Studio</a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function Landing() {
   usePageMeta(null, "A UI kit for AI products. Screens, AI UX patterns and components in one React file, made for founders building with coding agents.");
   const { theme } = useSite();
@@ -571,7 +706,7 @@ export function Landing() {
       </section>
 
       {/* 2. Live components, first */}
-      <Block eyebrow="Components" title="Components, from buttons to agents" lead="The base set you expect, plus the parts an AI product needs. Every one is live; click through for its page and code.">
+      <Block title="Components, from buttons to agents" lead="The base set you expect, plus the parts an AI product needs. Every one is live; click through for its page and code.">
         <div className="masonry">
           <ButtonTile /><CalendarTile /><OrbTile /><InputTile /><ThinkingTile /><CardTile /><TableTile />
           <ConfidenceTile /><SwitchTile /><AlertTile /><TabsTile /><AvatarTile /><ProgressTile /><SnippetTile />
@@ -580,23 +715,23 @@ export function Landing() {
       </Block>
 
       {/* 3. Whole screens, made of the components */}
-      <Block eyebrow="Screens" title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
+      <Block title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
         <ScreensTabs layout={layout} setLayout={setLayout} />
       </Block>
 
       {/* 4. Styles */}
-      <Block eyebrow="Styles" title="Make it yours, and see it in place" lead="Corners, colour, headline font, light and dark. Pick here and every preview on the site follows; the same settings work in your project.">
+      <Block title="Make it yours, and see it in place" lead="Corners, colour, headline font, light and dark. Pick here and every preview on the site follows; the same settings work in your project.">
         <StylesBlock />
         <div style={{ marginTop: 20 }}><ArrowLink to="/styles">More on styles</ArrowLink></div>
       </Block>
 
       {/* 5. Everything in the kit */}
-      <Block eyebrow="Index" title="Everything in the kit" lead={`${COUNTS.patterns} patterns for every stage of an agent's work and ${COUNTS.components} components that follow the shadcn/ui list, with Halaska additions tagged.`}>
+      <Block title="Everything in the kit" lead={`${COUNTS.patterns} patterns for every stage of an agent's work and ${COUNTS.components} components that follow the shadcn/ui list, with Halaska additions tagged.`}>
         <KitWall />
       </Block>
 
       {/* 6. How it works */}
-      <Block eyebrow="How it works" title="One prompt, and the kit is in" lead="Paste the prompt into your coding agent, or add the file yourself with one command.">
+      <Block title="One prompt, and the kit is in" lead="Paste the prompt into your coding agent, or add the file yourself with one command.">
         <SetupTabs />
         <ol className="how-steps" style={{ listStyle: "none", padding: 0, margin: "40px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
           {HOW.map(([title, body], i) => (
@@ -615,49 +750,13 @@ export function Landing() {
       </Block>
 
       {/* 7. FAQ */}
-      <Block id="faq" eyebrow="FAQ" title="Questions people ask">
-        <div style={{ borderTop: `1px solid ${pal.borderSubtle}`, maxWidth: 760 }}>
-          {FAQ.map(([q, a], i) => (
-            <details key={q} className="faq-item" open={i === 0} style={{ borderBottom: `1px solid ${pal.borderSubtle}` }}>
-              <summary style={{ display: "flex", alignItems: "center", gap: 16, padding: "18px 0", cursor: "pointer", listStyle: "none", ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text }}>
-                <h3 style={{ font: "inherit", margin: 0, flex: 1 }}>{q}</h3>
-                <span className="faq-plus" aria-hidden="true" style={{ color: pal.textTertiary, fontSize: 18, lineHeight: 1 }}>+</span>
-              </summary>
-              <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.7, margin: "0 0 20px", maxWidth: 620 }}>{a}</p>
-            </details>
-          ))}
-        </div>
-      </Block>
+      <section id="faq" style={{ marginTop: GAP, scrollMarginTop: 28 }}>
+        <FaqList />
+      </section>
 
       {/* 8. Built by a studio */}
       <section style={{ marginTop: GAP }}>
-        <div className="cta-block" style={{
-          position: "relative", overflow: "hidden", borderRadius: FRAME_RADIUS, padding: "clamp(28px, 5vw, 56px)",
-          background: theme === "dark" ? "#f4f4f2" : "#111111", color: theme === "dark" ? "#111111" : "#f4f4f2",
-        }}>
-          <div aria-hidden="true" className="cta-grid" />
-          <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 32, alignItems: "end" }}>
-            <div>
-              <div style={{ fontFamily: tokens.font.mono, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.6, marginBottom: 14 }}>Built by a studio</div>
-              <h2 style={{ fontSize: "clamp(26px, 4vw, 38px)", lineHeight: 1.1, fontWeight: tokens.weight.semibold, letterSpacing: "-0.025em", margin: 0 }}>Want it designed into your product?</h2>
-              <p style={{ ...tokens.type.md, lineHeight: 1.65, opacity: 0.72, margin: "14px 0 0", maxWidth: 460 }}>
-                Halaska UI is made by <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Chris Halaska</a> and <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Halaska Studio</a>, an AI-first product design studio. It's the kit behind <a href="https://dash.halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>Dash</a>, where we take a founder's prototype and make it look designed.
-              </p>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
-              <button type="button" className="cta-btn" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")} style={{
-                display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 20px", border: "none", cursor: "pointer", borderRadius: 10,
-                background: theme === "dark" ? "#111111" : "#ffffff", color: theme === "dark" ? "#ffffff" : "#111111", fontFamily: tokens.font.sans, ...tokens.type.base, fontWeight: tokens.weight.semibold,
-              }}>Book a call <span aria-hidden="true">↗</span></button>
-              <span style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", ...tokens.type.sm, opacity: 0.72 }}>
-                <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>chrishalaska.com</a>
-                <a href="https://x.com/chalaska" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>X</a>
-                <a href="https://www.linkedin.com/in/chrishalaska" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>LinkedIn</a>
-                <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: "inherit" }}>halaska.com</a>
-              </span>
-            </div>
-          </div>
-        </div>
+        <StudioCta />
       </section>
     </div>
   );

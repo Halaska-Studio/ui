@@ -11,7 +11,7 @@ export function Footer() {
   const pal = usePal(theme);
   const col = (title, links) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 130 }}>
-      <span style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, letterSpacing: "0.08em", textTransform: "uppercase", color: pal.textTertiary }}>{title}</span>
+      <span style={{ ...tokens.type.xs, fontWeight: 500, color: pal.textTertiary }}>{title}</span>
       {links.map(([label, to]) => <Link key={label} to={to} className="tl" style={{ ...tokens.type.sm, color: pal.textSecondary }}>{label}</Link>)}
     </div>
   );

@@ -140,7 +140,7 @@ export function DocsTheming() {
 
   return (
     <DetailLayout sections={SECTIONS}>
-      <PageHeader eyebrow="Docs" title="Theming"
+      <PageHeader title="Theming"
         lead="One neutral palette in light and dark, one accent you can swap, and a small set of tokens. Everything is plain JavaScript, so there is no config file and no CSS to override." />
 
       <Section id="light-dark" title="Light and dark"

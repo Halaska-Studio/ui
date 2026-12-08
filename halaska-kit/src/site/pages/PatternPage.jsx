@@ -64,9 +64,9 @@ export function PatternPage({ slug }) {
   );
   return (
     <DetailLayout sections={sections}>
-      <PageHeader eyebrow={pat.group} eyebrowTo={`/patterns#${pat.groupId}`} title={pat.title} lead={pat.desc}>
+      <PageHeader title={pat.title} lead={pat.desc}>
         <div style={{ marginTop: 16, padding: "12px 14px", borderRadius: tokens.radius.md, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}`, ...tokens.type.base, color: pal.text, lineHeight: 1.6, maxWidth: 640 }}>
-          <span style={{ fontFamily: tokens.font.mono, ...tokens.type.xs, color: pal.textTertiary, display: "block", marginBottom: 2, letterSpacing: "0.06em", textTransform: "uppercase" }}>Use when</span>
+          <span style={{ ...tokens.type.xs, color: pal.textTertiary, display: "block", marginBottom: 2, fontWeight: 500 }}>Use when</span>
           {docs.useWhen || "Guidance for this pattern is being written."}
         </div>
       </PageHeader>
@@ -96,12 +96,12 @@ export function PatternPage({ slug }) {
 
       <Section id="guidance" title="Guidance">
         <div className="stack-sm" style={{ display: "flex", gap: 32, alignItems: "flex-start" }}>
-          <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, letterSpacing: "0.06em", textTransform: "uppercase", color: pal.textTertiary, marginBottom: 10 }}>Do</div>{list(docs.do || [], "✓", pal.success)}</div>
-          <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, letterSpacing: "0.06em", textTransform: "uppercase", color: pal.textTertiary, marginBottom: 10 }}>Don't</div>{list(docs.dont || [], "✕", pal.danger)}</div>
+          <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...tokens.type.xs, fontWeight: 500, color: pal.textTertiary, marginBottom: 10 }}>Do</div>{list(docs.do || [], "✓", pal.success)}</div>
+          <div style={{ flex: 1, minWidth: 0 }}><div style={{ ...tokens.type.xs, fontWeight: 500, color: pal.textTertiary, marginBottom: 10 }}>Don't</div>{list(docs.dont || [], "✕", pal.danger)}</div>
         </div>
         {docs.neighbours?.length > 0 && (
           <div style={{ marginTop: 24 }}>
-            <div style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, letterSpacing: "0.06em", textTransform: "uppercase", color: pal.textTertiary, marginBottom: 10 }}>Or reach for</div>
+            <div style={{ ...tokens.type.xs, fontWeight: 500, color: pal.textTertiary, marginBottom: 10 }}>Or reach for</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {docs.neighbours.map((n) => { const other = patternById(n.id); return other && (
                 <div key={n.id} style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>

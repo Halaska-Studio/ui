@@ -145,11 +145,13 @@ body { -webkit-font-smoothing: antialiased; }
 .gh-stars-n { animation: gh-stars-in 0.3s ease both; }
 @media (prefers-reduced-motion: reduce) { .gh-stars-n { animation: none; } }
 
-/* Landing FAQ accordion: native details, our own marker. */
-.faq-item > summary::-webkit-details-marker { display: none; }
-.faq-item .faq-plus { transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
-.faq-item[open] .faq-plus { transform: rotate(45deg); }
-/* Landing call to action: a faint dot grid on the dark block. */
+/* Landing call to action: a faint dot grid on the panel. */
 .cta-grid { position: absolute; inset: 0; background-image: radial-gradient(currentColor 1px, transparent 1px); background-size: 18px 18px; opacity: 0.08; mask-image: linear-gradient(120deg, transparent 30%, #000); -webkit-mask-image: linear-gradient(120deg, transparent 30%, #000); pointer-events: none; }
 .cta-btn { transition: transform 0.2s ease; }
 .cta-btn:hover { transform: translateY(-1px); }
+
+/* Landing FAQ: heading on the left, questions on the right; stacked on phones. */
+.faq-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 1fr); gap: 32px; }
+.faq-list { grid-column: 2; }
+@media (max-width: 900px) { .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .faq-list { grid-column: 1; } }
+@media (prefers-reduced-motion: reduce) { .faq-list * { transition-duration: 0.01ms !important; } }
