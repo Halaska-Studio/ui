@@ -17,6 +17,7 @@ import { Branded } from "../ui/Branded";
 import { Count, TagPill, tagTone, Card, FRAME_RADIUS } from "../ui/bits";
 import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
+import { useGitHubStars, REPO_URL } from "../chrome/GitHubStars";
 
 const GAP = "clamp(72px, 10vw, 112px)";
 // Landing headline face: "suisse" (Suisse Int'l Medium) or "raster" (FK Raster Roman Compact). Styles in site.css.
@@ -348,6 +349,7 @@ export function Landing() {
   const textLink = { color: pal.text };
   // One layout choice drives the comparison and the screens.
   const [layout, setLayout] = useLayout();
+  const stars = useGitHubStars();
 
   return (
     <div className="site-landing">
@@ -375,6 +377,7 @@ export function Landing() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 32px", marginTop: 40, paddingTop: 20, borderTop: `1px solid ${pal.borderSubtle}` }}>
           <Link to="/patterns"><Count n={COUNTS.patterns} label="patterns" /></Link>
           <Link to="/components"><Count n={COUNTS.components} label="components" /></Link>
+          {stars != null && <a href={REPO_URL} target="_blank" rel="noreferrer"><Count n={stars.toLocaleString("en")} label={stars === 1 ? "GitHub star" : "GitHub stars"} /></a>}
         </div>
       </section>
 

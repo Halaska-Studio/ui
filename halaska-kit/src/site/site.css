@@ -139,3 +139,8 @@ body { -webkit-font-smoothing: antialiased; }
   .site-menu { bottom: 144px; }
   .site-footer { padding-bottom: 184px !important; }
 }
+
+/* GitHub star count: fades in once GitHub answers. */
+@keyframes gh-stars-in { from { opacity: 0; } to { opacity: 1; } }
+.gh-stars-n { animation: gh-stars-in 0.3s ease both; }
+@media (prefers-reduced-motion: reduce) { .gh-stars-n { animation: none; } }
