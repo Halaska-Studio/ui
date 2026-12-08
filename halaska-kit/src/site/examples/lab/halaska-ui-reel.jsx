@@ -1,199 +1,309 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  ThemeProvider, BrandProvider, useThemeContext, usePal, tokens,
-  ChatInput, ReasoningSteps, TaskList, TraceWaterfall, QuestionCard,
-  Card, Heading, Badge, Button, ConfidenceBar, KIT_TYPE_STYLES,
+  ThemeProvider, BrandProvider, useThemeContext, usePal, tokens, KIT_TYPE_STYLES,
+  Card, Heading, Badge, Button, ConfidenceBar, ReasoningSteps, ChatInput, TraceWaterfall, QuestionCard,
+  TextInput, Select, Checkbox, SwitchToggle, Tabs, SubtleTabs, Stat, Sparkline, Avatar, AvatarGroup,
+  Orb, StatusDot, StatusBadge, Calendar, Table, Progress, ProgressCircle, AlertBanner, Toast,
+  Slider, SegmentedControl, Rating, Snippet, Kbd, SearchInput, ListItem,
 } from "../../kit";
 
 export const usage = `import { HalaskaUIReel } from "./halaska-ui-reel";
 
-// A 30 second tour of the kit for the launch post: five live AI components,
-// then one card run through the corners, colours, headline faces and modes.
+// A 24 second tour of the kit, one camera move: an agent thinking, out to a
+// canvas of components, into one card as it takes on every colour, corner and
+// headline face, then out to the screen it lives in, and into dark mode.
 <HalaskaUIReel />`;
 
 // ── The styles, counted ──
 // Corners x colours x headline faces x modes. The colour can be any hex code,
 // or none for the greyscale default.
-const CORNERS = ["sharp", "tight", "soft", "round"];
-const COLORS = [null, "#8b5cf6", "#3b82f6", "#10b981"];
-const FACES = Object.keys(KIT_TYPE_STYLES); // clean, editorial, technical
-const MODES = ["light", "dark"];
-const PRESETS = CORNERS.length * COLORS.length * FACES.length * MODES.length; // 96
-const ANY_COLOUR = (16 ** 6 + 1) * CORNERS.length * FACES.length * MODES.length; // 402,653,208
+const ANY_COLOUR = (16 ** 6 + 1) * 4 * Object.keys(KIT_TYPE_STYLES).length * 2; // 402,653,208
 
-// ── The script, in milliseconds ──
-const SCENES = [
-  { id: "chat", ms: 3600 },
-  { id: "reason", ms: 4600 },
-  { id: "tasks", ms: 4400 },
-  { id: "trace", ms: 3200 },
-  { id: "question", ms: 3000 },
-  { id: "styles", ms: 8600 },
-  { id: "end", ms: 3200 },
+// ── The world: a canvas of tiles, in world pixels ──
+const TW = 400, TH = 340, GAP = 40;
+const cell = (c, r) => ({ x: c * (TW + GAP), y: r * (TH + GAP) });
+const THINK = cell(2, 1), REFUND = cell(3, 2);
+const CARD = { x: REFUND.x + 20, y: REFUND.y + 80, w: 360 }; // the refund card
+// The support screen the card belongs to, drawn around it.
+const SCREEN = { x: 700, y: 600, w: 1040, h: 580 };
+
+// ── The script ──
+const LOOP = 24000;
+// Camera stops: time, the world point in the middle of the frame, and zoom.
+const CAMERA = [
+  { t: 0, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1 },
+  { t: 3400, x: THINK.x + TW / 2, y: THINK.y + 140, s: 1.03 },
+  { t: 6200, x: 1080, y: 740, s: 0.4 },
+  { t: 8200, x: 1200, y: 790, s: 0.38 },
+  { t: 9900, x: CARD.x + 180, y: CARD.y + 135, s: 1.08 },
+  { t: 16600, x: CARD.x + 180, y: CARD.y + 135, s: 1.12 },
+  { t: 18600, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.62 },
+  { t: 23400, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.65 },
 ];
-const PROMPT = "Refund Acme's duplicate charges";
-const W = 360, H = 400;
+// The card's look over time. Starts on the kit default (greyscale, Tight, Clean).
+const step = (t, from, each, list, before) => (t < from ? before : list[Math.min(list.length - 1, Math.floor((t - from) / each))]);
+const COLOURS = ["#10b981", "#f43f5e", "#3b82f6", "#8b5cf6"];
+const CORNERS = ["sharp", "round", "soft"];
+const FACES = ["technical", "editorial"];
+function lookAt(t) {
+  if (t >= 23400) return { color: null, radius: "tight", type: "clean", mode: "light" };
+  return {
+    color: step(t, 10200, 450, COLOURS, null),
+    radius: step(t, 12000, 450, CORNERS, "tight"),
+    type: step(t, 13350, 650, FACES, "clean"),
+    mode: t >= 19800 ? "dark" : "light",
+  };
+}
+// What the count says while the card changes.
+function countAt(t) {
+  if (t < 12000) return [Math.max(1, COLOURS.indexOf(lookAt(t).color) + 1), "colours"];
+  if (t < 13350) return [4 * (CORNERS.indexOf(lookAt(t).radius) + 2), "× 4 corner styles"];
+  if (t < 14650) return [16 * (FACES.indexOf(lookAt(t).type) + 2), "× 3 headline faces"];
+  if (t < 15100) return [96, "× light and dark"];
+  const p = Math.min(1, (t - 15100) / 1500);
+  return [96 + (ANY_COLOUR - 96) * (1 - Math.pow(1 - p, 3)), "styles, with any brand colour"];
+}
+
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function cameraAt(t) {
+  const i = CAMERA.findIndex((k) => k.t > t);
+  if (i === -1) return CAMERA[CAMERA.length - 1];
+  if (i === 0) return CAMERA[0];
+  const a = CAMERA[i - 1], b = CAMERA[i], p = ease((t - a.t) / (b.t - a.t));
+  // Zoom moves in log space, so zooming in and out feel the same speed.
+  return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, s: Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * p) };
+}
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
-function useClock(running = true) {
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (!running) return;
-    const start = performance.now(); let raf;
-    const step = (now) => { setT(now - start); raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [running]);
-  return t;
+// ── Tiles ──
+const col = (gap = 14) => ({ display: "flex", flexDirection: "column", gap });
+const row = (gap = 8) => ({ display: "flex", alignItems: "center", gap, flexWrap: "wrap" });
+function Buttons() {
+  return <div style={row()}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button><Button variant="outline">Assign</Button><Button variant="ghost">Skip</Button><Button variant="danger" size="sm">Stop agent</Button></div>;
 }
-
-function ChatScene() {
-  const t = useClock();
-  // Starts part typed, so the first frame (the thumbnail) is never empty.
-  const typed = PROMPT.slice(0, 7 + Math.max(0, Math.floor((t - 200) / 60)));
-  return (
-    <div style={{ width: W }}>
-      <ChatInput value={typed} onChange={() => {}} suggestions={["What's open with Acme?", "Close tickets idle over 30 days"]} placeholder="Ask Alpha about your inbox…" />
-    </div>
-  );
+function Switches() {
+  const [s, set] = useState({ a: true, b: false, c: true });
+  return <div style={col()}><SwitchToggle checked={s.a} onChange={(v) => set({ ...s, a: v })} label="Draft replies automatically" /><SwitchToggle checked={s.b} onChange={(v) => set({ ...s, b: v })} label="Refund without approval" /><Checkbox checked={s.c} onChange={(v) => set({ ...s, c: v })} label="Notify Sam on escalation" /></div>;
 }
-
-function StylesScene({ setLook }) {
+function People() {
+  return <div style={col(16)}><div style={row(12)}><Avatar name="Sam Keller" size={36} /><AvatarGroup names={["Dana Ruiz", "Priya Nair", "Sam Keller", "Alpha Agent"]} max={3} /></div><div style={row(6)}><Badge>Draft</Badge><Badge variant="accent">Alpha</Badge><Badge variant="success">Resolved</Badge><Badge variant="warning">Waiting</Badge><Badge variant="danger">Overdue</Badge></div></div>;
+}
+function TabsTile() {
+  const pal = usePal(useThemeContext()); const [v, set] = useState("Inbox");
+  return <div><Tabs tabs={["Inbox", "Issues", "Billing"]} value={v} onChange={set} /><p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: "14px 0 0" }}>12 open conversations. Three are waiting on a reply from Alpha.</p></div>;
+}
+function StatTile() {
+  return <Card padding={20}><div style={col(12)}><Stat label="Resolved by Alpha" value="184" change="+12%" /><Sparkline data={[12, 18, 15, 22, 19, 27, 31, 28, 36]} width={300} height={56} /></div></Card>;
+}
+function Confidence() {
+  return <div style={col()}><ConfidenceBar value={92} label="Duplicate of #4790" /><ConfidenceBar value={68} label="Billing issue" /><ConfidenceBar value={34} label="Churn risk" /></div>;
+}
+function Status() {
+  return <div style={col(12)}><div><Orb variant="pulse" pill label="Reading ticket #4821" /></div><div><Orb variant="orbit" pill label="Searching Notion runbooks" /></div><div style={row(16)}><StatusDot status="online" label="Alpha online" /><StatusBadge status="success">Synced</StatusBadge></div></div>;
+}
+function Cal() {
+  const [d, set] = useState(() => new Date(2026, 11, 8));
+  return <Calendar value={d} onChange={set} />;
+}
+function TableTile() {
+  return <Table columns={["Ticket", "Customer", "Status"]} rows={[["#4821", "Acme", <Badge key="a" variant="warning">Waiting</Badge>], ["#4822", "Lumen Labs", <Badge key="b" variant="accent">Drafted</Badge>], ["#4823", "Fjord Health", <Badge key="c" variant="success">Resolved</Badge>]]} />;
+}
+function ProgressTile() {
   const pal = usePal(useThemeContext());
-  const t = useClock();
-  // Four beats of about 1.6s, one per axis, then the count runs up.
-  const beat = (from, list, each = 400) => list[Math.min(list.length - 1, Math.max(0, Math.floor((t - from) / each)))];
-  const look = {
-    radius: beat(300, CORNERS),
-    color: t < 1900 ? null : beat(1900, COLORS),
-    type: t < 3500 ? "clean" : beat(3500, FACES, 530),
-    mode: t < 5100 ? "light" : beat(5100, MODES, 500),
-  };
-  useEffect(() => { setLook(look); }, [look.radius, look.color, look.type, look.mode]);
-  // What the line under the count names: the axis that is changing.
-  const axis = t < 1900 ? "4 corner styles" : t < 3500 ? "× 4 colours" : t < 5100 ? "× 3 headline faces" : t < 6000 ? "× 2 modes = 96 styles" : "styles, with any brand colour";
-  const p = Math.min(1, Math.max(0, (t - 6000) / 1600));
-  // The count multiplies up as each axis is shown: 4, 16, 48, 96.
-  const idx = (list, v) => list.indexOf(v) + 1;
-  const count = t < 1900 ? Math.max(1, idx(CORNERS, look.radius))
-    : t < 3500 ? 4 * idx(COLORS, look.color)
-    : t < 5100 ? 16 * idx(FACES, look.type)
-    : t < 6000 ? 48 * idx(MODES, look.mode)
-    : PRESETS + (ANY_COLOUR - PRESETS) * (1 - Math.pow(1 - p, 3));
+  return <div style={{ display: "flex", alignItems: "center", gap: 16 }}><ProgressCircle value={60} size={56} label="60%" /><div style={{ flex: 1, ...col(8) }}><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Backlog sweep, step 3 of 5</span><Progress value={60} /></div></div>;
+}
+function Alerts() {
+  return <div style={col()}><AlertBanner variant="warning" title="Refund over the cap" description="Brightline asked for $340. Alpha can approve up to $200." /><div><Toast variant="success" icon="✓" message="Sent to Dana for approval" /></div></div>;
+}
+function Controls() {
+  const [v, set] = useState(64); const [m, setM] = useState("Balanced"); const [r, setR] = useState(4);
+  return <div style={col(18)}><Slider value={v} onChange={set} label="Autonomy" /><SegmentedControl options={["Careful", "Balanced", "Fast"]} value={m} onChange={setM} /><Rating value={r} onChange={setR} /></div>;
+}
+function SnippetTile() {
+  const pal = usePal(useThemeContext());
+  return <div style={col()}><Snippet text="curl -O https://ui.halaska.com/halaska-kit.jsx" style={{ maxWidth: "100%" }} /><div style={{ ...row(6), ...tokens.type.sm, color: pal.textSecondary }}><Kbd>⌘</Kbd><Kbd>K</Kbd><span>opens search</span></div></div>;
+}
+function Fields() {
+  const [n, setN] = useState("Alpha"); const [i, setI] = useState("Intercom");
+  return <div style={col(16)}><TextInput label="Agent name" value={n} onChange={setN} /><Select label="Inbox" value={i} onChange={setI} options={["Intercom", "Linear", "Stripe"]} /></div>;
+}
+function SearchTile() {
+  const [q, setQ] = useState("");
+  return <div style={col(8)}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /><ListItem title="Acme" subtitle="Duplicate charge" left={<Avatar name="Acme" size={28} />} /><ListItem title="Lumen Labs" subtitle="Plan downgrade" left={<Avatar name="Lumen Labs" size={28} />} divider={false} /></div>;
+}
+const THINK_STEPS = [
+  { id: "r1", kind: "thought", label: "Three refund requests point at the same invoice run", durationMs: 700 },
+  { id: "r2", kind: "search", label: "Searched Stripe for charges on 14 October", detail: "3 duplicates, all under $50", durationMs: 1100 },
+  { id: "r3", kind: "read", label: "Read the refunds runbook", detail: "Notion · Refunds under the cap", durationMs: 900 },
+];
+const TILES = [
+  [0, 0, Buttons], [1, 0, Switches], [2, 0, People], [3, 0, TabsTile], [4, 0, StatTile],
+  [0, 1, () => <ChatInput suggestions={["What's open with Acme?"]} />], [1, 1, Confidence], [3, 1, Status], [4, 1, Cal],
+  [0, 2, TableTile], [1, 2, ProgressTile], [2, 2, Alerts], [4, 2, Controls],
+  [0, 3, SnippetTile], [1, 3, () => <TraceWaterfall />], [2, 3, () => <QuestionCard />], [3, 3, SearchTile], [4, 3, Fields],
+];
+
+function Frame({ x, y }) {
+  const pal = usePal(useThemeContext());
+  return <div style={{ position: "absolute", left: x, top: y, width: TW, height: TH, borderRadius: 18, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}` }} />;
+}
+function Tile({ c, r, Body }) {
+  const { x, y } = cell(c, r);
   return (
-    <div style={{ width: W, display: "flex", flexDirection: "column", gap: 20 }}>
-      <Card padding={20}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
-          <Heading level={4}>Refund request from Acme</Heading>
-          <ConfidenceBar value={92} label="Duplicate of #4790" />
-          <div style={{ display: "flex", gap: 8 }}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button></div>
-        </div>
-      </Card>
-      <div style={{ textAlign: "center" }}>
-        <div style={{ fontFamily: tokens.font.sans, fontSize: 40, fontWeight: 500, letterSpacing: "-0.03em", color: pal.text, fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>{fmt(count)}</div>
-        <div key={axis} style={{ ...tokens.type.sm, color: pal.textSecondary, marginTop: 6, animation: "halaska-blur-in 0.4s ease-out both" }}>{axis}</div>
+    <div style={{ opacity: "var(--reel-tiles)" }}>
+      <Frame x={x} y={y} />
+      <div style={{ position: "absolute", left: x + 20, top: y, width: TW - 40, height: TH, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: "100%" }}><Body /></div>
       </div>
     </div>
   );
 }
 
-function EndScene() {
+function RefundCard() {
   const pal = usePal(useThemeContext());
   return (
-    <div style={{ width: W, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-      <div style={{ fontFamily: tokens.font.sans, fontSize: 40, fontWeight: 500, letterSpacing: "-0.03em", color: pal.text }}>Halaska UI</div>
-      <div style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.5 }}>90 components and 40 patterns<br />for AI products. Free.</div>
-      <div style={{ ...tokens.type.sm, fontFamily: tokens.font.mono, color: pal.textTertiary, marginTop: 8 }}>ui.halaska.com</div>
+    <Card padding={20}>
+      <div style={col(14)}>
+        <div style={row(8)}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
+        <Heading level={4}>Refund request from Acme</Heading>
+        <ConfidenceBar value={92} label="Duplicate of #4790" />
+        <div style={row(8)}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button></div>
+      </div>
+    </Card>
+  );
+}
+
+function Count({ clock }) {
+  const pal = usePal(useThemeContext());
+  const [[n, label], set] = useState(countAt(0));
+  useEffect(() => {
+    let raf;
+    const tick = () => { set(countAt(clock())); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <div style={{ position: "absolute", left: CARD.x, top: CARD.y + 210, width: CARD.w, textAlign: "center", opacity: "var(--reel-count)" }}>
+      <div style={{ fontFamily: tokens.font.sans, fontSize: 40, fontWeight: 500, letterSpacing: "-0.03em", color: pal.text, fontVariantNumeric: "tabular-nums", lineHeight: 1.1 }}>{fmt(n)}</div>
+      <div key={label} style={{ ...tokens.type.sm, color: pal.textSecondary, marginTop: 6, animation: "halaska-blur-in 0.4s ease-out both" }}>{label}</div>
     </div>
   );
 }
 
-// ── The cuts ──
-// Each cut has its own camera move, kept small: the outgoing scene leaves one
-// way, the next arrives from the other. A few scenes also push in slowly while
-// they hold. t: transform, b: blur. "in" is where a scene arrives from,
-// "out" where the scene before it leaves to. d: a short wait before a scene
-// arrives, so a big change (into or out of dark) reads as two beats.
-const CUTS = {
-  chat: { in: { t: "scale(1.06)", b: 8 }, out: { t: "scale(0.94)", b: 8 } }, // zoom through, on the loop
-  reason: { in: { t: "translateY(36px)", b: 6 }, out: { t: "translateY(-36px)", b: 6 } }, // pan up
-  tasks: { in: { t: "translateX(70px)", b: 6 }, out: { t: "translateX(-70px)", b: 6 } }, // pan left
-  trace: { in: { t: "scale(0.9)", b: 10 }, out: { t: "scale(1.12)", b: 10 } }, // zoom in through
-  question: { in: { t: "scale(1.08)", b: 10 }, out: { t: "scale(0.94)", b: 6 } }, // pull back
-  styles: { in: { t: "none", b: 14, d: 150 }, out: { t: "none", b: 14 } }, // plain blur
-  end: { in: { t: "translateY(40px)", b: 8, d: 300 }, out: { t: "translateY(-40px)", b: 8 } }, // pan up
-};
-const DRIFT = { trace: 1.02, question: 1.035, end: 1.05 }; // slow push-in while the scene holds
-const CUT_MS = 520;
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-const REEL_CSS = `
-@keyframes reel-in { from { transform: var(--reel-t); filter: blur(var(--reel-b)); opacity: 0 } to { transform: none; filter: blur(0); opacity: 1 } }
-@keyframes reel-out { from { transform: none; filter: blur(0); opacity: 1 } to { transform: var(--reel-t); filter: blur(var(--reel-b)); opacity: 0 } }
-@keyframes reel-drift { from { transform: scale(1) } to { transform: scale(var(--reel-z)) } }`;
-const LOOK = { radius: "tight", color: null, type: "clean" };
-
-function SceneBody({ id, setLook }) {
-  if (id === "chat") return <ChatScene />;
-  if (id === "reason") return <div style={{ width: W }}><ReasoningSteps stepMs={650} collapsed={false} /></div>;
-  if (id === "tasks") return <div style={{ width: W }}><TaskList stepMs={650} /></div>;
-  if (id === "trace") return <div style={{ width: 400 }}><TraceWaterfall /></div>;
-  if (id === "question") return <div style={{ width: W }}><QuestionCard /></div>;
-  if (id === "styles") return <StylesScene setLook={setLook} />;
-  return <EndScene />;
+// The support screen around the card: navigation, the ticket list and the
+// ticket itself, with a reply box under the card.
+function Screen() {
+  const pal = usePal(useThemeContext());
+  const [tab, setTab] = useState("Open"); const [q, setQ] = useState("");
+  const { x, y, w, h } = SCREEN;
+  const nav = [["Inbox", "12"], ["Assigned to me", "4"], ["Refunds", "3"], ["Escalations", null], ["Closed", null]];
+  const tickets = [["Acme", "Duplicate charge on 14 Oct", <Badge key="a" variant="accent">Drafted</Badge>], ["Lumen Labs", "Same invoice run, charged twice", <Badge key="b" variant="accent">Drafted</Badge>], ["Fjord Health", "Can we move to annual?", <Badge key="c" variant="warning">Waiting</Badge>], ["Cobalt Dental", "Charged twice this month", <Badge key="d">New</Badge>], ["Brightline", "Refund of $340", <Badge key="e" variant="danger">Over cap</Badge>]];
+  const line = `1px solid ${pal.borderSubtle}`;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
+      <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", borderBottom: line }}>
+        <div style={row(16)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Support</span><div style={{ width: 280 }}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /></div></div>
+        <div style={row(12)}><StatusDot status="online" label="Alpha online" /><AvatarGroup names={["Dana Ruiz", "Sam Keller", "Priya Nair"]} max={3} /></div>
+      </div>
+      <div style={{ borderRight: line, padding: 12, ...col(2) }}>
+        {nav.map(([name, n], i) => (
+          <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 8, background: i === 2 ? pal.bgSubtle : "transparent", ...tokens.type.sm, color: i === 2 ? pal.text : pal.textSecondary, fontWeight: i === 2 ? 500 : 400 }}>
+            <span>{name}</span>{n && <Badge variant={i === 2 ? "accent" : undefined}>{n}</Badge>}
+          </div>
+        ))}
+        <div style={{ marginTop: "auto" }}><Orb variant="pulse" pill label="Alpha is working" /></div>
+      </div>
+      <div style={{ borderRight: line, padding: "12px 16px", ...col(8) }}>
+        <SubtleTabs tabs={["Open", "Waiting", "Closed"]} value={tab} onChange={setTab} />
+        <div>
+          {tickets.map(([who, what, badge], i) => (
+            <div key={who} style={{ borderRadius: 10, background: i === 0 ? pal.bgSubtle : "transparent", padding: "0 8px" }}>
+              <ListItem title={who} subtitle={what} left={<Avatar name={who} size={30} />} right={badge} divider={false} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: "relative" }}>
+        <div style={{ position: "absolute", left: 20, right: 20, top: 24, ...col(8) }}>
+          <div style={row(10)}><Avatar name="Acme" size={32} /><div style={col(2)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Acme</span><span style={{ ...tokens.type.xs, color: pal.textSecondary }}>Duplicate charge on 14 Oct · 3 messages</span></div></div>
+          <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: "6px 0 0" }}>"We were charged twice for the October invoice. Can you refund the second one?"</p>
+        </div>
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 16 }}><ChatInput suggestions={[]} placeholder="Reply to Acme…" models={[]} /></div>
+      </div>
+    </div>
+  );
 }
 
-// @example Halaska UI in 30 seconds | Five live AI components, then one card through every corner, colour, headline face and mode, with the styles counted.
+// @example Halaska UI in 24 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
 export function HalaskaUIReel() {
   const base = useThemeContext() || "light";
+  const field = useRef(null), world = useRef(null), url = useRef(null);
+  const start = useRef(performance.now());
   const [round, setRound] = useState(0);
-  const [i, setI] = useState(0);
-  const [look, setLook] = useState({ ...LOOK, mode: base });
-  const [leaving, setLeaving] = useState(null); // the scene on its way out, frozen in its last look
-  const lookRef = useRef(look); lookRef.current = look;
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const id = SCENES[i].id;
-      setLeaving({ key: `${round}-${id}`, id, look: id === "styles" ? lookRef.current : { ...LOOK, mode: base }, next: SCENES[(i + 1) % SCENES.length].id });
-      if (i === SCENES.length - 1) { setI(0); setRound((r) => r + 1); } else setI(i + 1);
-    }, SCENES[i].ms);
-    return () => clearTimeout(t);
-  }, [i, round]);
-  useEffect(() => { if (!leaving) return; const t = setTimeout(() => setLeaving(null), CUT_MS); return () => clearTimeout(t); }, [leaving]);
-  const scene = SCENES[i].id;
-  const styled = scene === "styles";
-  useEffect(() => { if (!styled) setLook({ ...LOOK, mode: base }); }, [styled, base]);
-  const current = { key: `${round}-${scene}`, id: scene, look: styled ? look : { ...LOOK, mode: base } };
-  const mode = current.look.mode;
-  const layers = leaving ? [leaving, current] : [current];
+  const [look, setLook] = useState(() => lookAt(0));
+  const [fit, setFit] = useState(1);
+  const clock = () => (performance.now() - start.current) % LOOP;
 
+  useLayoutEffect(() => {
+    const el = field.current; if (!el) return;
+    const ro = new ResizeObserver(([e]) => setFit(Math.min(e.contentRect.width / 760, e.contentRect.height / 570)));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let raf, lastKey = "", lastRound = 0;
+    const tick = () => {
+      const elapsed = performance.now() - start.current;
+      const r = Math.floor(elapsed / LOOP), t = elapsed % LOOP;
+      if (r !== lastRound) { lastRound = r; setRound(r); }
+      const cam = cameraAt(t);
+      const w = world.current;
+      if (w) {
+        w.style.transform = `scale(${cam.s * fit}) translate(${-cam.x}px, ${-cam.y}px)`;
+        const screen = clamp((t - 16700) / 1200);
+        w.style.setProperty("--reel-tiles", String(clamp((1 - cam.s) / 0.3) * (1 - screen)));
+        w.style.setProperty("--reel-frame", String(clamp((0.9 - cam.s) / 0.3) * (1 - screen)));
+        w.style.setProperty("--reel-count", String(clamp((t - 10000) / 400) * (1 - clamp((t - 16500) / 500))));
+        w.style.setProperty("--reel-screen", String(screen));
+        w.style.setProperty("--reel-canvas", String(1 - screen));
+        // Fade out at the end, fade back in at the top of the loop.
+        const out = clamp((t - 23300) / 600), back = r > 0 ? clamp(t / 400) : 1;
+        w.style.opacity = String((1 - out) * back);
+        w.style.filter = out + (1 - back) > 0.001 ? `blur(${(out + (1 - back)) * 8}px)` : "none";
+      }
+      if (url.current) url.current.style.opacity = String(clamp((t - 20600) / 600) * (1 - clamp((t - 23000) / 400)));
+      const l = lookAt(t), key = JSON.stringify(l);
+      if (key !== lastKey) { lastKey = key; setLook(l); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [fit]);
+
+  const mode = look.mode === "dark" ? "dark" : base;
   return (
-    <div style={{
-      // Fills the stage, so the field can turn dark with the card.
-      alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", display: "grid", placeItems: "center", overflow: "hidden",
-      background: mode === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px", transition: "background 0.45s ease",
+    <div ref={field} style={{
+      // Fills the stage, so the field can turn dark with the screen.
+      alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", position: "relative", overflow: "hidden",
+      background: mode === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px", transition: "background 0.6s ease",
     }}>
-      <style>{REEL_CSS}</style>
-      {layers.map((l) => {
-        const out = l === leaving;
-        const cut = out ? CUTS[l.next].out : CUTS[l.id].in;
-        const first = round === 0 && i === 0 && !out;
-        return (
-          <div key={l.key} style={{
-            gridArea: "1 / 1", height: H, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: out ? "none" : undefined,
-            "--reel-t": cut.t, "--reel-b": `${cut.b}px`,
-            animation: first ? "none" : `${out ? "reel-out" : "reel-in"} ${CUT_MS}ms ${EASE} ${out ? 0 : cut.d || 0}ms both`,
-          }}>
-            <div style={DRIFT[l.id] ? { "--reel-z": DRIFT[l.id], animation: `reel-drift ${SCENES.find((x) => x.id === l.id).ms + CUT_MS}ms linear both` } : undefined}>
-              <ThemeProvider theme={l.look.mode}>
-                <BrandProvider radius={l.look.radius} color={l.look.color ?? undefined} type={l.look.type}>
-                  <SceneBody id={l.id} setLook={out ? () => {} : setLook} />
-                </BrandProvider>
-              </ThemeProvider>
+      <ThemeProvider theme={mode}>
+        <BrandProvider color={look.color ?? undefined} radius={look.radius} type={look.type}>
+          <div ref={world} key={round} style={{ position: "absolute", left: "50%", top: "50%", width: 0, height: 0, transformOrigin: "0 0" }}>
+            {TILES.map(([c, r, Body]) => <Tile key={`${c}-${r}`} c={c} r={r} Body={Body} />)}
+            <div style={{ opacity: "var(--reel-frame)" }}><Frame x={THINK.x} y={THINK.y} /></div>
+            <div style={{ position: "absolute", left: THINK.x + 20, top: THINK.y + 70, width: 360, opacity: "var(--reel-canvas)" }}>
+              <ReasoningSteps steps={THINK_STEPS} collapsed={false} />
             </div>
+            <Screen />
+            <div style={{ opacity: "var(--reel-frame)" }}><Frame x={REFUND.x} y={REFUND.y} /></div>
+            <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w }}><RefundCard /></div>
+            <Count clock={clock} />
           </div>
-        );
-      })}
+          <div ref={url} style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", fontFamily: tokens.font.mono, fontSize: 13, color: mode === "dark" ? "#a3a3a3" : "#737373", opacity: 0 }}>ui.halaska.com</div>
+        </BrandProvider>
+      </ThemeProvider>
     </div>
   );
 }

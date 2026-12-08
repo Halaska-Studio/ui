@@ -16,8 +16,8 @@
 export const SHOTS = [
   {
     id: "halaska-ui-reel", lab: true,
-    title: "Halaska UI in 30 seconds",
-    blurb: "Five live AI components, then one card run through every corner, colour, headline face and mode. 96 built-in styles, and over 400 million once you bring your own brand colour.",
+    title: "Halaska UI in 24 seconds",
+    blurb: "One camera move through the kit: an agent thinking, out to a canvas of components, into a card as it changes colour, corners and headline face, then out to its screen and into dark mode. 96 built-in styles, over 400 million with your own brand colour.",
     added: "2026-12-08",
   },
   {
