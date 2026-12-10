@@ -13,9 +13,9 @@ export function TagPill({ children, tone = "neutral" }) {
   const accent = tone === "accent";
   return (
     <span style={{
-      display: "inline-flex", alignItems: "center", height: 18, padding: "0 7px", borderRadius: tokens.radius.pill, flexShrink: 0,
-      fontFamily: tokens.font.mono, fontSize: 9.5, letterSpacing: "0.08em", textTransform: "uppercase",
-      background: accent ? pal.accentBg : pal.bgMuted, color: accent ? pal.accentText : pal.textTertiary,
+      display: "inline-flex", alignItems: "center", height: 16, padding: "0 6px", borderRadius: tokens.radius.pill, flexShrink: 0,
+      fontFamily: tokens.font.sans, fontSize: 10, letterSpacing: "0.01em",
+      border: `1px solid ${accent ? pal.textMuted : pal.border}`, background: "transparent", color: accent ? pal.textSecondary : pal.textTertiary,
     }}>{children}</span>
   );
 }

@@ -26,14 +26,16 @@ body { -webkit-font-smoothing: antialiased; }
 .site ::selection { background: var(--s-accent-bg); }
 
 .site-shell { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); }
-.site-nav { position: sticky; top: var(--hdr); height: calc(100vh - var(--hdr)); overflow-y: auto; padding: 16px 12px 24px 12px; border-right: 1px solid var(--s-border); scrollbar-width: thin; }
+.site-nav { position: sticky; top: var(--hdr); height: calc(100vh - var(--hdr)); overflow-y: auto; padding: 16px 12px 24px 12px; scrollbar-width: thin; }
+.site { letter-spacing: 0.01em; }
 .site-main { min-width: 0; display: flex; justify-content: center; gap: 56px; padding: 44px 48px 160px; }
 .site-article { width: 100%; max-width: 780px; min-width: 0; }
 .site-article.wide { max-width: 1040px; }
 .site-rail { display: none; width: 180px; flex-shrink: 0; position: sticky; top: calc(var(--hdr) + 44px); align-self: flex-start; max-height: calc(100vh - var(--hdr) - 80px); overflow-y: auto; }
 @media (min-width: 1320px) { .site-rail { display: block; } }
 
-.site-landing { max-width: 1120px; margin: 0 auto; padding: 0 32px 160px; }
+.site-landing { max-width: 1120px; margin: 0 auto; padding: 0 40px 160px; }
+.hero-title[data-face="suisse"] { letter-spacing: -0.03em; line-height: 1.12; }
 
 /* Keyboard hints mean nothing on a phone. */
 @media (max-width: 900px) { .nav-kbd { display: none !important; } }
