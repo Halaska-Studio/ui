@@ -690,7 +690,6 @@ export function Landing() {
   const textLink = { color: pal.text };
   // One layout choice drives the comparison and the screens.
   const [layout, setLayout] = useLayout();
-  const stars = useGitHubStars();
 
   return (
     <div className="site-landing">
@@ -698,7 +697,7 @@ export function Landing() {
       <section style={{ paddingTop: 96 }}>
         <div style={{ maxWidth: 520 }}>
           <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(28px, 3.4vw, 36px)", color: pal.text, margin: 0 }}>
-            Make your AI prototype look designed.
+            Make your AI prototype<br />look designed.
           </h1>
           <p style={{ ...MIN.text, color: pal.textSecondary, margin: "16px 0 24px", maxWidth: 440 }}>
             Free, MIT-licensed components and patterns for AI products: {COUNTS.components} components and {COUNTS.patterns} patterns in one React file, built on shadcn/ui. Paste one prompt into your coding agent and it applies them.
@@ -711,11 +710,11 @@ export function Landing() {
             [`${COUNTS.patterns} patterns`, "/patterns"],
             ["Built on shadcn/ui", "https://ui.shadcn.com"],
             ["MIT licence", "/docs"],
-            [stars != null ? `${stars.toLocaleString("en")} stars on GitHub` : "GitHub", REPO_URL],
           ].map(([label, to]) => (
             <li key={label}><Link to={to} className="chip" style={{ display: "inline-flex", alignItems: "center", height: 26, padding: "0 10px", borderRadius: 999, border: `1px solid ${pal.border}`, ...MIN.small, color: pal.text }}>{label}</Link></li>
           ))}
         </ul>
+        <div style={{ marginTop: 12 }}><GitHubStarButton height={26} pill /></div>
       </section>
 
       {/* 2. Live components, first */}
