@@ -19,12 +19,40 @@ export const usage = `import { HalaskaUIReel } from "./halaska-ui-reel";
 // or none for the greyscale default.
 const ANY_COLOUR = (16 ** 6 + 1) * 4 * Object.keys(KIT_TYPE_STYLES).length * 2; // 402,653,208
 
+// ── Logos ──
+// Well-known companies as the workspace and its customers, so the screen reads
+// like a real product. Marks from Simple Icons (CC0); the brands belong to
+// their owners, and none of them use or endorse the kit.
+const LOGOS = {
+  anthropic: { hex: "#191919", path: "M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z" },
+  linear: { hex: "#5E6AD2", path: "M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z" },
+  vercel: { hex: "#000000", path: "m12 1.608 12 20.784H0Z" },
+  raycast: { hex: "#FF6363", path: "M6.004 15.492v2.504L0 11.992l1.258-1.249Zm2.504 2.504H6.004L12.008 24l1.253-1.253zm14.24-4.747L24 11.997 12.003 0 10.75 1.251 15.491 6h-2.865L9.317 2.692 8.065 3.944l2.06 2.06H8.691v9.31H18v-1.432l2.06 2.06 1.252-1.252-3.312-3.32V8.506ZM6.63 5.372 5.38 6.625l1.342 1.343 1.251-1.253Zm10.655 10.655-1.247 1.251 1.342 1.343 1.253-1.251zM3.944 8.059 2.692 9.31l3.312 3.314v-2.506zm9.936 9.937h-2.504l3.314 3.312 1.25-1.252z" },
+  notion: { hex: "#000000", path: "M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z" },
+  supabase: { hex: "#3FCF8E", path: "M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z" },
+};
+function Logo({ id, size = 30, radius }) {
+  const { hex, path } = LOGOS[id];
+  return (
+    <span aria-label={id} style={{ width: size, height: size, flexShrink: 0, borderRadius: radius ?? Math.round(size * 0.28), background: hex, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+      <svg viewBox="0 0 24 24" width={Math.round(size * 0.56)} height={Math.round(size * 0.56)} fill="#fff" aria-hidden="true"><path d={path} /></svg>
+    </span>
+  );
+}
+const WORKSPACE = "anthropic";
+function WorkspaceName() {
+  const pal = usePal(useThemeContext());
+  return <><Logo id={WORKSPACE} size={22} radius={6} /><span style={{ ...tokens.type.sm, fontWeight: 500, color: pal.text }}>Anthropic</span></>;
+}
+const CUSTOMERS = [["linear", "Linear"], ["raycast", "Raycast"], ["notion", "Notion"], ["supabase", "Supabase"], ["vercel", "Vercel"]];
+
 // ── The world: a canvas of tiles, in world pixels ──
 const TW = 400, TH = 340, GAP = 40;
 const cell = (c, r) => ({ x: c * (TW + GAP), y: r * (TH + GAP) });
 const THINK = cell(2, 1), REFUND = cell(3, 2);
 const CARD = { x: REFUND.x + 20, y: REFUND.y + 80, w: 360 }; // the refund card
-const REFUND_H = 196; // fixed, so restyling never moves anything
+const REFUND_H = 196;
+const BTN_SLOT = 150; // widest "Approve refund" across the faces, plus the gap // fixed, so restyling never moves anything
 // The support screen the card belongs to, drawn around it.
 const SCREEN = { x: 700, y: 600, w: 1040, h: 580 };
 
@@ -55,10 +83,12 @@ const COMBOS = [
 ].map(([color, radius, type]) => ({ color, radius, type }));
 const CYCLE_AT = 7700, CYCLE_MS = 280, CYCLE_END = CYCLE_AT + COMBOS.length * CYCLE_MS;
 function lookAt(t) {
-  if (t >= 20300) return { color: null, radius: "tight", type: "clean", mode: "light" };
-  const combo = t < CYCLE_AT ? { color: null, radius: "tight", type: "clean" } : COMBOS[Math.min(COMBOS.length - 1, Math.floor((t - CYCLE_AT) / CYCLE_MS))];
-  return { ...combo, mode: t >= 16800 ? "dark" : "light" };
+  return t < CYCLE_AT ? { color: null, radius: "tight", type: "clean" } : COMBOS[Math.min(COMBOS.length - 1, Math.floor((t - CYCLE_AT) / CYCLE_MS))];
 }
+// Dark mode is one crossfade of the whole frame, and the loop ends on a fade
+// to the grey field, so nothing ever switches on its own.
+const DARK_AT = 16800, DARK_MS = 700, OUT_AT = 20300, OUT_MS = 600, IN_MS = 450;
+const darkAt = (t) => ease(clamp((t - DARK_AT) / DARK_MS));
 // The count climbs to the 96 built-in styles while the card cycles, then on
 // to every brand colour.
 function countAt(t) {
@@ -110,7 +140,7 @@ function Cal() {
   return <Calendar value={d} onChange={set} />;
 }
 function TableTile() {
-  return <Table columns={["Ticket", "Customer", "Status"]} rows={[["#4821", "Acme", <Badge key="a" variant="warning">Waiting</Badge>], ["#4822", "Lumen Labs", <Badge key="b" variant="accent">Drafted</Badge>], ["#4823", "Fjord Health", <Badge key="c" variant="success">Resolved</Badge>]]} />;
+  return <Table columns={["Ticket", "Customer", "Status"]} rows={[["#4821", "Linear", <Badge key="a" variant="warning">Waiting</Badge>], ["#4822", "Raycast", <Badge key="b" variant="accent">Drafted</Badge>], ["#4823", "Notion", <Badge key="c" variant="success">Resolved</Badge>]]} />;
 }
 function ProgressTile() {
   const pal = usePal(useThemeContext());
@@ -132,7 +162,7 @@ function Verify() {
   return <div style={col(18)}><Stepper steps={["Connect", "Review", "Go live"]} current={1} /><InputOTP length={6} value={code} onChange={setCode} /></div>;
 }
 function Suggest() {
-  return <div style={col(12)}><div><AISuggestionBadge /></div><StreamingText text="Refund the two duplicate charges and send Acme the drafted reply. Both are under the $50 cap." speed={40} /></div>;
+  return <div style={col(12)}><div><AISuggestionBadge /></div><StreamingText text="Refund the two duplicate charges and send Linear the drafted reply. Both are under the $50 cap." speed={40} /></div>;
 }
 function Fields() {
   const [n, setN] = useState("Alpha"); const [i, setI] = useState("Intercom");
@@ -140,7 +170,7 @@ function Fields() {
 }
 function SearchTile() {
   const [q, setQ] = useState("");
-  return <div style={col(8)}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /><ListItem title="Acme" subtitle="Duplicate charge" left={<Avatar name="Acme" size={28} />} /><ListItem title="Lumen Labs" subtitle="Plan downgrade" left={<Avatar name="Lumen Labs" size={28} />} divider={false} /></div>;
+  return <div style={col(8)}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /><ListItem title="Linear" subtitle="Duplicate charge" left={<Logo id="linear" size={28} />} /><ListItem title="Raycast" subtitle="Plan downgrade" left={<Logo id="raycast" size={28} />} divider={false} /></div>;
 }
 const THINK_STEPS = [
   { id: "r1", kind: "thought", label: "Three refund requests point at the same invoice run", durationMs: 700 },
@@ -151,7 +181,7 @@ const THINK_STEPS = [
 ];
 const TILES = [
   [0, 0, Buttons], [1, 0, Switches], [2, 0, People], [3, 0, TabsTile], [4, 0, StatTile],
-  [0, 1, () => <ChatInput suggestions={["What's open with Acme?"]} />], [1, 1, Confidence], [3, 1, Status], [4, 1, Cal],
+  [0, 1, () => <ChatInput suggestions={["What's open with Linear?"]} />], [1, 1, Confidence], [3, 1, Status], [4, 1, Cal],
   [0, 2, TableTile], [1, 2, ProgressTile], [2, 2, Alerts], [4, 2, Controls],
   [0, 3, SnippetTile], [1, 3, Verify], [2, 3, Suggest], [3, 3, SearchTile], [4, 3, Fields],
 ];
@@ -176,14 +206,17 @@ function Tile({ c, r, Body }) {
 function RefundCard() {
   const pal = usePal(useThemeContext());
   return (
-    <Card padding={20} style={{ height: REFUND_H, boxSizing: "border-box" }}>
+    // The same surface and hairline as the screen, in both modes.
+    <Card padding={20} style={{ height: REFUND_H, boxSizing: "border-box", background: pal.bgElevated, border: `1px solid ${pal.borderSubtle}`, backdropFilter: "none", WebkitBackdropFilter: "none", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}>
       <div style={col(14)}>
-        <div style={{ ...row(8), height: 22 }}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary }}>Ticket 4821</span></div>
+        {/* Ticket number pinned to the right edge, so it never moves with the badge. */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 22 }}><Badge variant="accent">Needs review</Badge><span style={{ ...tokens.type.sm, color: pal.textSecondary, fontFamily: tokens.font.sans }}>Ticket 4821</span></div>
         {/* A fixed line for the headline, so the card keeps its height and every
             position as the face changes. */}
-        <div style={{ height: 30, display: "flex", alignItems: "center", whiteSpace: "nowrap", overflow: "visible" }}><Heading level={4} style={{ margin: 0, whiteSpace: "nowrap" }}>Refund request from Acme</Heading></div>
+        <div style={{ height: 30, display: "flex", alignItems: "center", whiteSpace: "nowrap", overflow: "visible" }}><Heading level={4} style={{ margin: 0, whiteSpace: "nowrap" }}>Refund request from Linear</Heading></div>
         <ConfidenceBar value={92} label="Duplicate of #4790" />
-        <div style={row(8)}><Button variant="primary">Approve refund</Button><Button variant="secondary">Edit reply</Button></div>
+        {/* Fixed slots, so the second button keeps its place as the face changes. */}
+        <div style={{ display: "flex", alignItems: "center" }}><div style={{ width: BTN_SLOT }}><Button variant="primary">Approve refund</Button></div><Button variant="secondary">Edit reply</Button></div>
       </div>
     </Card>
   );
@@ -213,12 +246,14 @@ function Screen() {
   const [tab, setTab] = useState("Open"); const [q, setQ] = useState("");
   const { x, y, w, h } = SCREEN;
   const nav = [["Inbox", "12"], ["Assigned to me", "4"], ["Refunds", "3"], ["Escalations", null], ["Closed", null]];
-  const tickets = [["Acme", "Duplicate charge on 14 Oct", <Badge key="a" variant="accent">Drafted</Badge>], ["Lumen Labs", "Same invoice run, charged twice", <Badge key="b" variant="accent">Drafted</Badge>], ["Fjord Health", "Can we move to annual?", <Badge key="c" variant="warning">Waiting</Badge>], ["Cobalt Dental", "Charged twice this month", <Badge key="d">New</Badge>], ["Brightline", "Refund of $340", <Badge key="e" variant="danger">Over cap</Badge>]];
+  const notes = ["Duplicate charge on 14 Oct", "Same invoice run, charged twice", "Can we move to annual?", "Charged twice this month", "Refund of $340"];
+  const badges = [<Badge key="a" variant="accent">Drafted</Badge>, <Badge key="b" variant="accent">Drafted</Badge>, <Badge key="c" variant="warning">Waiting</Badge>, <Badge key="d">New</Badge>, <Badge key="e" variant="danger">Over cap</Badge>];
+  const tickets = CUSTOMERS.map(([id, who], i) => [id, who, notes[i], badges[i]]);
   const line = `1px solid ${pal.borderSubtle}`;
   return (
     <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
       <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", borderBottom: line }}>
-        <div style={row(16)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Support</span><div style={{ width: 280 }}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /></div></div>
+        <div style={row(16)}><div style={row(10)}><Logo id={WORKSPACE} size={26} /><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Support</span></div><div style={{ width: 280 }}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /></div></div>
         <div style={row(12)}><StatusDot status="online" label="Alpha online" /><AvatarGroup names={["Dana Ruiz", "Sam Keller", "Priya Nair"]} max={3} /></div>
       </div>
       <div style={{ borderRight: line, padding: 12, ...col(2) }}>
@@ -232,19 +267,19 @@ function Screen() {
       <div style={{ borderRight: line, padding: "12px 16px", ...col(8) }}>
         <SubtleTabs tabs={["Open", "Waiting", "Closed"]} value={tab} onChange={setTab} />
         <div>
-          {tickets.map(([who, what, badge], i) => (
+          {tickets.map(([id, who, what, badge], i) => (
             <div key={who} style={{ borderRadius: 10, background: i === 0 ? pal.bgSubtle : "transparent", padding: "0 8px" }}>
-              <ListItem title={who} subtitle={what} left={<Avatar name={who} size={30} />} right={badge} divider={false} />
+              <ListItem title={who} subtitle={what} left={<Logo id={id} size={30} />} right={badge} divider={false} />
             </div>
           ))}
         </div>
       </div>
       <div style={{ position: "relative" }}>
         <div style={{ position: "absolute", left: 20, right: 20, top: 24, ...col(8) }}>
-          <div style={row(10)}><Avatar name="Acme" size={32} /><div style={col(2)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Acme</span><span style={{ ...tokens.type.xs, color: pal.textSecondary }}>Duplicate charge on 14 Oct · 3 messages</span></div></div>
+          <div style={row(10)}><Logo id="linear" size={32} /><div style={col(2)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Linear</span><span style={{ ...tokens.type.xs, color: pal.textSecondary }}>Duplicate charge on 14 Oct · 3 messages</span></div></div>
           <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: "6px 0 0" }}>"We were charged twice for the October invoice. Can you refund the second one?"</p>
         </div>
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 16 }}><ChatInput suggestions={[]} placeholder="Reply to Acme…" models={[]} /></div>
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 16 }}><ChatInput suggestions={[]} placeholder="Reply to Linear…" models={[]} /></div>
       </div>
     </div>
   );
@@ -253,12 +288,14 @@ function Screen() {
 // @example Halaska UI in 21 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
 export function HalaskaUIReel() {
   const base = useThemeContext() || "light";
-  const field = useRef(null), world = useRef(null);
+  const field = useRef(null), layers = useRef(null), veil = useRef(null);
+  const worlds = [useRef(null), useRef(null)];
   const start = useRef(performance.now());
   const [round, setRound] = useState(0);
   const [look, setLook] = useState(() => lookAt(0));
   const [fit, setFit] = useState(1);
   const clock = () => (performance.now() - start.current) % LOOP;
+  const FIELD = base === "dark" ? [20, 20, 20] : [252, 252, 252];
 
   useLayoutEffect(() => {
     const el = field.current; if (!el) return;
@@ -273,30 +310,36 @@ export function HalaskaUIReel() {
       const r = Math.floor(elapsed / LOOP), t = elapsed % LOOP;
       if (r !== lastRound) { lastRound = r; setRound(r); }
       const cam = cameraAt(t);
-      const w = world.current;
-      if (w) {
+      // Both copies of the world (light, and dark on top) share one camera.
+      for (const ref of worlds) {
+        const w = ref.current; if (!w) continue;
         w.style.transform = `scale(${cam.s * fit}) translate(${-cam.x}px, ${-cam.y}px)`;
         // Composite while the camera moves, so it stays smooth; re-render sharp when it holds.
         w.style.willChange = cam.moving ? "transform" : "auto";
-        const screen = clamp((t - 14200) / 1000);
-        w.style.setProperty("--reel-tiles", String(clamp((1 - cam.s) / 0.3) * (1 - screen)));
-        w.style.setProperty("--reel-frame", String(clamp((0.9 - cam.s) / 0.3) * (1 - screen)));
-        w.style.setProperty("--reel-count", String(clamp((t - 7500) / 400) * (1 - clamp((t - 14000) / 400))));
-        w.style.setProperty("--reel-screen", String(screen));
-        w.style.setProperty("--reel-canvas", String(1 - screen));
-        // Fade out at the end, fade back in at the top of the loop.
-        const out = clamp((t - 20300) / 600), back = r > 0 ? clamp(t / 400) : 1;
-        // A soft blur dip as the screen turns dark, so the switch reads as one move.
-        const dip = clamp(1 - Math.abs(t - 16950) / 320);
-        const blur = (out + (1 - back)) * 8 + dip * 5;
-        w.style.opacity = String((1 - out) * back * (1 - dip * 0.25));
-        w.style.filter = blur > 0.01 ? `blur(${blur}px)` : "none";
       }
-      // The field fades to dark with the screen, and back to light at the end.
+      const L = layers.current;
+      if (L) {
+        const screen = clamp((t - 14200) / 1000);
+        L.style.setProperty("--reel-tiles", String(clamp((1 - cam.s) / 0.3) * (1 - screen)));
+        L.style.setProperty("--reel-frame", String(clamp((0.9 - cam.s) / 0.3) * (1 - screen)));
+        L.style.setProperty("--reel-count", String(clamp((t - 7500) / 400) * (1 - clamp((t - 14000) / 400))));
+        L.style.setProperty("--reel-screen", String(screen));
+        L.style.setProperty("--reel-canvas", String(1 - screen));
+      }
+      // Dark mode: the dark copy and the field fade in together, as one frame.
+      const d = base === "dark" ? 0 : darkAt(t);
+      if (worlds[1].current) {
+        worlds[1].current.style.opacity = String(d);
+        worlds[1].current.style.visibility = d > 0 ? "visible" : "hidden";
+      }
       if (field.current) {
-        const d = clamp((t - 16800) / 600) * (1 - clamp((t - 20300) / 600));
-        const c = (a, b) => Math.round(a + (b - a) * d);
-        field.current.style.background = base === "dark" ? "#141414" : `rgb(${c(252, 20)}, ${c(252, 20)}, ${c(252, 20)})`;
+        const c = (a) => Math.round(a + (20 - a) * d);
+        field.current.style.background = `rgb(${c(FIELD[0])}, ${c(FIELD[1])}, ${c(FIELD[2])})`;
+      }
+      // The end: a veil the colour of the field covers everything, then lifts at the top of the loop.
+      if (veil.current) {
+        const out = ease(clamp((t - OUT_AT) / OUT_MS)), lift = r > 0 ? 1 - ease(clamp(t / IN_MS)) : 0;
+        veil.current.style.opacity = String(Math.max(out, lift));
       }
       const l = lookAt(t), key = JSON.stringify(l);
       if (key !== lastKey) { lastKey = key; setLook(l); }
@@ -306,30 +349,48 @@ export function HalaskaUIReel() {
     return () => cancelAnimationFrame(raf);
   }, [fit]);
 
-  const mode = look.mode === "dark" ? "dark" : base;
+  const worldStyle = { position: "absolute", left: "50%", top: "50%", width: 0, height: 0, transformOrigin: "0 0" };
+  const brand = { color: look.color ?? undefined, radius: look.radius, type: look.type };
   return (
     <div ref={field} style={{
       // Fills the stage, so the field can turn dark with the screen.
       alignSelf: "stretch", flex: 1, margin: "calc(-1 * min(48px, 6vw))", position: "relative", overflow: "hidden",
-      background: base === "dark" ? "#141414" : "#FCFCFC", borderRadius: "0 0 11px 11px",
+      background: `rgb(${FIELD.join(", ")})`, borderRadius: "0 0 11px 11px",
     }}>
-      <ThemeProvider theme={mode}>
-        <BrandProvider color={look.color ?? undefined} radius={look.radius} type={look.type}>
-          <div ref={world} key={round} style={{ position: "absolute", left: "50%", top: "50%", width: 0, height: 0, transformOrigin: "0 0" }}>
-            {TILES.map(([c, r, Body]) => <Tile key={`${c}-${r}`} c={c} r={r} Body={Body} />)}
-            <div style={{ opacity: "var(--reel-canvas)" }}>
-              <Frame x={THINK.x} y={THINK.y} />
-              <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y, width: TW - 48, height: TH, display: "flex", alignItems: "center" }}>
-                <div style={{ width: "100%" }}><ReasoningSteps steps={THINK_STEPS} collapsed={false} /></div>
+      <div ref={layers} key={round} style={{ position: "absolute", inset: 0 }}>
+        <ThemeProvider theme={base}>
+          <BrandProvider {...brand}>
+            <div ref={worlds[0]} style={worldStyle}>
+              {TILES.map(([c, r, Body]) => <Tile key={`${c}-${r}`} c={c} r={r} Body={Body} />)}
+              <div style={{ opacity: "var(--reel-canvas)" }}>
+                <Frame x={THINK.x} y={THINK.y} />
+                <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y + 22, width: TW - 48, ...row(8), flexWrap: "nowrap" }}>
+                  <WorkspaceName />
+                </div>
+                <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y, width: TW - 48, height: TH, display: "flex", alignItems: "center" }}>
+                  <div style={{ width: "100%" }}><ReasoningSteps steps={THINK_STEPS} collapsed={false} /></div>
+                </div>
               </div>
+              <Screen />
+              <div style={{ opacity: "var(--reel-frame)" }}><Frame x={REFUND.x} y={REFUND.y} /></div>
+              <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w }}><RefundCard /></div>
+              <Count clock={clock} />
             </div>
-            <Screen />
-            <div style={{ opacity: "var(--reel-frame)" }}><Frame x={REFUND.x} y={REFUND.y} /></div>
-            <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w }}><RefundCard /></div>
-            <Count clock={clock} />
-          </div>
-        </BrandProvider>
-      </ThemeProvider>
+          </BrandProvider>
+        </ThemeProvider>
+        {/* The dark copy: only what is on screen once the camera pulls back. */}
+        {base !== "dark" && (
+          <ThemeProvider theme="dark">
+            <BrandProvider {...brand}>
+              <div ref={worlds[1]} style={{ ...worldStyle, opacity: 0, visibility: "hidden" }}>
+                <Screen />
+                <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w }}><RefundCard /></div>
+              </div>
+            </BrandProvider>
+          </ThemeProvider>
+        )}
+      </div>
+      <div ref={veil} style={{ position: "absolute", inset: 0, background: `rgb(${FIELD.join(", ")})`, opacity: 0, pointerEvents: "none" }} />
     </div>
   );
 }

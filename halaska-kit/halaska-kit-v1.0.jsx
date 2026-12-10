@@ -16153,15 +16153,18 @@ function ReasoningSteps({
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
         style={{
           ...interactiveBase, display: "flex", alignItems: "center", gap: 10, width: "100%",
-          padding: "8px 10px", borderRadius: rad.sm, textAlign: "left",
+          padding: "8px 10px 8px 12px", borderRadius: rad.sm, textAlign: "left",
           background: hover && done ? pal.bgSubtle : "transparent",
           cursor: done ? "pointer" : "default", color: pal.text,
         }}>
-        {done ? (
-          <ChevronIcon size={12} direction={open ? "down" : "right"} style={{ color: pal.textTertiary }} />
-        ) : (
-          <ThinkingIndicator label="" size="sm" theme={theme} />
-        )}
+        {/* Same 14px column as the step glyphs below, so the header text lines up with the step labels */}
+        <span style={{ width: 14, flexShrink: 0, display: "flex", justifyContent: "center", alignItems: "center" }}>
+          {done ? (
+            <ChevronIcon size={12} direction={open ? "down" : "right"} style={{ color: pal.textTertiary }} />
+          ) : (
+            <ThinkingIndicator label="" size="sm" theme={theme} />
+          )}
+        </span>
         <Text size="sm" weight="medium" secondary theme={theme} style={{ flex: 1, minWidth: 0 }} truncate>
           {done ? summary : runningLabel}
         </Text>
