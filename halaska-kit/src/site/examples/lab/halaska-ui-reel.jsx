@@ -9,7 +9,7 @@ import {
 
 export const usage = `import { HalaskaUIReel } from "./halaska-ui-reel";
 
-// A 21 second tour of the kit, one camera move: an agent thinking, out to a
+// A 14 second tour of the kit, one camera move: an agent thinking, out to a
 // canvas of components, into one card as it takes on every colour, corner and
 // headline face, then out to the screen it lives in, and into dark mode.
 <HalaskaUIReel />`;
@@ -51,28 +51,28 @@ const TW = 400, TH = 340, GAP = 40;
 const cell = (c, r) => ({ x: c * (TW + GAP), y: r * (TH + GAP) });
 const THINK = cell(2, 1), REFUND = cell(3, 2);
 const CARD = { x: REFUND.x + 20, y: REFUND.y + 80, w: 360 }; // the refund card
-const REFUND_H = 196;
-const BTN_SLOT = 150; // widest "Approve refund" across the faces, plus the gap // fixed, so restyling never moves anything
+const REFUND_H = 196; // fixed, so restyling never moves anything
+const BTN_SLOT = 137; // "Approve refund" (127px in every face) plus a 10px gap
 // The support screen the card belongs to, drawn around it.
 const SCREEN = { x: 700, y: 600, w: 1040, h: 580 };
 
 // ── The script ──
-const LOOP = 21000;
+const LOOP = 14200;
 // Camera stops: time, the world point in the middle of the frame, and zoom.
 const CAMERA = [
   { t: 0, x: THINK.x + TW / 2, y: THINK.y + TH / 2, s: 1.25 },
-  { t: 2900, x: THINK.x + TW / 2, y: THINK.y + TH / 2, s: 1.29 },
-  { t: 4500, x: 1080, y: 740, s: 0.4 },
-  { t: 6000, x: 1200, y: 790, s: 0.38 },
-  { t: 7400, x: CARD.x + 180, y: CARD.y + 135, s: 1.08 },
-  { t: 14100, x: CARD.x + 180, y: CARD.y + 135, s: 1.12 },
-  { t: 15700, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.62 },
-  { t: 20300, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.65 },
+  { t: 2400, x: THINK.x + TW / 2, y: THINK.y + TH / 2, s: 1.28 },
+  { t: 3400, x: 1080, y: 740, s: 0.4 },
+  { t: 4300, x: 1200, y: 790, s: 0.38 },
+  { t: 5300, x: CARD.x + 180, y: CARD.y + 135, s: 1.08 },
+  { t: 9400, x: CARD.x + 180, y: CARD.y + 135, s: 1.12 },
+  { t: 10500, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.62 },
+  { t: 13500, x: SCREEN.x + SCREEN.w / 2, y: SCREEN.y + SCREEN.h / 2, s: 0.64 },
 ];
 // The card's look over time. Starts on the kit default (greyscale, Tight, Clean).
 const clamp = (v) => Math.min(1, Math.max(0, v));
 // A quick run of combinations: colour, corners and headline face change
-// together every 280ms, ending on violet, Soft and Clean to match the screen.
+// together every 160ms, ending on violet, Soft and Clean to match the screen.
 const COMBOS = [
   ["#10b981", "sharp", "technical"], ["#f43f5e", "round", "editorial"], ["#3b82f6", "soft", "clean"],
   ["#f59e0b", "tight", "technical"], ["#0ea5e9", "round", "clean"], ["#ef4444", "sharp", "editorial"],
@@ -81,24 +81,24 @@ const COMBOS = [
   ["#0f766e", "tight", "editorial"], ["#e11d48", "round", "technical"], ["#2563eb", "sharp", "clean"],
   ["#8b5cf6", "soft", "clean"],
 ].map(([color, radius, type]) => ({ color, radius, type }));
-const CYCLE_AT = 7700, CYCLE_MS = 280, CYCLE_END = CYCLE_AT + COMBOS.length * CYCLE_MS;
+const CYCLE_AT = 5500, CYCLE_MS = 160, CYCLE_END = CYCLE_AT + COMBOS.length * CYCLE_MS;
 function lookAt(t) {
   return t < CYCLE_AT ? { color: null, radius: "tight", type: "clean" } : COMBOS[Math.min(COMBOS.length - 1, Math.floor((t - CYCLE_AT) / CYCLE_MS))];
 }
 // Dark mode is one crossfade of the whole frame, and the loop ends on a fade
 // to the grey field, so nothing ever switches on its own.
-const DARK_AT = 16800, DARK_MS = 700, OUT_AT = 20300, OUT_MS = 600, IN_MS = 450;
+const DARK_AT = 11100, DARK_MS = 600, OUT_AT = 13500, OUT_MS = 550, IN_MS = 400;
 const darkAt = (t) => ease(clamp((t - DARK_AT) / DARK_MS));
 // The count climbs to the 96 built-in styles while the card cycles, then on
 // to every brand colour.
 function countAt(t) {
   if (t < CYCLE_END) return [Math.max(1, Math.round(96 * clamp((t - CYCLE_AT) / (CYCLE_END - CYCLE_AT)))), "styles"];
-  const p = Math.min(1, (t - CYCLE_END - 300) / 1500);
+  const p = Math.min(1, (t - CYCLE_END - 150) / 1000);
   if (p <= 0) return [96, "styles"];
   return [96 + (ANY_COLOUR - 96) * (1 - Math.pow(1 - p, 3)), "styles, with any brand colour"];
 }
 
-const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const ease = (p) => (p < 0.5 ? 8 * p ** 4 : 1 - Math.pow(-2 * p + 2, 4) / 2); // quart in-out: quick in the middle, soft at the ends
 function cameraAt(t) {
   const i = CAMERA.findIndex((k) => k.t > t);
   if (i === -1) return CAMERA[CAMERA.length - 1];
@@ -239,6 +239,19 @@ function Count({ clock }) {
   );
 }
 
+// A one-line reply box: text and send button on the same line.
+function ReplyBar() {
+  const pal = usePal(useThemeContext());
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, height: 44, padding: "0 6px 0 14px", borderRadius: 12, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.border}`, fontFamily: tokens.font.sans }}>
+      <span style={{ flex: 1, ...tokens.type.sm, color: pal.textTertiary }}>Reply to Linear…</span>
+      <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 9, background: pal.text, color: pal.bgElevated, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+      </span>
+    </div>
+  );
+}
+
 // The support screen around the card: navigation, the ticket list and the
 // ticket itself, with a reply box under the card.
 function Screen() {
@@ -279,13 +292,13 @@ function Screen() {
           <div style={row(10)}><Logo id="linear" size={32} /><div style={col(2)}><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Linear</span><span style={{ ...tokens.type.xs, color: pal.textSecondary }}>Duplicate charge on 14 Oct · 3 messages</span></div></div>
           <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: "6px 0 0" }}>"We were charged twice for the October invoice. Can you refund the second one?"</p>
         </div>
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 16 }}><ChatInput suggestions={[]} placeholder="Reply to Linear…" models={[]} /></div>
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 16 }}><ReplyBar /></div>
       </div>
     </div>
   );
 }
 
-// @example Halaska UI in 21 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
+// @example Halaska UI in 14 seconds | One camera move: an agent thinking, out to a canvas of the kit, into one card as it changes colour, corners and headline face, then out to its screen and into dark mode.
 export function HalaskaUIReel() {
   const base = useThemeContext() || "light";
   const field = useRef(null), layers = useRef(null), veil = useRef(null);
@@ -319,10 +332,10 @@ export function HalaskaUIReel() {
       }
       const L = layers.current;
       if (L) {
-        const screen = clamp((t - 14200) / 1000);
+        const screen = clamp((t - 9500) / 800);
         L.style.setProperty("--reel-tiles", String(clamp((1 - cam.s) / 0.3) * (1 - screen)));
         L.style.setProperty("--reel-frame", String(clamp((0.9 - cam.s) / 0.3) * (1 - screen)));
-        L.style.setProperty("--reel-count", String(clamp((t - 7500) / 400) * (1 - clamp((t - 14000) / 400))));
+        L.style.setProperty("--reel-count", String(clamp((t - 5300) / 300) * (1 - clamp((t - 9300) / 300))));
         L.style.setProperty("--reel-screen", String(screen));
         L.style.setProperty("--reel-canvas", String(1 - screen));
       }
@@ -367,8 +380,9 @@ export function HalaskaUIReel() {
                 <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y + 22, width: TW - 48, ...row(8), flexWrap: "nowrap" }}>
                   <WorkspaceName />
                 </div>
-                <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y, width: TW - 48, height: TH, display: "flex", alignItems: "center" }}>
-                  <div style={{ width: "100%" }}><ReasoningSteps steps={THINK_STEPS} collapsed={false} /></div>
+                {/* Pinned from the top, so the header stays put as steps arrive. */}
+                <div style={{ position: "absolute", left: THINK.x + 24, top: THINK.y + 76, width: TW - 48 }}>
+                  <ReasoningSteps steps={THINK_STEPS} collapsed={false} />
                 </div>
               </div>
               <Screen />

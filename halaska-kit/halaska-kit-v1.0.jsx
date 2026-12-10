@@ -1382,6 +1382,13 @@ function ThemeToggle({ theme: themeProp, onChange, size = 32 }) {
   );
 }
 
+// Where a tab sits inside its bar, in layout pixels. Uses offsets, not
+// getBoundingClientRect, so it stays right when an ancestor is scaled.
+function kitOffsetLeft(el) { let x = 0; while (el) { x += el.offsetLeft; el = el.offsetParent; } return x; }
+function kitTabRect(btn, container) {
+  return { left: kitOffsetLeft(btn) - kitOffsetLeft(container) - container.clientLeft, width: btn.offsetWidth };
+}
+
 function SegmentedControl({ options, value, onChange, theme: tp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
   const [indicator, setIndicator] = useState({});
@@ -1391,8 +1398,7 @@ function SegmentedControl({ options, value, onChange, theme: tp }) {
   const update = useCallback(() => {
     const btn = btnRefs.current[value]; const container = containerRef.current;
     if (btn && container) {
-      const cR = container.getBoundingClientRect(); const bR = btn.getBoundingClientRect();
-      setIndicator({ left: bR.left - cR.left, width: bR.width });
+      setIndicator(kitTabRect(btn, container));
     }
   }, [value]);
 
@@ -2142,9 +2148,7 @@ function SubtleTabs({ tabs, value, onChange, theme: tp }) {
     const measure = () => {
       const btn = containerRef.current?.querySelector(`[data-subtle-tab="${value}"]`);
       if (btn) {
-        const p = containerRef.current.getBoundingClientRect();
-        const r = btn.getBoundingClientRect();
-        setRect({ left: r.left - p.left, width: r.width });
+        setRect(kitTabRect(btn, containerRef.current));
         setReady(true);
       }
     };
@@ -3175,9 +3179,7 @@ function Tabs({ tabs, value, onChange, theme: tp }) {
     const measure = () => {
       const btn = containerRef.current?.querySelector(`[data-tab="${value}"]`);
       if (btn) {
-        const p = containerRef.current.getBoundingClientRect();
-        const r = btn.getBoundingClientRect();
-        setRect({ left: r.left - p.left, width: r.width });
+        setRect(kitTabRect(btn, containerRef.current));
         setReady(true);
       }
     };
