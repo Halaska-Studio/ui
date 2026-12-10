@@ -137,16 +137,20 @@ const GLOBAL_STYLES = `
 
 /* Keyboard focus is always visible. Components set outline:none inline for
    pointer users; :focus-visible restores a ring for keyboard users only. */
-button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid #3b82f6 !important;
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input[type="range"]:focus-visible {
+  outline: 1.5px solid #ff4d00 !important;
   outline-offset: 2px !important;
 }
 [role="dialog"]:focus-visible, [role="alertdialog"]:focus-visible { outline: none !important; }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px; height: 14px; border-radius: 7px;
-  background: #1a1a1a; border: none; cursor: pointer;
+  width: 4px; height: 20px; border-radius: 2px;
+  background: var(--halaska-thumb, #ff4d00); border: none; cursor: grab;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 4px; height: 20px; border-radius: 2px;
+  background: var(--halaska-thumb, #ff4d00); border: none; cursor: grab;
 }
 
 textarea::-webkit-resizer {
@@ -199,76 +203,82 @@ const tokens = {
     bg: "#ffffff",
     bgElevated: "#ffffff",
     bgSubtle: "#f7f7f7",
-    bgMuted: "#ebebeb",
-    bgHover: "#e3e3e3",
-    bgInput: "#f7f7f7",
-    border: "#e2e2e2",
-    borderSubtle: "#ebebeb",
-    borderInput: "rgba(0,0,0,0.08)",
-    borderFocus: "#161616",
-    text: "#161616",
-    textSecondary: "#6f6f6f",
-    textTertiary: "#9e9e9e",
-    textMuted: "#c8c8c8",
+    bgMuted: "#ececec",
+    bgHover: "#e2e2e2",
+    bgInput: "#f1f1f1",
+    border: "#d9d9d9",
+    borderSubtle: "#e8e8e8",
+    borderInput: "rgba(0,0,0,0.14)",
+    borderFocus: "#0d0d0d",
+    text: "#0d0d0d",
+    textSecondary: "#575757",
+    textTertiary: "#6c6c6c",
+    textMuted: "#bdbdbd",
     textInverse: "#ffffff",
-    shadow: "rgba(0,0,0,0.04)",
-    shadowMd: "rgba(0,0,0,0.06)",
-    shadowLg: "rgba(0,0,0,0.1)",
-    accent: "#8b5cf6",
-    accentHover: "#7c3aed",
-    accentBg: "#f5f3ff",
-    accentText: "#8b5cf6",
+    shadow: "rgba(0,0,0,0)",
+    shadowMd: "rgba(0,0,0,0.03)",
+    shadowLg: "rgba(0,0,0,0.07)",
+    accent: "#0d0d0d",
+    accentHover: "#333333",
+    accentBg: "rgba(13,13,13,0.05)",
+    accentText: "#0d0d0d",
     onAccent: "#ffffff",
-    primary: "#161616",
+    primary: "#0d0d0d",
     onPrimary: "#ffffff",
-    success: "#22c55e",
-    successHover: "#16a34a",
-    successBg: "#f0fdf4",
-    warning: "#f59e0b",
-    warningHover: "#d97706",
-    warningBg: "#fffbeb",
-    danger: "#ef4444",
-    dangerHover: "#dc2626",
-    dangerBg: "#fef2f2",
+    success: "#1a7f4b",
+    successHover: "#15683d",
+    successBg: "rgba(26,127,75,0.09)",
+    warning: "#d4420c",
+    warningHover: "#b3370a",
+    warningBg: "rgba(212,66,12,0.07)",
+    danger: "#c9252d",
+    dangerHover: "#a81e25",
+    dangerBg: "rgba(201,37,45,0.07)",
+    // The one colour in the kit. It marks "now": the current step, the live
+    // cursor, the position on a scale. Never decoration.
+    signal: "#ff4d00",
   },
   // Dark: a near-black page and tonal layers, each container one step lighter
   // than what it sits on, so surfaces read by tone rather than by outline.
   // Borders are hairlines close to their surface. Type is white on black.
   dark: {
-    bg: "#0a0a0a",
-    bgElevated: "#171717",
-    bgSubtle: "#111111",
-    bgMuted: "#202020",
-    bgHover: "#292929",
-    bgInput: "#141414",
-    border: "#262626",
-    borderSubtle: "#1d1d1d",
-    borderInput: "rgba(255,255,255,0.07)",
-    borderFocus: "#8f8f8f",
+    bg: "#000000",
+    bgElevated: "#151515",
+    bgSubtle: "#0c0c0c",
+    bgMuted: "#232323",
+    bgHover: "#2d2d2d",
+    bgInput: "#1c1c1c",
+    border: "#333333",
+    borderSubtle: "#232323",
+    borderInput: "rgba(255,255,255,0.16)",
+    borderFocus: "#f2f2f2",
     text: "#f2f2f2",
-    textSecondary: "#8f8f8f",
-    textTertiary: "#6e6e6e",
-    textMuted: "#4a4a4a",
-    textInverse: "#0a0a0a",
-    shadow: "rgba(0,0,0,0.3)",
-    shadowMd: "rgba(0,0,0,0.4)",
+    textSecondary: "#9c9c9c",
+    textTertiary: "#808080",
+    textMuted: "#4d4d4d",
+    textInverse: "#000000",
+    shadow: "rgba(0,0,0,0)",
+    shadowMd: "rgba(0,0,0,0.3)",
     shadowLg: "rgba(0,0,0,0.5)",
-    accent: "#a78bfa",
-    accentHover: "#8b5cf6",
-    accentBg: "rgba(167,139,250,0.12)",
-    accentText: "#a78bfa",
-    onAccent: "#ffffff",
+    accent: "#f2f2f2",
+    accentHover: "#cfcfcf",
+    accentBg: "rgba(242,242,242,0.08)",
+    accentText: "#f2f2f2",
+    onAccent: "#0a0a0a",
     primary: "#f2f2f2",
     onPrimary: "#0a0a0a",
-    success: "#4ade80",
-    successHover: "#22c55e",
-    successBg: "rgba(74,222,128,0.1)",
-    warning: "#fbbf24",
-    warningHover: "#f59e0b",
-    warningBg: "rgba(251,191,36,0.1)",
-    danger: "#f87171",
-    dangerHover: "#ef4444",
-    dangerBg: "rgba(248,113,113,0.1)",
+    success: "#4cc38a",
+    successHover: "#3aa873",
+    successBg: "rgba(76,195,138,0.13)",
+    warning: "#ff7a45",
+    warningHover: "#f0622a",
+    warningBg: "rgba(255,122,69,0.12)",
+    danger: "#e5484d",
+    dangerHover: "#cf3a3f",
+    dangerBg: "rgba(229,72,77,0.14)",
+    // The one colour in the kit. It marks "now": the current step, the live
+    // cursor, the position on a scale. Never decoration.
+    signal: "#ff5a1f",
   },
 };
 
@@ -281,7 +291,7 @@ const BUTTON_HEIGHT = { sm: 30, md: 36, lg: 42, xl: 48 };
 // Corner styles. Tight is the kit's default: crisp corners and chips with a
 // small corner. Soft is the plain token values; Round is the softer, iOS-like
 // look; Sharp keeps a small radius so nothing is cut square.
-const KIT_RADIUS_STYLES = { sharp: 0.35, tight: 0.6, soft: 1, round: 1.6 };
+const KIT_RADIUS_STYLES = { sharp: 0.15, tight: 0.45, soft: 1, round: 1.6 };
 // Radii as CSS lengths that scale with the corner style in scope
 // (--halaska-r, set by BrandProvider; Tight when nothing sets it).
 // tokens.radius stays in plain numbers: the Soft values.
@@ -289,7 +299,7 @@ const rr = (n) => `calc(${n}px * var(--halaska-r, ${KIT_RADIUS_STYLES.tight}))`;
 // rad.pill is for chips, tags and other text-carrying pills: fully round
 // in Round, a small corner in Tight, Soft and Sharp (--halaska-pill). Shapes that
 // must stay round whatever the style (switch tracks, dots) use rad.pill.
-const rad = { xs: rr(4), sm: rr(8), md: rr(16), lg: rr(24), xl: rr(32), pill: "var(--halaska-pill, 5px)" };
+const rad = { xs: rr(4), sm: rr(8), md: rr(16), lg: rr(24), xl: rr(32), pill: "var(--halaska-pill, 4px)" };
 
 // Title text: the face, weight, tracking and size follow the type style in
 // scope. With no style set this is the plain token, in the sans face.
@@ -297,9 +307,16 @@ const titleType = (type, weight = 600, tracking) => ({
   ...type,
   fontFamily: tokens.font.heading,
   fontSize: `calc(${type.fontSize}px * var(--halaska-h-scale, 1))`,
-  fontWeight: `var(--halaska-h-weight, ${weight})`,
+  fontWeight: `var(--halaska-h-weight, ${Math.min(weight, 500)})`,
   letterSpacing: `var(--halaska-h-tracking, ${tracking || type.letterSpacing || "0em"})`,
 });
+
+// Micro labels: table heads, badges, units and other machine-readable text.
+// Set in the mono face, uppercase and small, so data reads apart from prose.
+const microType = {
+  fontFamily: tokens.font.mono, fontSize: 10, lineHeight: 1.4, fontWeight: 400,
+  letterSpacing: "0.02em", textTransform: "uppercase",
+};
 
 // Headline styles. Each sets the title face; body text stays in the sans face.
 const KIT_TYPE_STYLES = {
@@ -425,6 +442,7 @@ function brandPalette(theme, color) {
   out.primary = primary;
   out.onPrimary = onPrimary;
   out.accent = primary;
+  out.signal = primary;
   out.onAccent = onPrimary;
   out.accentHover = colourAtTone(h, c, tone - 7);
   out.accentText = dark || tone <= 52 ? primary : colourAtTone(h, c, 46);
@@ -525,7 +543,7 @@ function BrandProvider({ color, type = "clean", radius = "tight", children }) {
   return (
     <BrandContext.Provider value={isHex(color) ? (String(color).trim().startsWith("#") ? String(color).trim() : `#${String(color).trim()}`) : null}>
       <div style={{
-        display: "contents", "--halaska-r": scale, "--halaska-pill": scale >= 1.3 ? "999px" : `${Math.max(3, Math.round(8 * scale))}px`,
+        display: "contents", "--halaska-r": scale, "--halaska-pill": scale >= 1.3 ? "999px" : `${Math.max(2, Math.round(8 * scale))}px`,
         "--halaska-heading": custom ? `'${style.heading}'` : "initial",
         "--halaska-h-weight": custom ? style.weight : "initial",
         "--halaska-h-scale": custom ? style.scale : "initial",
@@ -557,6 +575,7 @@ function usePal(themeProp) {
   return {
     ...base,
     accent: hex,
+    signal: hex,
     accentText: hex,
     accentHover: hoverHex,
     accentBg: `rgba(${r},${g},${b},${bgAlpha})`,
@@ -691,16 +710,11 @@ const labelText = (label) => (typeof label === "string" ? label : undefined);
 // Deterministic palette from name hash: soft, muted tones
 
 const AVATAR_COLORS = [
-  { bg: "#fee2e2", text: "#b91c1c" },  // red
-  { bg: "#fef3c7", text: "#92400e" },  // amber
-  { bg: "#d1fae5", text: "#065f46" },  // emerald
-  { bg: "#dbeafe", text: "#1e40af" },  // blue
-  { bg: "#ede9fe", text: "#5b21b6" },  // violet
-  { bg: "#fce7f3", text: "#9d174d" },  // pink
-  { bg: "#e0f2fe", text: "#075985" },  // sky
-  { bg: "#fef9c3", text: "#854d0e" },  // yellow
-  { bg: "#f0fdf4", text: "#166534" },  // green
-  { bg: "#f5f3ff", text: "#6d28d9" },  // purple
+  { bg: "#ececec", text: "#3d3d3d" },
+  { bg: "#d6d6d6", text: "#262626" },
+  { bg: "#b8b8b8", text: "#141414" },
+  { bg: "#4a4a4a", text: "#f5f5f5" },
+  { bg: "#2b2b2b", text: "#f5f5f5" },
 ];
 
 function getAvatarColor(name) {
@@ -803,7 +817,7 @@ function Heading({ children, level = 1, theme: tp, style: sp }) {
   const Tag = `h${level}`;
   return (
     <Tag style={{
-      ...titleType(tokens.type[sizes[level]], level <= 2 ? tokens.weight.bold : tokens.weight.semibold, level <= 2 ? "-0.02em" : "0em"),
+      ...titleType(tokens.type[sizes[level]], level <= 2 ? tokens.weight.medium : tokens.weight.medium, level <= 2 ? "-0.02em" : "0em"),
       color: pal.text, margin: 0, transition: `color ${motion.smooth} ${motion.easeInOut}`, ...sp,
     }}>{children}</Tag>
   );
@@ -854,26 +868,6 @@ function Button({
     xl: { padding: `${16}px ${32}px`, ...tokens.type.lg, height: BUTTON_HEIGHT.xl },
   };
 
-  // Inner shadow color: darker tint of the button's own background
-  const shadowColors = {
-    primary: "inset 0 -2px 0 0 rgba(0,0,0,0.35)",
-    secondary: "inset 0 -2px 0 0 rgba(0,0,0,0.05)",
-    outline: "inset 0 -2px 0 0 rgba(0,0,0,0.08)",
-    ghost: "inset 0 -2px 0 0 rgba(0,0,0,0.06)",
-    accent: "inset 0 -2px 0 0 rgba(0,0,0,0.3)",
-    danger: "inset 0 -2px 0 0 rgba(0,0,0,0.3)",
-  };
-
-  // Brightness lift per variant
-  const brightnessMap = {
-    primary: 1.15,
-    secondary: 1.04,
-    outline: 1.12,
-    ghost: 1.12,
-    accent: 1.06,
-    danger: 1.06,
-  };
-
   const variants = {
     primary: {
       background: disabled ? pal.bgMuted : pal.primary,
@@ -886,7 +880,7 @@ function Button({
     outline: {
       background: disabled ? "transparent" : "transparent",
       color: disabled ? pal.textMuted : pal.text,
-      border: `1.5px solid ${disabled ? pal.borderSubtle : pal.borderInput}`,
+      border: `1px solid ${disabled ? pal.borderSubtle : pal.borderInput}`,
     },
     ghost: {
       background: disabled ? "transparent" : "transparent",
@@ -904,8 +898,8 @@ function Button({
 
   const s = sizes[size]; const v = variants[variant] || variants.primary;
   const isHover = hover && !disabled && !loading;
-  const shadow = shadowColors[variant] || shadowColors.primary;
-  const brightness = brightnessMap[variant] || 1.12;
+  // Hover is a change of tone, nothing else.
+  const hoverBg = { primary: pal.accentHover, secondary: pal.bgHover, outline: pal.bgSubtle, ghost: pal.bgSubtle, accent: pal.accentHover, danger: pal.dangerHover }[variant];
 
   return (
     <button
@@ -921,12 +915,11 @@ function Button({
         fontWeight: tokens.weight.medium, borderRadius: rr(radiusFor(s.height)),
         display: "inline-flex", alignItems: "center", justifyContent: "center",
         gap: 8, width: fullWidth ? "100%" : "auto",
-        transform: pressed && !disabled ? "scale(0.97)" : "scale(1)",
+        transform: pressed && !disabled ? "scale(0.985)" : "scale(1)",
         opacity: loading ? 0.7 : 1, pointerEvents: disabled || loading ? "none" : "auto",
         letterSpacing: "-0.01em",
-        boxShadow: isHover ? shadow : "none",
-        filter: isHover ? `brightness(${brightness})` : "brightness(1)",
-        transition: `all ${motion.normal} ${motion.easeInOut}, box-shadow ${motion.fast} ${motion.easeOut}, filter ${motion.fast} ${motion.easeOut}`,
+        ...(isHover && hoverBg ? { background: hoverBg } : null),
+        transition: `all ${motion.fast} ${motion.easeOut}`,
         ...sp,
       }}
     >
@@ -954,7 +947,6 @@ function IconButton({ icon, size = 36, variant = "ghost", onClick, theme: tp, la
         ...interactiveBase, width: size, height: size, borderRadius: rr(radiusFor(size)),
         background: bgMap[variant] || bgMap.ghost, color: pal.textSecondary,
         display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.45,
-        transform: hover ? "scale(1.12)" : "scale(1)",
         ...sp,
       }}>{icon}</button>
   );
@@ -1052,10 +1044,10 @@ function TextInput({
             ...s, width: "100%", boxSizing: "border-box", fontFamily: tokens.font.sans,
             color: disabled ? pal.textMuted : pal.text,
             background: disabled ? pal.bgSubtle : pal.bgInput,
-            border: error ? `1.5px solid ${pal.danger}`
-              : focused ? `1.5px solid ${pal.borderFocus}`
-              : hover && !disabled ? `1.5px solid ${pal.borderSubtle}`
-              : "1.5px solid transparent",
+            border: error ? `1px solid ${pal.danger}`
+              : focused ? `1px solid ${pal.borderFocus}`
+              : hover && !disabled ? `1px solid ${pal.borderSubtle}`
+              : `1px solid ${pal.borderSubtle}`,
             borderRadius: rr(radiusFor(s.height)), outline: "none",
             transition: `all ${motion.normal} ${motion.easeInOut}`,
             paddingLeft: icon ? 42 : 16,
@@ -1084,7 +1076,7 @@ function TextArea({ value, onChange, placeholder, label, caption, rows = 3, disa
           style={{
             ...tokens.type.base, width: "100%", boxSizing: "border-box", fontFamily: tokens.font.sans,
             color: disabled ? pal.textMuted : pal.text, background: disabled ? pal.bgSubtle : pal.bgInput,
-            border: focused ? `1.5px solid ${pal.borderFocus}` : hover && !disabled ? `1.5px solid ${pal.borderSubtle}` : "1.5px solid transparent",
+            border: focused ? `1px solid ${pal.borderFocus}` : hover && !disabled ? `1px solid ${pal.border}` : `1px solid ${pal.borderSubtle}`,
             borderRadius: rad.md, padding: `${12}px ${16}px`,
             outline: "none", resize: "vertical", transition: `all ${motion.normal} ${motion.easeInOut}`,
           }} />
@@ -1174,7 +1166,7 @@ function Select({ value, onChange, options, placeholder, label, disabled, size =
             padding: `0 ${s.px}px`,
             color: !value ? pal.textMuted : pal.text,
             background: disabled ? pal.bgSubtle : pal.bgInput,
-            border: open ? `1.5px solid ${pal.borderFocus}` : "1.5px solid transparent",
+            border: `1px solid ${open ? pal.borderFocus : pal.borderSubtle}`,
             borderRadius: rad.md,
           }}
         >
@@ -1189,7 +1181,7 @@ function Select({ value, onChange, options, placeholder, label, disabled, size =
           <div ref={listRef} id={`${uid}-list`} role="listbox" style={{
             position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 50,
             background: pal.bgElevated, borderRadius: rad.md,
-            boxShadow: `0 4px 20px ${pal.shadowLg}`, padding: 4,
+            boxShadow: `0 8px 24px ${pal.shadowLg}`, padding: 4,
             maxHeight: 200, overflowY: "auto",
             transformOrigin: "top center",
             animation: `halaska-dropdown-expand ${motion.fast} ${motion.easeOut} both`,
@@ -1238,14 +1230,15 @@ function Checkbox({ checked, onChange, label, disabled, theme: tp, "aria-label":
         onClick={() => { if (!disabled) onChange?.(!checked); }}
         style={{
           ...interactiveBase, padding: 0, cursor: disabled ? "default" : "pointer",
-          width: 18, height: 18, borderRadius: rad.xs,
-          background: checked ? pal.accent : pal.bgInput,
+          width: 16, height: 16, borderRadius: rad.xs,
+          background: checked ? pal.accent : pal.bgMuted, boxSizing: "border-box",
+          boxShadow: `inset 0 0 0 1px ${checked ? pal.accent : pal.textMuted}`,
           display: "flex", alignItems: "center", justifyContent: "center",
           transition: `background ${motion.fast} ${motion.easeInOut}`, flexShrink: 0,
         }}>
         {checked && (
           <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
-            <path d="M1 4L3.5 6.5L9 1" stroke={pal.textInverse} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+            <path d="M1 4L3.5 6.5L9 1" stroke={pal.onAccent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
               style={{ strokeDasharray: 14, strokeDashoffset: 0, animation: "halaska-check-draw 0.3s ease forwards" }} />
           </svg>
         )}
@@ -1263,9 +1256,9 @@ function Radio({ checked, onChange, label, disabled, tabIndex, theme: tp, "aria-
         onClick={() => { if (!disabled) onChange?.(); }}
         style={{
           ...interactiveBase, padding: 0, cursor: disabled ? "default" : "pointer", boxSizing: "border-box",
-          width: 18, height: 18, borderRadius: 9,
-          background: pal.bgInput,
-          border: `1.5px solid ${checked ? pal.accent : "transparent"}`,
+          width: 16, height: 16, borderRadius: 8,
+          background: checked ? "transparent" : pal.bgMuted,
+          border: `1px solid ${checked ? pal.accent : pal.textMuted}`,
           display: "flex", alignItems: "center", justifyContent: "center",
           transition: `border-color ${motion.smooth} ${motion.easeInOut}`,
           transitionDelay: checked ? "0.15s" : "0s",
@@ -1313,9 +1306,9 @@ function SwitchToggle({ checked, onChange, label, theme: tp, "aria-label": ariaL
         }}>
         <div style={{
           width: 20, height: 20, borderRadius: 10,
-          background: checked ? "#fff" : pal.bgElevated,
+          background: checked ? pal.onAccent : pal.bgElevated,
           position: "absolute", top: 2, left: checked ? 22 : 2,
-          transition: `left ${motion.spring} ${motion.springCurve}`, boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
+          transition: `left ${motion.spring} ${motion.springCurve}`,
         }} />
       </button>
       {label && <Text size="base" theme={theme}>{label}</Text>}
@@ -1382,8 +1375,8 @@ function SegmentedControl({ options, value, onChange, theme: tp }) {
   const update = useCallback(() => {
     const btn = btnRefs.current[value]; const container = containerRef.current;
     if (btn && container) {
-      const cR = container.getBoundingClientRect(); const bR = btn.getBoundingClientRect();
-      setIndicator({ left: bR.left - cR.left, width: bR.width });
+      // Layout sizes, not screen sizes, so it holds inside a scaled parent.
+      setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
     }
   }, [value]);
 
@@ -1426,11 +1419,9 @@ function Card({ children, theme: tp, padding, hover, onClick, style: sp }) {
   return (
     <div onClick={onClick} {...pressable(onClick)} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       style={{
-        background: theme === "dark" ? "rgba(23,23,23,0.9)" : "rgba(255,255,255,0.85)",
-        backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-        border: `1px solid ${theme === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.06)"}`,
+        background: pal.bgElevated,
+        border: `1px solid ${hovered && hover ? pal.border : pal.borderSubtle}`,
         borderRadius: rad.md, padding: padding ?? 24,
-        boxShadow: hovered && hover ? `0 4px 16px ${pal.shadowMd}` : `0 1px 4px ${pal.shadow}`,
         transition: `all ${motion.normal} ${motion.easeInOut}`, fontFamily: tokens.font.sans,
         cursor: onClick ? "pointer" : "default", ...sp,
       }}>{children}</div>
@@ -1442,7 +1433,7 @@ function CardHeader({ title, subtitle, action, theme: tp }) {
   return (
     <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 }}>
       <div>
-        <div style={{ ...titleType(tokens.type.md, tokens.weight.semibold), color: pal.text, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</div>
+        <div style={{ ...titleType(tokens.type.md, tokens.weight.medium), color: pal.text, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</div>
         {subtitle && <div style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.sans, marginTop: 2, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{subtitle}</div>}
       </div>
       {action}
@@ -1480,21 +1471,19 @@ function DotGrid({ theme: tp, spacing = 20 }) {
 
 function Badge({ children, variant = "default", theme: tp, style: sp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
-  const v = {
-    default: { bg: pal.bgMuted, color: pal.textSecondary },
-    accent: { bg: pal.accentBg, color: pal.accentText },
-    success: { bg: pal.successBg, color: pal.success },
-    warning: { bg: pal.warningBg, color: pal.warning },
-    danger: { bg: pal.dangerBg, color: pal.danger },
-  }[variant] || { bg: pal.bgMuted, color: pal.textSecondary };
+  // Colour is carried by a dot; the label itself stays in ink.
+  const dot = { live: pal.signal, success: pal.success, warning: pal.warning, danger: pal.danger }[variant];
+  const solid = variant === "accent";
   return (
     <span style={{
-      display: "inline-flex", alignItems: "center", gap: 4,
-      ...tokens.type.xs, fontWeight: tokens.weight.medium, color: v.color, background: v.bg,
-      padding: `3px ${8}px`, borderRadius: rad.sm,
-      letterSpacing: 0.3, textTransform: "uppercase", fontFamily: tokens.font.sans,
+      display: "inline-flex", alignItems: "center", gap: 6, ...microType, whiteSpace: "nowrap",
+      color: solid ? pal.onAccent : pal.text, background: solid ? pal.accent : pal.bgMuted,
+      padding: "3px 7px", borderRadius: rad.pill,
       transition: `all ${motion.smooth} ${motion.easeInOut}`, ...sp,
-    }}>{children}</span>
+    }}>
+      {dot && <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: 3, background: dot, flexShrink: 0 }} />}
+      {children}
+    </span>
   );
 }
 
@@ -1504,7 +1493,7 @@ function Tag({ children, color, removable, onRemove, theme: tp }) {
     <span style={{
       display: "inline-flex", alignItems: "center", gap: 5,
       ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text,
-      background: pal.bgSubtle, padding: `${4}px ${12}px`,
+      background: pal.bgMuted, padding: `${4}px ${12}px`,
       borderRadius: rad.pill, fontFamily: tokens.font.sans, transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>
       {color && <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: color, flexShrink: 0 }} />}
@@ -1524,11 +1513,29 @@ function Spinner({ size = 16, color }) {
   );
 }
 
-function Progress({ value, theme: tp, height = 6 }) {
-  const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
+// A scale of hairline ticks with a marker at the current position: the kit's
+// way of drawing progress, sliders and any value on a range.
+function TickScale({ pct, height = 12, marker = true, pal, animate = true }) {
+  const ticks = (color) => `repeating-linear-gradient(90deg, ${color} 0 1px, transparent 1px 5px)`;
+  const move = animate ? `${motion.slow} ${motion.emphasized}` : "0s";
   return (
-    <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, Math.max(0, value)))} style={{ width: "100%", height, background: pal.bgMuted, borderRadius: height / 2, overflow: "hidden", transition: `background ${motion.smooth} ${motion.easeInOut}` }}>
-      <div style={{ width: `${Math.min(100, Math.max(0, value))}%`, height: "100%", background: pal.accent, borderRadius: height / 2, transition: `width 0.6s cubic-bezier(0.34,1.56,0.64,1), background ${motion.smooth} ${motion.easeInOut}` }} />
+    <span aria-hidden="true" style={{ position: "relative", display: "block", width: "100%", height }}>
+      <span style={{ position: "absolute", inset: 0, background: ticks(pal.textMuted) }} />
+      <span style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${pct}%`, background: ticks(pal.accent), transition: `width ${move}` }} />
+      {marker && <span style={{ position: "absolute", top: -3, bottom: -3, left: `${pct}%`, width: 4, marginLeft: -2, borderRadius: 2, background: pal.signal, transition: `left ${move}` }} />}
+    </span>
+  );
+}
+
+function Progress({ value, theme: tp, height }) {
+  const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
+  const pct = Math.min(100, Math.max(0, value));
+  // With no height it is a tick scale; an explicit height gives a plain bar for tight spots.
+  return (
+    <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} style={height ? { width: "100%", height, background: pal.bgMuted, borderRadius: height / 2, overflow: "hidden" } : { width: "100%", padding: "3px 0" }}>
+      {height
+        ? <div style={{ width: `${pct}%`, height: "100%", background: pal.accent, transition: `width ${motion.slow} ${motion.emphasized}` }} />
+        : <TickScale pct={pct} pal={pal} marker={pct > 0 && pct < 100} />}
     </div>
   );
 }
@@ -1546,17 +1553,16 @@ function Skeleton({ width, height = 16, rounded, theme: tp }) {
 
 function Toast({ message, variant = "default", icon, theme: tp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
-  const bgMap = { default: pal.bgElevated, success: pal.successBg, warning: pal.warningBg, danger: pal.dangerBg };
   const colorMap = { default: pal.text, success: pal.success, warning: pal.warning, danger: pal.danger };
   return (
     <div role={variant === "danger" ? "alert" : "status"} style={{
       display: "inline-flex", alignItems: "center", gap: 12,
-      padding: `${12}px ${16}px`, background: bgMap[variant],
-      borderRadius: rad.lg, boxShadow: `0 2px 8px ${pal.shadow}`,
+      padding: "10px 14px", background: pal.bgElevated, border: `1px solid ${pal.borderSubtle}`,
+      borderRadius: rad.md, boxShadow: `0 8px 24px ${pal.shadowLg}`,
       fontFamily: tokens.font.sans, transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>
       {icon && <span style={{ fontSize: 16, color: colorMap[variant] }}>{icon}</span>}
-      <Text size="base" theme={theme} style={{ color: colorMap[variant] }}>{message}</Text>
+      <Text size="base" theme={theme}>{message}</Text>
     </div>
   );
 }
@@ -1581,7 +1587,7 @@ function Avatar({ name, src, size = 32, theme: tp }) {
         <img src={src} alt={name || ""} onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
         <span aria-hidden="true" style={{
-          fontFamily: tokens.font.sans, fontWeight: tokens.weight.semibold,
+          fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium,
           color: colors.text, fontSize: size * 0.36, letterSpacing: "-0.02em",
         }}>{initials}</span>
       )}
@@ -1643,10 +1649,10 @@ function Stat({ label, value, change, theme: tp }) {
   const isPositive = change && !change.startsWith("-");
   return (
     <div>
-      <div style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.sans, marginBottom: 4, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{label}</div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-        <span style={{ ...titleType(tokens.type.xxl, tokens.weight.bold), color: pal.text, fontVariantNumeric: "tabular-nums", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{value}</span>
-        {change && <span style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: isPositive ? pal.success : pal.danger, fontFamily: tokens.font.sans }}>{isPositive ? "↑" : "↓"} {change.replace("-", "")}</span>}
+      <div style={{ ...microType, color: pal.textTertiary, marginBottom: 6, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{label}</div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+        <span style={{ ...titleType(tokens.type.xxxl, tokens.weight.regular, "-0.04em"), lineHeight: 1.05, color: pal.text, fontVariantNumeric: "tabular-nums", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{value}</span>
+        {change && <span style={{ ...tokens.type.sm, color: isPositive ? pal.textSecondary : pal.danger, fontFamily: tokens.font.mono }}>{isPositive ? "↑" : "↓"}{change.replace(/^[-+]/, "")}</span>}
       </div>
     </div>
   );
@@ -1671,27 +1677,25 @@ function StreamingText({ text, speed = 30, theme: tp }) {
   return (
     <span style={{ ...tokens.type.base, color: pal.text, fontFamily: tokens.font.sans, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
       {displayed}
-      {cursor && <span style={{ display: "inline-block", width: 2, height: "1.1em", background: pal.accent, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />}
+      {cursor && <span style={{ display: "inline-block", width: 2, height: "1.1em", background: pal.signal, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />}
     </span>
   );
 }
 
 function ConfidenceBar({ value, label, theme: tp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
-  const color = value > 80 ? pal.success : value > 50 ? pal.warning : pal.danger;
-  const [hover, setHover] = useState(false);
+  // Ten cells. Only a low score takes colour, because that is the one to act on.
+  const on = value > 50 ? pal.accent : pal.warning;
+  const filled = Math.round(Math.min(100, Math.max(0, value)) / 10);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, width: "100%" }}
-      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, width: "100%" }}>
       {label && <span style={{ ...tokens.type.sm, color: pal.textSecondary, fontFamily: tokens.font.sans, minWidth: 60 }}>{label}</span>}
-      <div role="meter" aria-label={labelText(label) || "Confidence"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} style={{ flex: 1, height: 6, background: pal.bgMuted, borderRadius: 3, overflow: "hidden", transition: `background ${motion.smooth} ${motion.easeInOut}` }}>
-        <div style={{
-          width: `${value}%`, height: "100%", background: color, borderRadius: rr(3),
-          transition: `width 0.6s cubic-bezier(0.34,1.56,0.64,1), background ${motion.normal} ${motion.easeInOut}, transform ${motion.normal} ${motion.easeInOut}`,
-          transform: hover ? "scaleY(1.6)" : "scaleY(1)", transformOrigin: "center",
-        }} />
+      <div role="meter" aria-label={labelText(label) || "Confidence"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} style={{ flex: 1, minWidth: 0, display: "flex", gap: 2 }}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} style={{ flex: 1, height: 8, borderRadius: 1, background: i < filled ? on : pal.bgMuted, transition: `background ${motion.normal} ${motion.easeInOut} ${i * 25}ms` }} />
+        ))}
       </div>
-      <span style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.mono, fontVariantNumeric: "tabular-nums", minWidth: 36, textAlign: "right" }}>{value}%</span>
+      <span style={{ ...tokens.type.sm, color: pal.text, fontFamily: tokens.font.mono, fontVariantNumeric: "tabular-nums", minWidth: 36, textAlign: "right" }}>{value}%</span>
     </div>
   );
 }
@@ -1766,8 +1770,11 @@ function Slider({ value, onChange, min = 0, max = 100, label, theme: tp, "aria-l
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {label && <Label theme={theme}>{label}</Label>}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <input type="range" min={min} max={max} value={value} aria-label={ariaLabel || labelText(label) || "Value"} onChange={(e) => onChange(Number(e.target.value))}
-          style={{ flex: 1, height: 4, appearance: "none", background: `linear-gradient(to right, ${pal.accent} ${pct}%, ${pal.bgMuted} ${pct}%)`, borderRadius: 2, outline: "none", cursor: "pointer" }} />
+        <span style={{ position: "relative", flex: 1, minWidth: 0, height: 20, display: "flex", alignItems: "center" }}>
+          <TickScale pct={pct} pal={pal} marker={false} animate={false} />
+          <input type="range" min={min} max={max} value={value} aria-label={ariaLabel || labelText(label) || "Value"} onChange={(e) => onChange(Number(e.target.value))}
+            style={{ position: "absolute", inset: 0, width: "100%", height: 20, margin: 0, appearance: "none", WebkitAppearance: "none", background: "transparent", borderRadius: 2, outline: "none", cursor: "pointer", "--halaska-thumb": pal.signal }} />
+        </span>
         <span style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.mono, fontVariantNumeric: "tabular-nums", minWidth: 32, textAlign: "right" }}>{value}</span>
       </div>
     </div>
@@ -1858,7 +1865,7 @@ function Orb({ variant = "pulse", size = 20, label, pill, color, theme: tp, styl
       aria-hidden={pill ? true : undefined}
       style={{
         position: "relative", display: "inline-block", width: size, height: size, flexShrink: 0,
-        color: color || pal.textSecondary,
+        color: color || pal.signal,
         transition: `color ${motion.smooth} ${motion.easeInOut}`,
         ...(pill ? undefined : sp),
       }}>
@@ -1900,7 +1907,7 @@ function ThinkingIndicator({ label = "Thinking", size = "md", theme: tp }) {
       <span aria-hidden="true" style={{ display: "inline-flex", gap: 4, alignItems: "center", height: dot * 1.8 }}>
         {[0, 1, 2].map(i => (
           <span key={i} style={{
-            width: dot, height: dot, borderRadius: dot, background: pal.text, display: "inline-block",
+            width: dot, height: dot, borderRadius: dot, background: pal.signal, display: "inline-block",
             animation: `halaska-thinking-dot 1.2s ${motion.easeInOut} ${i * 0.15}s infinite both`,
             transition: `background ${motion.smooth} ${motion.easeInOut}`,
           }} />
@@ -1927,15 +1934,15 @@ function ThinkingSteps({ steps, current = 0, theme: tp }) {
           }}>
             <span style={{ position: "relative", width: 14, height: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <span style={{
-                width: active ? 10 : done ? 8 : 6, height: active ? 10 : done ? 8 : 6, borderRadius: 10,
-                background: done || active ? pal.accent : "transparent",
-                border: done || active ? "none" : `1px solid ${pal.border}`,
-                transition: `all ${motion.spring} ${motion.springCurve}`,
+                width: 6, height: 6, borderRadius: 3, boxSizing: "border-box",
+                background: active ? pal.signal : done ? pal.accent : "transparent",
+                border: done || active ? "none" : `1px solid ${pal.textMuted}`,
+                transition: `background ${motion.normal} ${motion.easeInOut}`,
               }} />
               {active && (
                 <span style={{
                   position: "absolute", width: 14, height: 14, borderRadius: 14,
-                  border: `1.5px solid ${pal.accent}`,
+                  border: `1px solid ${pal.signal}`, boxSizing: "border-box",
                   animation: `halaska-thinking-pulse 1.4s ${motion.easeOut} infinite`,
                 }} />
               )}
@@ -1971,11 +1978,10 @@ function SpringToggle({ checked, onChange, label, theme: tp, "aria-label": ariaL
         }}>
         <div style={{
           width: thumbW, height: 20, borderRadius: 10,
-          background: checked ? "#fff" : pal.bgElevated,
+          background: checked ? pal.onAccent : pal.bgElevated,
           position: "absolute", top: 2,
           left: checked ? (44 - thumbW - 2) : 2,
           transition: `left ${motion.spring} ${motion.springCurve}, width ${motion.fast} ${motion.easeOut}, background ${motion.smooth} ${motion.easeInOut}`,
-          boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
         }} />
       </button>
       {label && <Text size="base" theme={theme}>{label}</Text>}
@@ -2012,11 +2018,10 @@ function SpringSlider({ value, onChange, min = 0, max = 100, label, theme: tp })
     };
   }, [dragging]);
 
-  const thumbScale = dragging ? 1.3 : hover ? 1.12 : 1;
+  const thumbScale = dragging ? 1.2 : hover ? 1.1 : 1;
   const thumbTrans = dragging
     ? `transform ${motion.fast} ${motion.easeOut}, box-shadow ${motion.normal} ${motion.easeOut}`
     : `transform ${motion.spring} ${motion.springCurve}, box-shadow ${motion.normal} ${motion.easeOut}, left ${motion.spring} ${motion.springCurve}`;
-  const fillTrans = dragging ? "none" : `width ${motion.spring} ${motion.springCurve}`;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -2040,21 +2045,10 @@ function SpringSlider({ value, onChange, min = 0, max = 100, label, theme: tp })
             position: "relative", flex: 1, height: 20, cursor: "pointer",
             display: "flex", alignItems: "center", touchAction: "none", borderRadius: 10,
           }}>
+          <TickScale pct={pct} pal={pal} marker={false} animate={false} />
           <div style={{
-            position: "absolute", left: 0, right: 0, height: 4, borderRadius: 2, background: pal.bgMuted,
-            transition: `background ${motion.smooth} ${motion.easeInOut}`,
-          }} />
-          <div style={{
-            position: "absolute", left: 0, height: 4, width: `${pct}%`, borderRadius: 2, background: pal.accent,
-            transition: fillTrans,
-          }} />
-          <div style={{
-            position: "absolute", left: `${pct}%`,
-            transform: `translate(-50%, 0) scale(${thumbScale})`,
-            width: 14, height: 14, borderRadius: 7, background: "#fff",
-            border: `1.5px solid ${pal.accent}`,
-            boxShadow: dragging ? `0 0 0 6px ${pal.accent}22, 0 1px 3px rgba(0,0,0,0.18)` : "0 1px 3px rgba(0,0,0,0.15)",
-            transition: thumbTrans,
+            position: "absolute", left: `${pct}%`, top: 0, width: 4, height: 20, marginLeft: -2, borderRadius: 2,
+            background: pal.signal, transform: `scaleY(${thumbScale})`, transition: thumbTrans,
           }} />
         </div>
         <span style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.mono, fontVariantNumeric: "tabular-nums", minWidth: 32, textAlign: "right" }}>{value}</span>
@@ -2081,7 +2075,7 @@ function CopyInput({ value, label, theme: tp, style: sp }) {
         style={{
         position: "relative", display: "flex", alignItems: "center",
         background: pal.bgInput, borderRadius: rad.md,
-        border: focused ? `1.5px solid ${pal.borderFocus}` : hover ? `1.5px solid ${pal.borderSubtle}` : "1.5px solid transparent",
+        border: focused ? `1px solid ${pal.borderFocus}` : hover ? `1px solid ${pal.border}` : `1px solid ${pal.borderSubtle}`,
         transition: `border-color ${motion.normal} ${motion.easeInOut}, background ${motion.smooth} ${motion.easeInOut}`,
       }}>
         <input readOnly value={value} aria-label={labelText(label) || "Value to copy"}
@@ -2106,7 +2100,7 @@ function CopyInput({ value, label, theme: tp, style: sp }) {
             transition: `transform ${motion.spring} ${motion.springCurve}`,
           }}>
             {copied ? (
-              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} forwards` }} />
               </svg>
             ) : (
@@ -2162,7 +2156,7 @@ function SubtleTabs({ tabs, value, onChange, theme: tp }) {
         <button key={t} type="button" role="tab" aria-selected={value === t} tabIndex={value === t ? 0 : -1} data-subtle-tab={t} onClick={() => onChange(t)}
           style={{
             ...interactiveBase, ...tokens.type.sm, fontFamily: tokens.font.sans,
-            fontWeight: value === t ? tokens.weight.semibold : tokens.weight.medium,
+            fontWeight: value === t ? tokens.weight.medium : tokens.weight.medium,
             color: value === t ? pal.text : pal.textSecondary,
             padding: "8px 16px", background: "transparent",
             position: "relative", zIndex: 1,
@@ -2180,17 +2174,17 @@ function ProgressCircle({ value = 0, size = 48, stroke = 4, label, theme: tp }) 
   const clamped = Math.max(0, Math.min(100, value));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const off = c - (clamped / 100) * c;
+  const arc = c * 0.75;
+  const ring = { cx: size / 2, cy: size / 2, r, fill: "none", strokeWidth: stroke, strokeLinecap: "round" };
   return (
     <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamped)} style={{ position: "relative", width: size, height: size, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: tokens.font.sans }}>
-      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={pal.bgMuted} strokeWidth={stroke} style={{ transition: `stroke ${motion.smooth} ${motion.easeInOut}` }} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={pal.accent} strokeWidth={stroke}
-          strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round"
-          style={{ transition: `stroke-dashoffset ${motion.smooth} ${motion.emphasized}, stroke ${motion.smooth} ${motion.easeInOut}` }} />
+      <svg width={size} height={size} aria-hidden="true" style={{ transform: "rotate(135deg)" }}>
+        <circle {...ring} stroke={pal.bgMuted} strokeDasharray={`${arc} ${c}`} style={{ transition: `stroke ${motion.smooth} ${motion.easeInOut}` }} />
+        {clamped > 0 && <circle {...ring} stroke={pal.accent} strokeDasharray={`${(clamped / 100) * arc} ${c}`}
+          style={{ transition: `stroke-dasharray ${motion.slow} ${motion.emphasized}, stroke ${motion.smooth} ${motion.easeInOut}` }} />}
       </svg>
       {label != null && (
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: Math.round(size * 0.28), fontWeight: tokens.weight.semibold, color: pal.text, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>{label}</div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: Math.round(size * 0.28), fontWeight: tokens.weight.medium, color: pal.text, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>{label}</div>
       )}
     </div>
   );
@@ -2212,8 +2206,8 @@ function Rating({ value = 0, onChange, max = 5, size = 18, readOnly, theme: tp }
         const isCurrent = i < value;
         const isPreview = hover > 0 && i < hover;
         let color, opacity;
-        if (isPreview && !isCurrent) { color = pal.warning; opacity = 0.45; }
-        else if (isCurrent) { color = pal.warning; opacity = 1; }
+        if (isPreview && !isCurrent) { color = pal.text; opacity = 0.45; }
+        else if (isCurrent) { color = pal.text; opacity = 1; }
         else { color = pal.bgMuted; opacity = 1; }
         return (
           <button key={i} type="button" disabled={readOnly} aria-label={`${i + 1} of ${max}`} aria-pressed={i + 1 === value}
@@ -2229,7 +2223,7 @@ function Rating({ value = 0, onChange, max = 5, size = 18, readOnly, theme: tp }
             {burst === i && (
               <span aria-hidden style={{
                 position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
-                color: pal.warning, fontSize: size, pointerEvents: "none",
+                color: pal.text, fontSize: size, pointerEvents: "none",
                 animation: `halaska-star-burst 0.5s ${motion.easeOut} forwards`,
               }}>★</span>
             )}
@@ -2248,16 +2242,14 @@ function StatusBadge({ status = "default", children, pulse, theme: tp }) {
     offline: pal.textTertiary,
     pending: pal.warning,
     error: pal.danger,
-    accent: pal.accent,
+    accent: pulse ? pal.signal : pal.accent,
   };
   const color = colorMap[status] || colorMap.default;
   return (
     <span style={{
       display: "inline-flex", alignItems: "center", gap: 6,
       padding: "3px 10px", borderRadius: rad.pill,
-      background: pal.bgSubtle, ...tokens.type.xs, fontWeight: tokens.weight.medium,
-      color: pal.text, fontFamily: tokens.font.sans,
-      letterSpacing: 0.3, textTransform: "uppercase",
+      background: pal.bgMuted, ...microType, color: pal.text,
       transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>
       <span style={{ position: "relative", width: 6, height: 6, borderRadius: 3, background: color, flexShrink: 0, transition: `background ${motion.smooth} ${motion.easeInOut}` }}>
@@ -2295,7 +2287,7 @@ function Stepper({ steps, current = 0, theme: tp }) {
               border: active ? `2px solid ${pal.accent}` : "none",
               color: done ? pal.onAccent : active ? pal.accent : pal.textTertiary,
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: active ? 11 : 9, fontWeight: tokens.weight.semibold, fontFamily: tokens.font.sans,
+              fontSize: active ? 11 : 9, fontWeight: tokens.weight.medium, fontFamily: tokens.font.sans,
               marginTop: active ? 0 : 4,
               transition: `all ${motion.spring} ${motion.springCurve}`,
             }}>{done ? "✓" : i + 1}</div>
@@ -2325,10 +2317,10 @@ function CommandPalette({ items = [], placeholder = "Type a command or search…
   return (
     <div style={{
       width: 420, maxWidth: "100%", fontFamily: tokens.font.sans,
-      background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+      background: pal.bgElevated,
       backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
       border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.lg,
-      boxShadow: `0 16px 48px ${pal.shadowLg}`,
+      boxShadow: `0 8px 24px ${pal.shadowLg}`,
       overflow: "hidden",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderBottom: `1px solid ${pal.borderSubtle}` }}>
@@ -2396,10 +2388,10 @@ function CommandMenu({ open, onClose, items = [], placeholder = "Type a command 
     }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Command menu" onClick={e => e.stopPropagation()} style={{
         width: 520, maxWidth: "92vw", fontFamily: tokens.font.sans,
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.lg,
-        boxShadow: `0 16px 48px ${pal.shadowLg}`,
+        boxShadow: `0 8px 24px ${pal.shadowLg}`,
         animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`,
         overflow: "hidden",
       }}>
@@ -2454,7 +2446,7 @@ function Chip({ children, selected, onToggle, onRemove, icon, theme: tp }) {
       style={{
         ...interactiveBase, display: "inline-flex", alignItems: "center", gap: 6,
         padding: "4px 10px", borderRadius: rad.pill,
-        background: selected ? pal.accentBg : hover ? pal.bgMuted : pal.bgSubtle,
+        background: selected ? pal.accentBg : hover ? pal.bgHover : pal.bgMuted,
         color: selected ? pal.accent : pal.text,
         border: `1px solid ${selected ? pal.accent + "55" : "transparent"}`,
         ...tokens.type.xs, fontWeight: tokens.weight.medium, fontFamily: tokens.font.sans,
@@ -2483,7 +2475,7 @@ function InputGroup({ prefix, suffix, value, onChange, placeholder, label, theme
         style={{
         display: "flex", alignItems: "stretch", height: 38,
         background: pal.bgInput, borderRadius: rad.md,
-        border: focused ? `1.5px solid ${pal.borderFocus}` : hover ? `1.5px solid ${pal.borderSubtle}` : "1.5px solid transparent",
+        border: focused ? `1px solid ${pal.borderFocus}` : hover ? `1px solid ${pal.border}` : `1px solid ${pal.borderSubtle}`,
         transition: `border-color ${motion.normal} ${motion.easeInOut}, background ${motion.smooth} ${motion.easeInOut}`,
         overflow: "hidden", ...sp,
       }}>
@@ -2527,7 +2519,7 @@ function Combobox({ options = [], value, onChange, placeholder = "Select…", la
         style={{
         ...interactiveBase, display: "flex", alignItems: "center", justifyContent: "space-between", height: 38,
         padding: "0 16px", background: pal.bgInput, borderRadius: rad.md,
-        border: open ? `1.5px solid ${pal.borderFocus}` : hover ? `1.5px solid ${pal.borderSubtle}` : "1.5px solid transparent",
+        border: open ? `1px solid ${pal.borderFocus}` : hover ? `1px solid ${pal.border}` : `1px solid ${pal.borderSubtle}`,
         color: selected ? pal.text : pal.textTertiary, ...tokens.type.base, fontFamily: tokens.font.sans,
         transition: `border-color ${motion.normal} ${motion.easeInOut}`,
       }}>
@@ -2539,7 +2531,7 @@ function Combobox({ options = [], value, onChange, placeholder = "Select…", la
       {open && (
         <div style={{
           position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 100,
-          background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+          background: pal.bgElevated,
           backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
           border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
           boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -2609,7 +2601,7 @@ function Calendar({ value, onChange, theme: tp }) {
           e.preventDefault(); days[i + delta].focus();
         }}>
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <div key={i} aria-hidden="true" style={{ ...tokens.type.xxs, color: pal.textTertiary, textAlign: "center", padding: "6px 0", textTransform: "uppercase", letterSpacing: 0.5 }}>{d}</div>
+          <div key={i} aria-hidden="true" style={{ ...tokens.type.xxs, color: pal.textTertiary, textAlign: "center", padding: "6px 0", textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5 }}>{d}</div>
         ))}
         {cells.map((d, i) => {
           const date = d ? new Date(year, month, d) : null;
@@ -2620,13 +2612,15 @@ function Calendar({ value, onChange, theme: tp }) {
               aria-label={date ? date.toLocaleDateString("default", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : undefined}
               onClick={() => d && onChange?.(date)}
               style={{
-                ...interactiveBase, padding: "6px 0", borderRadius: rad.sm,
-                background: isSelected ? pal.accent : "transparent",
-                color: !d ? "transparent" : isSelected ? pal.onAccent : isToday ? pal.accent : pal.text,
-                fontWeight: isToday || isSelected ? tokens.weight.semibold : tokens.weight.regular,
-                ...tokens.type.sm, border: isToday && !isSelected ? `1px solid ${pal.accent}` : "1px solid transparent",
+                ...interactiveBase, position: "relative", padding: "6px 0", borderRadius: rad.xs,
+                background: !d ? "transparent" : isSelected ? pal.accent : pal.bgInput,
+                color: !d ? "transparent" : isSelected ? pal.onAccent : pal.text,
+                ...tokens.type.sm, fontSize: 11, fontFamily: tokens.font.mono,
                 transition: `all ${motion.fast} ${motion.easeInOut}`,
-              }}>{d || ""}</button>
+              }}>
+              {d || ""}
+              {isToday && <span aria-hidden="true" style={{ position: "absolute", top: 3, right: 3, width: 4, height: 4, borderRadius: 2, background: isSelected && pal.signal === pal.accent ? pal.onAccent : pal.signal }} />}
+            </button>
           );
         })}
       </div>
@@ -2655,7 +2649,7 @@ function DatePicker({ value, onChange, label, placeholder = "Pick a date", theme
         style={{
         ...interactiveBase, display: "flex", alignItems: "center", gap: 10, height: 38,
         padding: "0 16px", background: pal.bgInput, borderRadius: rad.md,
-        border: open ? `1.5px solid ${pal.borderFocus}` : hover ? `1.5px solid ${pal.borderSubtle}` : "1.5px solid transparent",
+        border: open ? `1px solid ${pal.borderFocus}` : hover ? `1px solid ${pal.border}` : `1px solid ${pal.borderSubtle}`,
         color: formatted ? pal.text : pal.textTertiary, ...tokens.type.base, fontFamily: tokens.font.sans,
         transition: `border-color ${motion.normal} ${motion.easeInOut}`, textAlign: "left",
       }}>
@@ -2692,7 +2686,7 @@ function ContextMenu({ items, children, theme: tp }) {
           onKeyDown={(e) => { if (e.key === "Tab") { setMenu(null); return; } arrowNav(e, { horizontal: false, onEscape: closeAndReturn }); }}
           style={{
           position: "fixed", top: menu.y, left: menu.x, zIndex: 10000,
-          background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+          background: pal.bgElevated,
           backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
           border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
           padding: 4, minWidth: 180, boxShadow: `0 8px 24px ${pal.shadowLg}`, fontFamily: tokens.font.sans,
@@ -2756,7 +2750,7 @@ function Menubar({ menus, theme: tp }) {
                 }}
                 style={{
                 position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 100,
-                background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+                background: pal.bgElevated,
                 backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
                 border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md, padding: 4, minWidth: 180,
                 boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -2856,16 +2850,16 @@ function DataTable({ columns, rows, theme: tp }) {
     else setSort({ key: i, dir: "asc" });
   };
   return (
-    <div style={{ width: "100%", overflow: "auto", borderRadius: rad.md, border: `1px solid ${pal.borderSubtle}`, transition: `border-color ${motion.smooth} ${motion.easeInOut}` }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: tokens.font.sans }}>
+    <div style={{ width: "100%", overflow: "auto" }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: tokens.font.sans, fontVariantNumeric: "tabular-nums" }}>
         <thead>
-          <tr style={{ borderBottom: `1px solid ${pal.borderSubtle}` }}>
-            <th style={{ padding: "10px 14px", width: 24 }}>
+          <tr style={{ borderBottom: `1px solid ${pal.text}` }}>
+            <th style={{ padding: "8px 12px 8px 0", width: 24 }}>
               <Checkbox theme={theme} aria-label="Select all rows" checked={selected.size === rows.length && rows.length > 0} onChange={toggleAll} />
             </th>
             {columns.map((col, i) => (
               <th key={i} scope="col" aria-sort={sort.key === i ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
-                onClick={() => toggleSort(i)} style={{ ...tokens.type.xs, fontWeight: tokens.weight.semibold, color: pal.textTertiary, textAlign: "left", padding: "10px 14px", textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer", userSelect: "none", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
+                onClick={() => toggleSort(i)} style={{ ...microType, color: pal.textTertiary, textAlign: "left", padding: "8px 12px 8px 0", textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: "0.05em", cursor: "pointer", userSelect: "none", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
                 <button type="button" onClick={(e) => { e.stopPropagation(); toggleSort(i); }} style={{ ...interactiveBase, background: "transparent", padding: 0, font: "inherit", color: "inherit", textTransform: "inherit", letterSpacing: "inherit", display: "inline-flex", alignItems: "center", gap: 4 }}>{col}
                   {sort.key === i && <span aria-hidden="true" style={{ color: pal.text }}>{sort.dir === "asc" ? "↑" : "↓"}</span>}
                 </button>
@@ -2877,11 +2871,11 @@ function DataTable({ columns, rows, theme: tp }) {
           {sortedRows.map(({ row, id }, ri) => (
             <tr key={id} aria-selected={selected.has(id)} onMouseEnter={() => setHoverRow(ri)} onMouseLeave={() => setHoverRow(-1)}
               style={{ borderBottom: ri < sortedRows.length - 1 ? `1px solid ${pal.borderSubtle}` : "none", background: selected.has(id) ? pal.accentBg : hoverRow === ri ? pal.bgSubtle : "transparent", transition: `background ${motion.normal} ${motion.easeInOut}` }}>
-              <td style={{ padding: "10px 14px" }}>
+              <td style={{ padding: "10px 12px 10px 0" }}>
                 <Checkbox theme={theme} aria-label={`Select row ${ri + 1}`} checked={selected.has(id)} onChange={() => toggleRow(id)} />
               </td>
               {row.map((cell, ci) => (
-                <td key={ci} style={{ ...tokens.type.sm, color: pal.text, padding: "10px 14px", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{cell}</td>
+                <td key={ci} style={{ ...tokens.type.sm, color: pal.text, padding: "10px 12px 10px 0", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{cell}</td>
               ))}
             </tr>
           ))}
@@ -2905,16 +2899,16 @@ function AlertDialog({ open, onClose, title, description, variant = "danger", co
       animation: `halaska-fade-in ${motion.fast} ${motion.easeOut} both`,
     }}>
       <div ref={panelRef} role="alertdialog" aria-modal="true" aria-label={labelText(title)} tabIndex={-1} onClick={(e) => e.stopPropagation()} style={{
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderRadius: rad.lg, padding: 24, minWidth: 320, maxWidth: 420,
-        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 16px 48px ${pal.shadowLg}`,
+        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
         animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`, fontFamily: tokens.font.sans,
       }}>
         <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 20, background: iconBg, color: iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: tokens.weight.bold, flexShrink: 0 }}>{icon}</div>
+          <div style={{ width: 40, height: 40, borderRadius: 20, background: iconBg, color: iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: tokens.weight.medium, flexShrink: 0 }}>{icon}</div>
           <div>
-            {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text, marginBottom: 6 }}>{title}</div>}
+            {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text, marginBottom: 6 }}>{title}</div>}
             {description && <div style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6 }}>{description}</div>}
           </div>
         </div>
@@ -2938,13 +2932,13 @@ function FormDialog({ open, onClose, title, description, children, submitLabel =
       animation: `halaska-fade-in ${motion.fast} ${motion.easeOut} both`,
     }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label={labelText(title)} tabIndex={-1} onClick={(e) => e.stopPropagation()} style={{
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderRadius: rad.lg, padding: 24, minWidth: 360, maxWidth: 480,
-        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 16px 48px ${pal.shadowLg}`,
+        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
         animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`, fontFamily: tokens.font.sans,
       }}>
-        {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text, marginBottom: description ? 4 : 16 }}>{title}</div>}
+        {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text, marginBottom: description ? 4 : 16 }}>{title}</div>}
         {description && <div style={{ ...tokens.type.sm, color: pal.textSecondary, marginBottom: 16, lineHeight: 1.6 }}>{description}</div>}
         <form onSubmit={(e) => { e.preventDefault(); onSubmit?.(); onClose?.(); }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>{children}</div>
@@ -2969,17 +2963,17 @@ function CardDialog({ open, onClose, cover, title, description, children, action
       animation: `halaska-fade-in ${motion.fast} ${motion.easeOut} both`,
     }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label={labelText(title)} tabIndex={-1} onClick={(e) => e.stopPropagation()} style={{
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderRadius: rad.lg, overflow: "hidden", minWidth: 360, maxWidth: 480,
-        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 16px 48px ${pal.shadowLg}`,
+        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
         animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`, fontFamily: tokens.font.sans,
       }}>
         {cover && (
-          <div style={{ height: 140, background: `linear-gradient(135deg, ${pal.accent}, ${pal.accentHover})`, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 32, transition: `background ${motion.smooth} ${motion.easeInOut}` }}>{cover}</div>
+          <div style={{ height: 140, background: `linear-gradient(135deg, ${pal.accent}, ${pal.accentHover})`, display: "flex", alignItems: "center", justifyContent: "center", color: pal.onAccent, fontSize: 32, transition: `background ${motion.smooth} ${motion.easeInOut}` }}>{cover}</div>
         )}
         <div style={{ padding: 24 }}>
-          {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text, marginBottom: 4 }}>{title}</div>}
+          {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text, marginBottom: 4 }}>{title}</div>}
           {description && <div style={{ ...tokens.type.sm, color: pal.textSecondary, marginBottom: 16, lineHeight: 1.6 }}>{description}</div>}
           {children && <div style={{ marginBottom: 16 }}>{children}</div>}
           {actions && <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>{actions}</div>}
@@ -3033,13 +3027,13 @@ function Dialog({ open, onClose, title, children, theme: tp }) {
       animation: `halaska-fade-in ${motion.fast} ${motion.easeOut} both`,
     }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label={labelText(title)} tabIndex={-1} onClick={(e) => e.stopPropagation()} style={{
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderRadius: rad.lg, padding: 24, minWidth: 320, maxWidth: 480,
-        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 16px 48px ${pal.shadowLg}`,
+        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
         animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`,
       }}>
-        {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text, marginBottom: 12 }}>{title}</div>}
+        {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text, marginBottom: 12 }}>{title}</div>}
         <div style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.6, fontFamily: tokens.font.sans }}>{children}</div>
         <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <Button theme={theme} variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
@@ -3088,7 +3082,7 @@ function Popover({ trigger, children, theme: tp }) {
       {open && <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 9999 }} />}
       <div role="dialog" aria-hidden={!open} style={{
         position: "absolute", top: "100%", left: 0, marginTop: 8, zIndex: 10000,
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
         border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
         padding: 16, minWidth: 200, boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -3110,7 +3104,7 @@ function Sheet({ open, onClose, title, children, side = "right", theme: tp }) {
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label={labelText(title)} aria-hidden={!open} tabIndex={-1} style={{
         position: "fixed", top: 0, bottom: 0, [isRight ? "right" : "left"]: 0,
         width: 320, maxWidth: "100%", boxSizing: "border-box", zIndex: 10001,
-        background: theme === "dark" ? "rgba(20,20,20,0.96)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         border: `1px solid ${pal.borderSubtle}`, padding: 24,
         transform: open ? "translateX(0)" : `translateX(${isRight ? "100%" : "-100%"})`,
@@ -3118,7 +3112,7 @@ function Sheet({ open, onClose, title, children, side = "right", theme: tp }) {
         transition: `transform ${motion.smooth} ${motion.emphasized}, visibility 0s linear ${open ? "0s" : motion.smooth}`,
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-          {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text }}>{title}</div>}
+          {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text }}>{title}</div>}
           <button type="button" aria-label="Close" onClick={onClose} style={{ ...interactiveBase, background: "transparent", ...tokens.type.lg, color: pal.textTertiary, padding: 4 }}>✕</button>
         </div>
         <div style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.6, fontFamily: tokens.font.sans }}>{children}</div>
@@ -3131,12 +3125,12 @@ function Table({ columns, rows, theme: tp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
   const [hoverRow, setHoverRow] = useState(-1);
   return (
-    <div style={{ width: "100%", overflow: "auto", borderRadius: rad.md, border: `1px solid ${pal.borderSubtle}`, transition: `border-color ${motion.smooth} ${motion.easeInOut}` }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: tokens.font.sans }}>
+    <div style={{ width: "100%", overflow: "auto" }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: tokens.font.sans, fontVariantNumeric: "tabular-nums" }}>
         <thead>
-          <tr style={{ borderBottom: `1px solid ${pal.borderSubtle}` }}>
+          <tr style={{ borderBottom: `1px solid ${pal.text}` }}>
             {columns.map((col, i) => (
-              <th key={i} scope="col" style={{ ...tokens.type.xs, fontWeight: tokens.weight.semibold, color: pal.textTertiary, textAlign: "left", padding: "10px 14px", textTransform: "uppercase", letterSpacing: "0.05em", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{col}</th>
+              <th key={i} scope="col" style={{ ...microType, color: pal.textTertiary, textAlign: "left", padding: "8px 12px 8px 0", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{col}</th>
             ))}
           </tr>
         </thead>
@@ -3145,7 +3139,7 @@ function Table({ columns, rows, theme: tp }) {
             <tr key={ri} onMouseEnter={() => setHoverRow(ri)} onMouseLeave={() => setHoverRow(-1)}
               style={{ borderBottom: ri < rows.length - 1 ? `1px solid ${pal.borderSubtle}` : "none", background: hoverRow === ri ? pal.bgSubtle : "transparent", transition: `background ${motion.normal} ${motion.easeInOut}` }}>
               {row.map((cell, ci) => (
-                <td key={ci} style={{ ...tokens.type.sm, color: pal.text, padding: "10px 14px", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{cell}</td>
+                <td key={ci} style={{ ...tokens.type.sm, color: pal.text, padding: "10px 12px 10px 0", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{cell}</td>
               ))}
             </tr>
           ))}
@@ -3191,9 +3185,9 @@ function Tabs({ tabs, value, onChange, theme: tp }) {
           }}>{t}</button>
       ))}
       <div aria-hidden style={{
-        position: "absolute", bottom: -1, height: 2, background: pal.accent,
+        position: "absolute", bottom: -1, height: 1, background: pal.accent,
         left: rect.left, width: rect.width, opacity: ready ? 1 : 0,
-        transition: `left ${motion.spring} ${motion.springCurve}, width ${motion.spring} ${motion.springCurve}, opacity ${motion.fast} ${motion.easeOut}, background ${motion.smooth} ${motion.easeInOut}`,
+        transition: `left ${motion.smooth} ${motion.emphasized}, width ${motion.smooth} ${motion.emphasized}, opacity ${motion.fast} ${motion.easeOut}, background ${motion.smooth} ${motion.easeInOut}`,
         pointerEvents: "none",
       }} />
     </div>
@@ -3265,7 +3259,7 @@ function Breadcrumb({ items, maxVisible, home, theme: tp }) {
   const [hover, setHover] = useState(false);
   const homeIcon = home ? (
     <span role="img" aria-label="Home" style={{ display: "inline-flex", color: pal.textTertiary, marginRight: 2 }}>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M10 21v-6h4v6" />
       </svg>
     </span>
@@ -3295,7 +3289,7 @@ function Breadcrumb({ items, maxVisible, home, theme: tp }) {
               }}>…</span>
               <div style={{
                 position: "absolute", top: "calc(100% + 6px)", left: "50%", transform: "translateX(-50%)",
-                background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+                background: pal.bgElevated,
                 backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
                 border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
                 padding: "8px 10px", boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -3348,7 +3342,7 @@ function HoverCard({ trigger, children, theme: tp }) {
       {trigger}
       <div aria-hidden={!show} style={{
         position: "absolute", top: "100%", left: 0, marginTop: 8, zIndex: 100,
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
         border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
         padding: 16, minWidth: 240, boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -3398,9 +3392,9 @@ function InputOTP({ length = 6, value = "", onChange, theme: tp }) {
           onChange={(e) => handleChange(i, e.target.value)} onKeyDown={(e) => handleKey(i, e)} onPaste={handlePaste}
           maxLength={2} style={{
             ...interactiveBase, width: 40, height: 48, textAlign: "center",
-            ...tokens.type.lg, fontWeight: tokens.weight.semibold, fontFamily: tokens.font.mono,
+            ...tokens.type.lg, fontWeight: tokens.weight.medium, fontFamily: tokens.font.mono,
             color: pal.text, background: pal.bgInput, borderRadius: rad.md,
-            border: `1.5px solid ${allFilled ? pal.borderFocus : d ? pal.border : "transparent"}`,
+            border: `1px solid ${allFilled ? pal.borderFocus : d ? pal.border : "transparent"}`,
             outline: "none", transition: `border-color ${motion.normal} ${motion.easeInOut}`,
           }} />
       ))}
@@ -3417,7 +3411,6 @@ function Kbd({ children, theme: tp }) {
       color: pal.textSecondary, background: pal.bgSubtle,
       border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.xs,
       padding: "2px 6px", minWidth: 20, lineHeight: 1.4,
-      boxShadow: `0 1px 0 ${pal.border}`,
       transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>{children}</kbd>
   );
@@ -3428,7 +3421,7 @@ function EmptyState({ icon, title, description, action, theme: tp }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: 40, textAlign: "center" }}>
       {icon && <div style={{ fontSize: 32, color: pal.textMuted, marginBottom: 16, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{icon}</div>}
-      {title && <div style={{ ...titleType(tokens.type.base, tokens.weight.semibold), color: pal.text, marginBottom: 4, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</div>}
+      {title && <div style={{ ...titleType(tokens.type.base, tokens.weight.medium), color: pal.text, marginBottom: 4, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</div>}
       {description && <div style={{ ...tokens.type.sm, color: pal.textTertiary, maxWidth: 280, lineHeight: 1.6, fontFamily: tokens.font.sans, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{description}</div>}
       {action && <div style={{ marginTop: 16 }}>{action}</div>}
     </div>
@@ -3446,12 +3439,12 @@ function AlertBanner({ title, description, variant = "default", theme: tp }) {
   return (
     <div role={variant === "danger" || variant === "warning" ? "alert" : "status"} style={{
       display: "flex", gap: 12, padding: "12px 16px", borderRadius: rad.md,
-      background: styles.bg, border: `1px solid ${styles.border}`,
+      background: pal.bgInput,
       transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>
       <span aria-hidden="true" style={{ fontSize: 14, color: styles.color, flexShrink: 0, marginTop: 1 }}>{styles.icon}</span>
       <div>
-        {title && <div style={{ ...titleType(tokens.type.sm, tokens.weight.semibold), color: pal.text, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</div>}
+        {title && <div style={{ ...titleType(tokens.type.sm, tokens.weight.medium), color: pal.text, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</div>}
         {description && <div style={{ ...tokens.type.sm, color: pal.textSecondary, marginTop: 2, lineHeight: 1.5, fontFamily: tokens.font.sans, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{description}</div>}
       </div>
     </div>
@@ -3483,7 +3476,7 @@ function DropdownMenu({ trigger, items, theme: tp }) {
         onKeyDown={(e) => { if (e.key === "Tab") { close(); return; } arrowNav(e, { horizontal: false, onEscape: () => close(true) }); }}
         style={{
         position: "absolute", top: "100%", right: 0, marginTop: 6, zIndex: 10000,
-        background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+        background: pal.bgElevated,
         backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
         border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
         padding: 4, minWidth: 180, boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -3546,22 +3539,22 @@ function Choicebox({ options, value, onChange, multiple, theme: tp }) {
             ...interactiveBase, display: "flex", alignItems: "flex-start", gap: 12,
             padding: "12px 14px", borderRadius: rad.md, textAlign: "left",
             background: selected ? pal.accentBg : pal.bgSubtle,
-            border: `1px solid ${selected ? pal.accent : "transparent"}`,
+            border: `1px solid ${selected ? pal.accent : pal.borderSubtle}`,
             transition: `all ${motion.normal} ${motion.easeInOut}`,
           }}>
             <span style={{
               width: 16, height: 16, borderRadius: multiple ? rr(5) : 8, flexShrink: 0, marginTop: 1,
-              border: `1.5px solid ${selected ? pal.accent : pal.textMuted}`,
+              border: `1px solid ${selected ? pal.accent : pal.textMuted}`,
               background: selected ? pal.accent : "transparent",
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: `all ${motion.normal} ${motion.easeInOut}`,
             }}>
               {selected && (multiple ? (
                 <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
-                  <path d="M1.5 5.5 4 8 8.5 2.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M1.5 5.5 4 8 8.5 2.5" stroke={pal.onAccent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               ) : (
-                <span style={{ width: 6, height: 6, borderRadius: 3, background: "#fff", animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }} />
+                <span style={{ width: 6, height: 6, borderRadius: 3, background: pal.onAccent, animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }} />
               ))}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
@@ -3590,7 +3583,7 @@ function SearchInput({ value, onChange, placeholder = "Search…", shortcut = "�
       border: `1px solid ${focus ? pal.borderFocus : pal.borderInput}`,
       transition: `all ${motion.normal} ${motion.easeInOut}`, ...sp,
     }}>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={pal.textTertiary} strokeWidth="1.5" strokeLinecap="round" style={{ flexShrink: 0, transition: `stroke ${motion.smooth} ${motion.easeInOut}` }}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={pal.textTertiary} strokeWidth="1.25" strokeLinecap="round" style={{ flexShrink: 0, transition: `stroke ${motion.smooth} ${motion.easeInOut}` }}>
         <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
       </svg>
       <input type="search" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
@@ -3638,7 +3631,7 @@ function SplitButton({ children, onClick, items = [], variant = "primary", size 
             onKeyDown={(e) => { if (e.key === "Tab") { setOpen(false); return; } arrowNav(e, { horizontal: false, onEscape: closeAndReturn }); }}
             style={{
             position: "absolute", top: "calc(100% + 6px)", right: 0, zIndex: 91, minWidth: 200,
-            background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+            background: pal.bgElevated,
             backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
             border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.md,
             padding: 4, boxShadow: `0 8px 24px ${pal.shadowLg}`,
@@ -3737,9 +3730,9 @@ function Snippet({ text, prompt = "$", theme: tp, style: sp }) {
         background: "transparent", color: copied ? pal.success : pal.textTertiary,
       }}>
         {copied ? (
-          <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
         ) : (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
         )}
       </button>
     </div>
@@ -3750,7 +3743,7 @@ function Snippet({ text, prompt = "$", theme: tp, style: sp }) {
 
 function FileTreeFolderIcon({ open, color }) {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
       {open
         ? <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
         : <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />}
@@ -3760,7 +3753,7 @@ function FileTreeFolderIcon({ open, color }) {
 
 function FileTreeFileIcon({ color }) {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
       <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" />
     </svg>
   );
@@ -3849,7 +3842,7 @@ function BrowserFrame({ url = "localhost:3000", children, theme: tp, style: sp }
           maxWidth: 260, margin: "0 auto", overflow: "hidden",
           transition: `all ${motion.smooth} ${motion.easeInOut}`,
         }}>
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{url}</span>
         </span>
         <span style={{ width: 34, flexShrink: 0 }} />
@@ -3866,7 +3859,7 @@ function PhoneFrame({ children, width = 300, height = 560, theme: tp, style: sp 
     <div style={{
       width, height, borderRadius: 40, padding: 10, boxSizing: "border-box",
       background: theme === "dark" ? "#0d0d0d" : "#1a1a1a",
-      boxShadow: `0 0 0 1px ${theme === "dark" ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.25)"}, 0 24px 48px ${pal.shadowLg}`,
+      boxShadow: `0 0 0 1px ${theme === "dark" ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.25)"}, 0 8px 24px ${pal.shadowLg}`,
       position: "relative", ...sp,
     }}>
       <div style={{
@@ -4012,7 +4005,7 @@ function ShareLinkButton({ anchor, visible, theme: themeProp}) {
         opacity: visible || copied ? 1 : 0, pointerEvents: visible || copied ? "auto" : "none",
         transition: `opacity ${motion.normal} ${motion.easeInOut}, background ${motion.fast} ${motion.easeOut}, color ${motion.normal} ${motion.easeInOut}`,
       }}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {copied
           ? <path d="M20 6 9 17l-5-5" />
           : <><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></>}
@@ -4243,12 +4236,12 @@ function InstallPromptModal({ open, onClose, pageTheme }) {
         background: pageTheme === "dark" ? "rgba(23,23,23,0.97)" : "rgba(255,255,255,0.97)",
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderRadius: rad.lg, padding: isMobile ? 20 : 24,
-        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 16px 48px ${pal.shadowLg}`, fontFamily: tokens.font.sans,
+        border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`, fontFamily: tokens.font.sans,
         animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`,
         transition: `width ${motion.smooth} ${motion.emphasized}`,
       }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 6 }}>
-          <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text, flex: 1 }}>
+          <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text, flex: 1 }}>
             {step === "prompt" ? "Your install prompt" : "Get the install prompt"}
           </div>
           <IconButton icon="✕" size={28} theme={pageTheme} label="Close" onClick={onClose} style={{ marginTop: -4, marginRight: -8 }} />
@@ -4318,13 +4311,12 @@ function ShowcasePage({ children, title, subtitle, pageTheme = "light" }) {
           <div style={{ marginBottom: isMobile ? 72 : 128, paddingLeft: 4 }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 24, flexWrap: "wrap" }}>
               <div>
-                <h1 style={{ ...(isMobile ? tokens.type.xxl : tokens.type.xxxl), fontWeight: tokens.weight.bold, color: textColor, margin: 0, letterSpacing: "-0.02em", transition: t("color") }}>{title}</h1>
+                <h1 style={{ ...(isMobile ? tokens.type.xxl : tokens.type.xxxl), fontWeight: tokens.weight.medium, color: textColor, margin: 0, letterSpacing: "-0.02em", transition: t("color") }}>{title}</h1>
                 <p style={{ ...tokens.type.md, color: dimColor, margin: "10px 0 0", transition: t("color") }}>by <StudioLink theme={pageTheme} /> · built on top of <StudioLink theme={pageTheme} href="https://ui.shadcn.com">shadcn/ui</StudioLink></p>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 20, paddingTop: 8 }}>
                 <DropdownMenu theme={pageTheme} trigger={<LinkButton theme={pageTheme} size="sm" iconRight="↓">More</LinkButton>} items={[
                   { label: "How to use", onClick: () => jump("how-to-use") },
-                  { label: "Before and after", onClick: () => jump("before-after") },
                   { label: "FAQ", onClick: () => jump("faq") },
                   { separator: true },
                   { label: "GitHub", onClick: () => window.open(REPO_URL, "_blank", "noopener") },
@@ -4336,12 +4328,12 @@ function ShowcasePage({ children, title, subtitle, pageTheme = "light" }) {
             {/* Two-column bio: stacks below ~600px */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: isMobile ? 28 : 40, marginTop: isMobile ? 36 : 48 }}>
               <div style={{ flex: "1 1 260px" }}>
-                <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: textColor, margin: "0 0 8px", transition: t("color") }}>Intention</h3>
+                <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.medium, color: textColor, margin: "0 0 8px", transition: t("color") }}>Intention</h3>
                 <p style={{ ...tokens.type.sm, color: dimColor, margin: 0, lineHeight: 1.65, transition: t("color") }}>
                   Made for founders building with coding agents. Prototyping tools ship with defaults which look like a designer never touched them. This kit gets you 85% of the way there: considered UI components and UX patterns built for AI products.</p>
               </div>
               <div style={{ flex: "1 1 260px" }}>
-                <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: textColor, margin: "0 0 8px", transition: t("color") }}>Execution</h3>
+                <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.medium, color: textColor, margin: "0 0 8px", transition: t("color") }}>Execution</h3>
                 <p style={{ ...tokens.type.sm, color: dimColor, margin: 0, lineHeight: 1.65, transition: t("color") }}>
                   Copy the install prompt, paste it into Claude Code or Cursor, and your project picks up the kit plus the rules for using it on what you've already built. It's an evolving resource: new patterns and components land as the work does.</p>
               </div>
@@ -4352,7 +4344,7 @@ function ShowcasePage({ children, title, subtitle, pageTheme = "light" }) {
 
         {/* How to Use (steps + about + FAQ merged) */}
         <div id="how-to-use" style={{ marginTop: isMobile ? 96 : 144, paddingLeft: 4 }}>
-          <h2 style={{ ...tokens.type.xxl, fontWeight: tokens.weight.bold, color: textColor, margin: "0 0 16px", letterSpacing: "-0.02em", transition: t("color") }}>How to Use</h2>
+          <h2 style={{ ...tokens.type.xxl, fontWeight: tokens.weight.medium, color: textColor, margin: "0 0 16px", letterSpacing: "-0.02em", transition: t("color") }}>How to Use</h2>
 
           <p style={{ ...tokens.type.md, color: dimColor, margin: "0 0 12px", lineHeight: 1.7, transition: t("color") }}>
             The kit is one React file plus a prompt that teaches your coding agent how to use it. You don't install anything by hand and you don't read the file. You copy the prompt, paste it into the tool you're already building with, and the agent does the rest.
@@ -4361,7 +4353,7 @@ function ShowcasePage({ children, title, subtitle, pageTheme = "light" }) {
             Inside are 40 UX patterns for the moments every AI product has to get right (thinking, streaming, approvals, tool activity, receipts, recovery) and around 100 styled components underneath them. Geist type, 1px icons, an 8px spacing scale, and motion that stays out of the way.
           </p>
 
-          <h3 style={{ ...tokens.type.lg, fontWeight: tokens.weight.semibold, color: textColor, margin: "0 0 16px", transition: t("color") }}>Get started</h3>
+          <h3 style={{ ...tokens.type.lg, fontWeight: tokens.weight.medium, color: textColor, margin: "0 0 16px", transition: t("color") }}>Get started</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {[
               { step: "1", title: "Copy the prompt", desc: "Use the Copy prompt button at the top of this page." },
@@ -4370,16 +4362,16 @@ function ShowcasePage({ children, title, subtitle, pageTheme = "light" }) {
               { step: "4", title: "Keep building", desc: "Ask for components and patterns by name (Button, PlanPreviewPattern, Orb). The agent already has the full API reference." },
             ].map(s => (
               <div key={s.step} style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-                <span style={{ ...tokens.type.sm, fontWeight: tokens.weight.semibold, color: isDark ? "#444" : "#ccc", fontFamily: tokens.font.mono, minWidth: 20, transition: t("color") }}>{s.step}.</span>
+                <span style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: isDark ? "#444" : "#ccc", fontFamily: tokens.font.mono, minWidth: 20, transition: t("color") }}>{s.step}.</span>
                 <div>
-                  <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: textColor, transition: t("color"), display: isMobile ? "block" : "inline" }}>{s.title}</span>
+                  <span style={{ ...tokens.type.base, fontWeight: tokens.weight.medium, color: textColor, transition: t("color"), display: isMobile ? "block" : "inline" }}>{s.title}</span>
                   <span style={{ ...tokens.type.base, color: dimColor, marginLeft: isMobile ? 0 : 8, transition: t("color"), display: isMobile ? "block" : "inline", marginTop: isMobile ? 2 : 0 }}>{s.desc}</span>
                 </div>
               </div>
             ))}
           </div>
 
-          <h3 id="faq" style={{ ...tokens.type.lg, fontWeight: tokens.weight.semibold, color: textColor, margin: "48px 0 20px", transition: t("color") }}>Frequently Asked Questions</h3>
+          <h3 id="faq" style={{ ...tokens.type.lg, fontWeight: tokens.weight.medium, color: textColor, margin: "48px 0 20px", transition: t("color") }}>Frequently Asked Questions</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 20, paddingBottom: 40 }}>
             {[
               { q: "Which tools does this work with?", a: "Any coding agent that can fetch a file and edit your project: Claude Code, Cursor, Codex, Windsurf, and similar. For browser builders like Lovable or Bolt, paste the prompt and, if the tool can't fetch, upload the kit file from the link in the prompt." },
@@ -4392,7 +4384,7 @@ function ShowcasePage({ children, title, subtitle, pageTheme = "light" }) {
               { q: "Where's the source?", a: "On GitHub at github.com/Halaska-Studio/ui. Star it, or open an issue there if something's missing or broken." },
             ].map((item, i) => (
               <div key={i}>
-                <div style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: textColor, marginBottom: 4, transition: t("color") }}>{item.q}</div>
+                <div style={{ ...tokens.type.base, fontWeight: tokens.weight.medium, color: textColor, marginBottom: 4, transition: t("color") }}>{item.q}</div>
                 <div style={{ ...tokens.type.sm, color: dimColor, lineHeight: 1.65, transition: t("color") }}>{item.a}</div>
               </div>
             ))}
@@ -4956,16 +4948,16 @@ function InlinePanelPreview({ title, children, actions, theme: themeProp, shape 
   return (
     <div style={{
       width: isSheet ? 320 : 400, maxWidth: "100%", boxSizing: "border-box",
-      background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+      background: pal.bgElevated,
       backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
       borderTop: `1px solid ${pal.borderSubtle}`, borderLeft: `1px solid ${pal.borderSubtle}`, borderRight: `1px solid ${pal.borderSubtle}`,
       borderBottom: isDrawer ? "none" : `1px solid ${pal.borderSubtle}`,
       borderRadius: isDrawer ? `${rad.lg} ${rad.lg} 0 0` : rad.lg,
-      padding: 24, boxShadow: `0 16px 48px ${pal.shadowLg}`,
+      padding: 24, boxShadow: `0 8px 24px ${pal.shadowLg}`,
       fontFamily: tokens.font.sans,
     }}>
       {isDrawer && <div style={{ width: 32, height: 4, borderRadius: 2, background: pal.bgMuted, margin: "0 auto 16px" }} />}
-      {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.semibold), color: pal.text, marginBottom: 12 }}>{title}</div>}
+      {title && <div style={{ ...titleType(tokens.type.lg, tokens.weight.medium), color: pal.text, marginBottom: 12 }}>{title}</div>}
       <div style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.6 }}>{children}</div>
       {actions && <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end", gap: 8 }}>{actions}</div>}
     </div>
@@ -5503,7 +5495,7 @@ function CommandSearchChip({ icon, label, onPick, theme: themeProp}) {
         color: hover ? pal.text : pal.textSecondary,
         ...tokens.type.sm, fontWeight: tokens.weight.medium, whiteSpace: "nowrap",
         transform: hover ? "translateY(-1px)" : "translateY(0)",
-        boxShadow: hover ? `0 4px 12px ${pal.shadowLg}` : "0 0 0 transparent",
+        boxShadow: hover ? `0 8px 24px ${pal.shadowLg}` : "0 0 0 transparent",
       }}>
       <span style={{ fontSize: 11, color: pal.textTertiary, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{icon}</span>
       {label}
@@ -5561,7 +5553,7 @@ function NotificationsDemo({ theme: themeProp}) {
               width: 28, height: 28, borderRadius: 14, flexShrink: 0,
               background: `${color}22`, color,
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 13, fontWeight: tokens.weight.semibold,
+              fontSize: 13, fontWeight: tokens.weight.medium,
               opacity: read ? 0.55 : 1,
               transition: `all ${motion.smooth} ${motion.easeInOut}`,
             }}>{n.icon}</div>
@@ -5853,7 +5845,7 @@ function CtxBarIcon({ name }) {
     mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></>,
   };
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name] || paths.check}
     </svg>
   );
@@ -6215,8 +6207,8 @@ function SpaceDeckCard({ agent, tone, spaceName, focused, settled, theme: themeP
   const tint = CTXBAR_alpha(accent, theme === "dark" ? 0.16 : 0.1);
   const count = (n, label, d) => (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: pal.textSecondary, whiteSpace: "nowrap" }}>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-      <Text size="xs" theme={theme} style={{ color: pal.textSecondary, fontVariantNumeric: "tabular-nums" }}><span style={{ fontWeight: tokens.weight.semibold, color: pal.text }}>{n}</span> {label}</Text>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+      <Text size="xs" theme={theme} style={{ color: pal.textSecondary, fontVariantNumeric: "tabular-nums" }}><span style={{ fontWeight: tokens.weight.medium, color: pal.text }}>{n}</span> {label}</Text>
     </span>
   );
   return (
@@ -6388,7 +6380,7 @@ function SpaceDeckPattern({ theme: themeProp}) {
             position: "absolute", left: "50%", top: "50%", width: SPACEDECK_CARD_W + 12, height: SPACEDECK_CARD_H + 12,
             marginLeft: -(SPACEDECK_CARD_W + 12) / 2, marginTop: -(SPACEDECK_CARD_H + 12) / 2 - SPACEDECK_LIFT,
             borderRadius: `calc(${rad.lg} + 6px)`, pointerEvents: "none",
-            boxShadow: `0 0 0 1.5px ${accent}, 0 18px 48px ${pal.shadowLg}`,
+            boxShadow: `0 0 0 1px ${accent}, 0 8px 24px ${pal.shadowLg}`,
             transition: `box-shadow ${SPACEDECK_MS}ms ${SPACEDECK_EASE}`,
           }} />
 
@@ -6512,6 +6504,24 @@ const UX_PARADIGMS = [
     groups: ["grp-output", "grp-ambient", "grp-control"],
     example: "BoardParadigmExample",
   },
+  {
+    id: "inbox", title: "Inbox",
+    body: "The queue is the product. The agent works through it beside your team, and every draft shows how sure it is and why.",
+    groups: ["grp-control", "grp-trust"],
+    example: "InboxScreenExample",
+  },
+  {
+    id: "document", title: "Document",
+    body: "The text is the product. The agent edits in place, as suggestions with a reason, and you decide what stays.",
+    groups: ["grp-output", "grp-trust"],
+    example: "DocumentScreenExample",
+  },
+  {
+    id: "dashboard", title: "Dashboard",
+    body: "The overview is the product. What the agent did, what it is doing now and how close it is to its limits, on one sheet.",
+    groups: ["grp-ambient", "grp-control"],
+    example: "DashboardScreenExample",
+  },
 ];
 
 const PATTERN_ROADMAP = [
@@ -6548,7 +6558,7 @@ function AgentVisualAvatar({ visual, size = 72, theme: themeProp}) {
       width: size, height: size, borderRadius: size / 2,
       background: visual ? `linear-gradient(135deg, ${pal.accent}, ${pal.accentHover})` : pal.bgMuted,
       border: `1px solid ${visual ? "transparent" : pal.borderSubtle}`,
-      color: "#fff",
+      color: pal.onAccent,
       display: "flex", alignItems: "center", justifyContent: "center",
       fontSize: size * 0.42, flexShrink: 0,
       boxShadow: visual ? `0 4px 14px ${pal.accent}33` : "none",
@@ -6732,7 +6742,7 @@ function AgentSetupPattern({ theme: themeProp}) {
                   ...interactiveBase, aspectRatio: "1 / 1",
                   borderRadius: rad.md,
                   background: selected ? pal.accentBg : pal.bgSubtle,
-                  border: `1.5px solid ${selected ? pal.accent : "transparent"}`,
+                  border: `1px solid ${selected ? pal.accent : "transparent"}`,
                   color: selected ? pal.accent : pal.textSecondary,
                   fontSize: 20, display: "flex", alignItems: "center", justifyContent: "center",
                   fontFamily: tokens.font.sans,
@@ -6755,7 +6765,7 @@ function AgentSetupPattern({ theme: themeProp}) {
             <Card key={s.id} theme={theme} padding={14} onClick={() => set({ strategy: s.id })}
               style={{
                 cursor: "pointer",
-                border: `1.5px solid ${selected ? pal.accent : pal.borderSubtle}`,
+                border: `1px solid ${selected ? pal.accent : pal.borderSubtle}`,
                 background: selected ? pal.accentBg : undefined,
                 transition: `all ${motion.normal} ${motion.easeInOut}`,
               }}>
@@ -6764,7 +6774,7 @@ function AgentSetupPattern({ theme: themeProp}) {
                   <div style={{
                     width: 28, height: 28, borderRadius: 14,
                     background: selected ? pal.accent : pal.bgMuted,
-                    color: selected ? "#fff" : pal.textSecondary,
+                    color: selected ? pal.onAccent : pal.textSecondary,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 13, flexShrink: 0,
                     transition: `all ${motion.normal} ${motion.easeInOut}`,
@@ -6918,7 +6928,7 @@ function AgentGlyph({ size = 24, theme: themeProp}) {
     <div style={{
       width: size, height: size, borderRadius: size / 2, flexShrink: 0,
       background: `linear-gradient(135deg, ${pal.accent}, ${pal.accentHover})`,
-      color: "#fff", display: "flex", alignItems: "center", justifyContent: "center",
+      color: pal.onAccent, display: "flex", alignItems: "center", justifyContent: "center",
       fontSize: Math.round(size * 0.46),
       transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>✦</div>
@@ -7039,7 +7049,7 @@ function ThinkingTracePattern({
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 8 }}>
                   <span style={{
                     width: 7, height: 7, borderRadius: 4, marginTop: 5, flexShrink: 0,
-                    background: active ? pal.accent : pal.textMuted,
+                    background: active ? pal.signal : pal.textMuted,
                     transition: `background ${motion.smooth} ${motion.easeInOut}`,
                   }} />
                   {i < steps.length - 1 && i < stepIdx && (
@@ -7200,7 +7210,7 @@ function StreamingAnswerPattern({
         <div style={{ ...tokens.type.md, color: pal.text, lineHeight: 1.7, minHeight: 96, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
           {phase !== "thinking" && rendered}
           {phase === "streaming" && (
-            <span style={{ display: "inline-block", width: 2, height: "1.05em", background: pal.accent, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />
+            <span style={{ display: "inline-block", width: 2, height: "1.05em", background: pal.signal, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />
           )}
         </div>
         {phase === "done" && (
@@ -7317,7 +7327,7 @@ function ApprovalCardPattern({
               width: 28, height: 28, borderRadius: 14, background: pal.successBg,
               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
             }}>
-              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} 0.1s forwards` }} />
               </svg>
             </span>
@@ -7341,7 +7351,7 @@ function ApprovalCardPattern({
               width: 28, height: 28, borderRadius: 14, background: pal.bgSubtle,
               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
             }}>
-              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke={pal.textSecondary} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke={pal.textSecondary} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="3" y1="6" x2="9" y2="6" style={{ strokeDasharray: 6, strokeDashoffset: 6, animation: `halaska-check-draw 0.3s ${motion.easeOut} 0.1s forwards` }} />
               </svg>
             </span>
@@ -7378,16 +7388,16 @@ function ApprovalCardPattern({
                     width: "100%", padding: "12px 14px", textAlign: "left",
                     borderRadius: rad.md,
                     background: active ? pal.accentBg : pal.bgElevated,
-                    boxShadow: active ? `inset 0 0 0 1.5px ${pal.accent}` : `inset 0 0 0 1px ${pal.borderSubtle}`,
+                    boxShadow: active ? `inset 0 0 0 1px ${pal.accent}` : `inset 0 0 0 1px ${pal.borderSubtle}`,
                   }}>
                   <span style={{
                     width: 14, height: 14, borderRadius: 7, flexShrink: 0,
-                    border: active ? "none" : `1.5px solid ${pal.border}`,
+                    border: active ? "none" : `1px solid ${pal.border}`,
                     background: active ? pal.accent : "transparent",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     transition: `all ${motion.spring} ${motion.springCurve}`,
                   }}>
-                    {active && <span style={{ width: 5, height: 5, borderRadius: 3, background: "#fff", animation: `halaska-radio-dot-in 0.35s ${motion.springCurve} both` }} />}
+                    {active && <span style={{ width: 5, height: 5, borderRadius: 3, background: pal.onAccent, animation: `halaska-radio-dot-in 0.35s ${motion.springCurve} both` }} />}
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <Text size="base" weight="medium" theme={theme} style={{ display: "block" }}>{o.title}</Text>
@@ -7536,11 +7546,11 @@ function TaskStatusIcon({ status, theme: themeProp}) {
   const pal = usePal(theme);
   if (status === "done") return (
     <span style={{ width: 20, height: 20, borderRadius: 10, background: pal.successBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="2,6 5,9 10,3" /></svg>
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><polyline points="2,6 5,9 10,3" /></svg>
     </span>
   );
   if (status === "failed") return (
-    <span style={{ width: 20, height: 20, borderRadius: 10, background: pal.dangerBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...tokens.type.xs, color: pal.danger, fontWeight: tokens.weight.semibold }}>!</span>
+    <span style={{ width: 20, height: 20, borderRadius: 10, background: pal.dangerBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...tokens.type.xs, color: pal.danger, fontWeight: tokens.weight.medium }}>!</span>
   );
   return <span style={{ width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Spinner size={14} color={pal.accent} /></span>;
 }
@@ -7625,13 +7635,13 @@ function RecommendationPattern({ theme: themeProp}) {
           <Stack gap={8}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <Caption theme={theme}>Confidence</Caption>
-              <Text size="sm" weight="medium" theme={theme} style={{ color: pal.success }}>High</Text>
+              <Text size="sm" weight="medium" theme={theme}>High</Text>
             </div>
             <div style={{ display: "flex", gap: 4 }}>
               {[0, 1, 2, 3, 4].map(i => (
                 <span key={i} style={{
                   flex: 1, height: 5, borderRadius: 3,
-                  background: i < 4 ? pal.success : pal.bgMuted,
+                  background: i < 4 ? pal.accent : pal.bgMuted,
                   transition: `background ${motion.smooth} ${motion.easeInOut}`,
                 }} />
               ))}
@@ -7656,7 +7666,7 @@ function RecommendationPattern({ theme: themeProp}) {
             <div style={{ animation: `halaska-scale-in 0.3s ${motion.easeOut} both` }}>
               <Stack direction="row" gap={10} align="center">
                 <span style={{ width: 24, height: 24, borderRadius: 12, background: pal.successBg, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} 0.1s forwards` }} />
                   </svg>
                 </span>
@@ -7709,7 +7719,7 @@ function ContextChunkCard({ chunk, theme: themeProp}) {
         transition: `all ${motion.smooth} ${motion.easeInOut}`,
       }}>
         <span style={{
-          ...tokens.type.xxs, fontWeight: tokens.weight.semibold, fontFamily: tokens.font.sans,
+          ...tokens.type.xxs, fontWeight: tokens.weight.medium, fontFamily: tokens.font.sans,
           padding: "2px 5px", borderRadius: rad.xs, background: pal.accentBg, color: pal.accent,
           letterSpacing: 0.4,
         }}>{chunk.kind}</span>
@@ -7777,7 +7787,7 @@ function DiffTablePattern({ theme: themeProp}) {
             <thead>
               <tr style={{ background: pal.bgSubtle, transition: `background ${motion.smooth} ${motion.easeInOut}` }}>
                 {["Customer", "Plan", "Owner"].map(h => (
-                  <th key={h} style={{ ...tokens.type.xs, fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium, color: pal.textTertiary, textAlign: "left", padding: cellPad, textTransform: "uppercase", letterSpacing: 0.4 }}>{h}</th>
+                  <th key={h} style={{ ...tokens.type.xs, fontWeight: tokens.weight.medium, color: pal.textTertiary, textAlign: "left", padding: cellPad, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.4 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -7791,7 +7801,7 @@ function DiffTablePattern({ theme: themeProp}) {
                   <td style={{ padding: cellPad }}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                       <Text size="sm" weight="medium" theme={theme} mono>{r.pair}</Text>
-                      {r.added && !applied && <span style={{ ...tokens.type.xxs, fontWeight: tokens.weight.semibold, color: pal.success, letterSpacing: 0.4 }}>NEW</span>}
+                      {r.added && !applied && <span style={{ ...tokens.type.xxs, fontWeight: tokens.weight.medium, color: pal.success, letterSpacing: 0.4 }}>NEW</span>}
                     </span>
                   </td>
                   <td style={{ padding: cellPad }}><DiffCell cell={r.strategy} applied={applied} theme={theme} /></td>
@@ -7841,10 +7851,10 @@ function CommandSearchPattern({ theme: themeProp}) {
   return (
     <div style={{
       width: 440, maxWidth: "100%", fontFamily: tokens.font.sans,
-      background: theme === "dark" ? "rgba(23,23,23,0.95)" : "rgba(255,255,255,0.95)",
+      background: pal.bgElevated,
       backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
       border: `1px solid ${pal.borderSubtle}`, borderRadius: rad.lg,
-      boxShadow: `0 16px 48px ${pal.shadowLg}`, overflow: "hidden",
+      boxShadow: `0 8px 24px ${pal.shadowLg}`, overflow: "hidden",
       transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>
       {/* Condensed state: only this row is visible */}
@@ -7875,7 +7885,7 @@ function CommandSearchPattern({ theme: themeProp}) {
         <div style={{ padding: "10px 16px 16px", animation: `halaska-step-in 0.3s ${motion.emphasized} both` }}>
           {groups.length > 0 ? groups.map((g, gi) => (
             <div key={g.label} style={{ marginTop: gi === 0 ? 0 : 12 }}>
-              <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: tokens.weight.medium }}>{g.label}</Caption>
+              <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: "0.06em", fontWeight: tokens.weight.medium }}>{g.label}</Caption>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                 {g.items.map(c => (
                   <CommandSearchChip key={c.label} icon={c.icon} label={c.label} theme={theme} onPick={() => pick(c.label)} />
@@ -7931,7 +7941,7 @@ function InsightCardsPattern({ theme: themeProp}) {
               {insight.stats.map(s => (
                 <div key={s.label}>
                   <Text size="sm" secondary theme={theme} style={{ display: "block", marginBottom: 2 }}>{s.label}</Text>
-                  <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, fontFamily: tokens.font.mono, color: s.neg ? pal.danger : pal.success, fontVariantNumeric: "tabular-nums" }}>{s.pct}</span>
+                  <span style={{ ...tokens.type.base, fontWeight: tokens.weight.medium, fontFamily: tokens.font.mono, color: s.neg ? pal.danger : pal.success, fontVariantNumeric: "tabular-nums" }}>{s.pct}</span>
                   <span style={{ ...tokens.type.sm, fontFamily: tokens.font.mono, color: pal.textTertiary, marginLeft: 8, fontVariantNumeric: "tabular-nums" }}>{s.usd}</span>
                 </div>
               ))}
@@ -8059,10 +8069,10 @@ function AgentChatPattern({ theme: themeProp}) {
             style={{
               ...interactiveBase, width: 32, height: 32, borderRadius: 16, flexShrink: 0,
               background: draft.trim() ? pal.accent : pal.bgMuted,
-              color: draft.trim() ? "#fff" : pal.textTertiary,
+              color: draft.trim() ? pal.onAccent : pal.textTertiary,
               display: "flex", alignItems: "center", justifyContent: "center",
             }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
             </svg>
           </button>
@@ -8146,7 +8156,7 @@ function PromptinModelPill({ index, onSelect, theme: themeProp}) {
           padding: 6, borderRadius: rad.md,
           background: theme === "dark" ? "rgba(23,23,23,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 12px 32px ${pal.shadowLg}`,
+          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
           animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`, transformOrigin: "bottom left",
         }}>
           {PROMPTIN_MODELS.map((m, i) => (
@@ -8252,7 +8262,7 @@ function PromptInputPattern({ theme: themeProp}) {
 
         <div style={{
           position: "relative", background: pal.bgInput, borderRadius: rad.lg,
-          border: `1.5px solid ${focused ? pal.borderFocus : "transparent"}`,
+          border: `1px solid ${focused ? pal.borderFocus : pal.borderSubtle}`,
           transition: `all ${motion.normal} ${motion.easeInOut}`,
           /* no overflow:hidden: the model menu drops out of the surface */
         }}>
@@ -8324,13 +8334,13 @@ function PromptInputPattern({ theme: themeProp}) {
                 background: streaming || canSend
                   ? (sendHover ? pal.accentHover : pal.accent)
                   : pal.bgMuted,
-                color: streaming || canSend ? "#fff" : pal.textMuted,
+                color: streaming || canSend ? pal.onAccent : pal.textMuted,
                 cursor: streaming || canSend ? "pointer" : "default",
               }}>
               {streaming ? (
-                <span style={{ width: 9, height: 9, borderRadius: 2, background: "#fff", animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }} />
+                <span style={{ width: 9, height: 9, borderRadius: 2, background: pal.onAccent, animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }} />
               ) : (
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="8" y1="12.5" x2="8" y2="3.5" /><polyline points="4,7.5 8,3.5 12,7.5" />
                 </svg>
               )}
@@ -8452,7 +8462,7 @@ function MessageThreadPattern({ theme: themeProp}) {
             }}>
               <MsgthreadActionBtn label="Copy" theme={theme} onClick={handleCopy}>
                 {copied ? (
-                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }}>
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }}>
                     <polyline points="3,8.5 6.5,12 13,4" />
                   </svg>
                 ) : (
@@ -8606,7 +8616,7 @@ function CodeBlockPattern({ theme: themeProp}) {
                   {isLast && !done && (
                     <span style={{
                       display: "inline-block", width: 7, height: "0.95em", marginLeft: 1,
-                      background: pal.accent, verticalAlign: "text-bottom",
+                      background: pal.signal, verticalAlign: "text-bottom",
                       animation: "halaska-blink 1s step-end infinite",
                     }} />
                   )}
@@ -8723,7 +8733,7 @@ function ModelContextPattern({ theme: themeProp}) {
                 ...interactiveBase, display: "flex", alignItems: "center", gap: 10,
                 width: "100%", boxSizing: "border-box", padding: "9px 12px", textAlign: "left",
                 background: pal.bgInput, borderRadius: rad.md,
-                border: `1.5px solid ${open ? pal.borderFocus : triggerHover ? pal.borderSubtle : "transparent"}`,
+                border: `1px solid ${open ? pal.borderFocus : triggerHover ? pal.borderSubtle : "transparent"}`,
               }}>
               <span key={model.id} style={{
                 display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0,
@@ -8742,7 +8752,7 @@ function ModelContextPattern({ theme: themeProp}) {
               <div style={{
                 position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 50,
                 background: pal.bgElevated, borderRadius: rad.md, padding: 4,
-                border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 4px 20px ${pal.shadowLg}`,
+                border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
                 transformOrigin: "top center",
                 animation: `halaska-scale-in ${motion.fast} ${motion.easeOut} both`,
               }}>
@@ -8885,7 +8895,7 @@ function CitePopover({ srcIdx, left, top, onPrev, onNext, theme: themeProp}) {
       position: "absolute", top: top + 8, left, width: CITE_POP_W, zIndex: 5,
       background: pal.bgElevated, border: `1px solid ${pal.border}`,
       borderRadius: rad.md, padding: 14, boxSizing: "border-box",
-      boxShadow: `0 12px 32px ${pal.shadowLg}`, transformOrigin: "top center",
+      boxShadow: `0 8px 24px ${pal.shadowLg}`, transformOrigin: "top center",
       animation: `halaska-scale-in 0.2s ${motion.easeOut} both`,
       transition: `background ${motion.smooth} ${motion.easeInOut}, border ${motion.smooth} ${motion.easeInOut}`,
     }}>
@@ -9119,7 +9129,7 @@ const FDBK_REASONS = ["Inaccurate", "Too vague", "Wrong data", "Other"];
 function FdbkThumbIcon({ size = 14, down, style }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+      stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"
       style={{ display: "block", flexShrink: 0, transform: down ? "rotate(180deg)" : "none", ...style }}>
       <path d="M7 10v12" />
       <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
@@ -9140,7 +9150,7 @@ function FdbkVoteBtn({ down, active, flash, onClick, theme: themeProp}) {
         padding: "7px 12px", borderRadius: rad.pill,
         background: flash ? pal.accent : active ? pal.accentBg : hover ? pal.bgSubtle : "transparent",
         border: `1px solid ${active || flash ? `${pal.accent}55` : pal.borderSubtle}`,
-        color: flash ? "#fff" : active ? pal.accentText : hover ? pal.textSecondary : pal.textTertiary,
+        color: flash ? pal.onAccent : active ? pal.accentText : hover ? pal.textSecondary : pal.textTertiary,
       }}>
       <FdbkThumbIcon size={13} down={down} />
     </button>
@@ -9270,7 +9280,7 @@ const PLANPREV_STEPS = [
 
 function PlanPrevCheckMark({ pal }) {
   return (
-    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} 0.05s forwards` }} />
     </svg>
   );
@@ -9512,16 +9522,16 @@ function AutonomyLevelRow({ level, selected, onSelect, theme: themeProp}) {
         width: "100%", padding: "12px 14px", textAlign: "left",
         borderRadius: rad.md,
         background: selected ? pal.accentBg : hover ? pal.bgMuted : pal.bgSubtle,
-        boxShadow: selected ? `inset 0 0 0 1.5px ${pal.accent}` : `inset 0 0 0 1px ${pal.borderSubtle}`,
+        boxShadow: selected ? `inset 0 0 0 1px ${pal.accent}` : `inset 0 0 0 1px ${pal.borderSubtle}`,
       }}>
       <span style={{
         width: 14, height: 14, borderRadius: 7, flexShrink: 0, marginTop: 3,
-        border: selected ? "none" : `1.5px solid ${pal.border}`,
+        border: selected ? "none" : `1px solid ${pal.border}`,
         background: selected ? pal.accent : "transparent",
         display: "flex", alignItems: "center", justifyContent: "center",
         transition: `all ${motion.spring} ${motion.springCurve}`,
       }}>
-        {selected && <span style={{ width: 5, height: 5, borderRadius: 3, background: "#fff", animation: `halaska-radio-dot-in 0.35s ${motion.springCurve} both` }} />}
+        {selected && <span style={{ width: 5, height: 5, borderRadius: 3, background: pal.onAccent, animation: `halaska-radio-dot-in 0.35s ${motion.springCurve} both` }} />}
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <Text size="base" weight="medium" theme={theme} style={{ display: "block" }}>{level.title}</Text>
@@ -9662,7 +9672,7 @@ function PermissionScopePattern({ theme: themeProp}) {
           </Stack>
 
           <Stack gap={12}>
-            <Caption theme={theme} style={{ textTransform: "uppercase", letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>Tools</Caption>
+            <Caption theme={theme} style={{ textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>Tools</Caption>
             {PERMSCOPE_TOOLS.map(t => (
               <PermScopeRow key={t.id} label={t.label} sub={t.sub} checked={on[t.id]} onChange={toggle(t.id)} theme={theme} />
             ))}
@@ -9687,14 +9697,14 @@ function PermissionScopePattern({ theme: themeProp}) {
           </div>
 
           <Stack gap={12}>
-            <Caption theme={theme} style={{ textTransform: "uppercase", letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>Data</Caption>
+            <Caption theme={theme} style={{ textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>Data</Caption>
             {PERMSCOPE_DATA.map(d => (
               <PermScopeRow key={d.id} label={d.label} sub={d.sub} checked={on[d.id]} onChange={toggle(d.id)} theme={theme} />
             ))}
           </Stack>
 
           <Stack gap={10}>
-            <Caption theme={theme} style={{ textTransform: "uppercase", letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>Limits</Caption>
+            <Caption theme={theme} style={{ textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>Limits</Caption>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
               <Text size="base" theme={theme}>Daily refund cap</Text>
               <span style={{
@@ -9782,7 +9792,7 @@ function QueueTaskRow({ task, index, count, removing, onMoveUp, onMoveDown, onRe
             <span style={{
               ...tokens.type.xxs, fontWeight: tokens.weight.medium, flexShrink: 0,
               color: pal.accentText, background: pal.accentBg, padding: "1px 6px",
-              borderRadius: rad.pill, textTransform: "uppercase", letterSpacing: 0.4,
+              borderRadius: rad.pill, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.4,
               transition: `all ${motion.smooth} ${motion.easeInOut}`,
             }}>Up next</span>
           )}
@@ -9895,7 +9905,7 @@ function QueuePattern({ theme: themeProp}) {
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: `background ${motion.smooth} ${motion.easeInOut}`,
             }}>
-              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} 0.1s forwards` }} />
               </svg>
             </span>
@@ -10047,7 +10057,7 @@ function AgentStatusPattern({
   const dot = done ? { color: pal.success, pulse: false }
     : paused ? { color: pal.textMuted, pulse: false }
     : waiting ? { color: pal.warning, pulse: false }
-    : { color: pal.accent, pulse: true };
+    : { color: pal.signal, pulse: true };
 
   const label = done ? doneLabel
     : paused ? pausedLabel
@@ -10154,7 +10164,7 @@ function HandoffCheckIcon({ color, bg }) {
       display: "flex", alignItems: "center", justifyContent: "center",
       transition: `background ${motion.smooth} ${motion.easeInOut}`,
     }}>
-      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke={color} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} 0.1s forwards` }} />
       </svg>
     </span>
@@ -10336,10 +10346,10 @@ function ReceiptBeforeAfter({ before, after, delta, deltaColor, unit, decimals =
       borderRadius: rad.md, background: pal.bgSubtle,
       transition: `background ${motion.smooth} ${motion.easeInOut}`,
     }}>
-      <span style={{ ...tokens.type.xs, color: pal.textTertiary, textTransform: "uppercase", letterSpacing: 0.5, fontFamily: tokens.font.sans, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{label}</span>
+      <span style={{ ...tokens.type.xs, color: pal.textTertiary, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{label}</span>
       <span style={{ ...tokens.type.sm, fontFamily: tokens.font.mono, color: pal.textTertiary, fontVariantNumeric: "tabular-nums", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{before.toFixed(decimals)}</span>
       <span style={{ ...tokens.type.sm, color: pal.textMuted, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>→</span>
-      <span style={{ ...tokens.type.sm, fontFamily: tokens.font.mono, fontWeight: tokens.weight.semibold, color: pal.text, fontVariantNumeric: "tabular-nums", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
+      <span style={{ ...tokens.type.sm, fontFamily: tokens.font.mono, fontWeight: tokens.weight.medium, color: pal.text, fontVariantNumeric: "tabular-nums", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
         {after.toFixed(decimals)}{unit ? ` ${unit}` : ""}
       </span>
       <span style={{
@@ -10505,8 +10515,8 @@ function ActionReceiptPattern({
                   boxShadow: undoHover ? "inset 0 -2px 0 0 rgba(0,0,0,0.05)" : "none",
                 }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" style={{ flexShrink: 0 }}>
-                  <circle cx="7" cy="7" r="5.5" fill="none" stroke={pal.borderSubtle} strokeWidth="1.5" />
-                  <circle cx="7" cy="7" r="5.5" fill="none" stroke={pal.text} strokeWidth="1.5" strokeLinecap="round"
+                  <circle cx="7" cy="7" r="5.5" fill="none" stroke={pal.borderSubtle} strokeWidth="1.25" />
+                  <circle cx="7" cy="7" r="5.5" fill="none" stroke={pal.text} strokeWidth="1.25" strokeLinecap="round"
                     strokeDasharray={ringC} strokeDashoffset={ringC * (1 - secondsLeft / undoSeconds)}
                     transform="rotate(-90 7 7)" style={{ transition: "stroke-dashoffset 0.1s linear" }} />
                 </svg>
@@ -10637,11 +10647,11 @@ function CheckpointPattern({ theme: themeProp}) {
                     <span style={{
                       position: "relative", width: isCurrent ? 9 : 7, height: isCurrent ? 9 : 7,
                       borderRadius: rr(5), marginTop: 6, flexShrink: 0,
-                      background: isCurrent ? pal.accent : pal.textMuted,
+                      background: isCurrent ? pal.signal : pal.textMuted,
                       transition: `all ${motion.spring} ${motion.springCurve}`,
                     }}>
                       {isCurrent && (
-                        <span style={{ position: "absolute", inset: 0, borderRadius: rr(5), background: pal.accent, animation: `halaska-live-pulse 1.4s ${motion.easeOut} infinite` }} />
+                        <span style={{ position: "absolute", inset: 0, borderRadius: rr(5), background: pal.signal, animation: `halaska-live-pulse 1.4s ${motion.easeOut} infinite` }} />
                       )}
                     </span>
                     {!lastVisible && (
@@ -10845,7 +10855,7 @@ function RepairCheckRow({ label, delay, theme: themeProp}) {
         display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
         transition: `background ${motion.smooth} ${motion.easeInOut}`,
       }}>
-        <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke={pal.success} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke={pal.success} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="2,6 5,9 10,3" style={{ strokeDasharray: 14, strokeDashoffset: 14, animation: `halaska-check-draw 0.3s ${motion.easeOut} ${delay + 0.2}s forwards` }} />
         </svg>
       </span>
@@ -10924,7 +10934,7 @@ function ErrorRepairPattern({
           {/* Beat 2: what was done about it */}
           {beat >= 2 && (
             <div style={{ animation: `halaska-step-in 0.45s ${motion.emphasized} both` }}>
-              <Caption theme={theme} style={{ display: "block", marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>
+              <Caption theme={theme} style={{ display: "block", marginBottom: 10, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5, ...tokens.type.xs, fontWeight: tokens.weight.medium }}>
                 {fixesTitle}
               </Caption>
               <Stack gap={8}>
@@ -10961,7 +10971,7 @@ function ErrorRepairPattern({
                     <span style={{ color: pal.textTertiary, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{diff.label}</span>
                     <span style={{ color: pal.danger, textDecoration: "line-through", textDecorationColor: `${pal.danger}88`, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{diff.before}</span>
                     <span style={{ color: pal.textMuted, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>→</span>
-                    <span style={{ color: pal.success, fontWeight: tokens.weight.semibold, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{diff.after}</span>
+                    <span style={{ color: pal.success, fontWeight: tokens.weight.medium, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{diff.after}</span>
                   </div>
                 </div>
               )}
@@ -11095,7 +11105,7 @@ function ArtifactPattern({ theme: themeProp}) {
           </div>
           <ArtifactIconAction theme={theme} label="Copy" active={copied} onClick={handleCopy}
             icon={copied ? (
-              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ animation: `halaska-scale-in 0.25s ${motion.springCurve} both` }}>
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ animation: `halaska-scale-in 0.25s ${motion.springCurve} both` }}>
                 <polyline points="2,6 5,9 10,3" />
               </svg>
             ) : (
@@ -11272,7 +11282,7 @@ function DiffViewPattern({ theme: themeProp}) {
       borderRight: isLeft ? `1px solid ${pal.borderSubtle}` : "none",
       transition: `border-color ${motion.smooth} ${motion.easeInOut}`,
     }}>
-      <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: tokens.weight.medium }}>{text}</Caption>
+      <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: "0.06em", fontWeight: tokens.weight.medium }}>{text}</Caption>
     </div>
   );
 
@@ -11439,14 +11449,14 @@ function StructuredDataPattern({ theme: themeProp}) {
               </div>
               <Divider theme={theme} spacing={14} />
               <Stack gap={8}>
-                <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", letterSpacing: 0.4 }}>Events</Caption>
+                <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.4 }}>Events</Caption>
                 <div style={{
                   borderRadius: rad.sm, background: pal.bgSubtle, padding: "8px 12px",
                   transition: `background ${motion.smooth} ${motion.easeInOut}`,
                 }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", rowGap: 6 }}>
                     {["Time", "Event", "By"].map(h => (
-                      <span key={h} style={{ ...tokens.type.xxs, textTransform: "uppercase", letterSpacing: 0.5, color: pal.textMuted, fontWeight: tokens.weight.medium }}>{h}</span>
+                      <span key={h} style={{ ...tokens.type.xxs, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.5, color: pal.textMuted, fontWeight: tokens.weight.medium }}>{h}</span>
                     ))}
                     {STRUCT_FILLS.map(fill => (
                       <Fragment key={fill.time}>
@@ -11563,7 +11573,7 @@ function ComparisonPattern({ theme: themeProp}) {
               <div key={m.id} style={{
                 border: `1px solid ${pal.border}`, borderRadius: rad.md,
                 background: pal.bgElevated, padding: 14, minHeight: 148,
-                boxShadow: preferred ? `inset 0 0 0 1.5px ${pal.accent}` : "none",
+                boxShadow: preferred ? `inset 0 0 0 1px ${pal.accent}` : "none",
                 transition: `all ${motion.smooth} ${motion.easeInOut}`,
               }}>
                 <Stack gap={10}>
@@ -11591,7 +11601,7 @@ function ComparisonPattern({ theme: themeProp}) {
                   <div style={{ ...tokens.type.sm, color: pal.text, lineHeight: 1.65, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
                     {m.text.slice(0, shown)}
                     {streaming && (
-                      <span style={{ display: "inline-block", width: 2, height: "1.05em", background: pal.accent, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />
+                      <span style={{ display: "inline-block", width: 2, height: "1.05em", background: pal.signal, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />
                     )}
                   </div>
                 </Stack>
@@ -11714,7 +11724,7 @@ function TaskboardPattern({ theme: themeProp}) {
             <div key={col.id} style={{ minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 2px", marginBottom: 10 }}>
                 <span style={{
-                  ...tokens.type.xs, fontWeight: tokens.weight.medium, textTransform: "uppercase",
+                  ...tokens.type.xs, fontWeight: tokens.weight.medium, textTransform: "uppercase", fontFamily: tokens.font.mono,
                   letterSpacing: 0.4, color: pal.textTertiary, whiteSpace: "nowrap",
                   overflow: "hidden", textOverflow: "ellipsis",
                   transition: `color ${motion.smooth} ${motion.easeInOut}`,
@@ -11850,7 +11860,7 @@ function InlineAssistPattern({ theme: themeProp}) {
               <span style={{ color: pal.text, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{line.typed}</span>
               <span style={{ color: pal.textTertiary, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{ghost.slice(0, shown)}</span>
               {phase === "streaming" && (
-                <span style={{ display: "inline-block", width: 2, height: "1.05em", background: pal.accent, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />
+                <span style={{ display: "inline-block", width: 2, height: "1.05em", background: pal.signal, marginLeft: 1, verticalAlign: "text-bottom", animation: "halaska-blink 1s step-end infinite" }} />
               )}
             </div>
           )}
@@ -12062,7 +12072,7 @@ function DigestPattern({ theme: themeProp}) {
 }
 
 // ─── PARADIGM EXAMPLE SCREENS ─────────────────────────────────
-// Two complete product screens built only from kit components: the proof
+// Complete product screens built only from kit components: the proof
 // that the kit produces finished AI products. Each renders as a live
 // scaled thumbnail on the page and full-screen when tapped.
 
@@ -12185,7 +12195,7 @@ function ChatXModelPill({ index, onSelect, theme: themeProp}) {
           padding: 6, borderRadius: rad.md,
           background: theme === "dark" ? "rgba(23,23,23,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 12px 32px ${pal.shadowLg}`,
+          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
           animation: `halaska-scale-in ${motion.normal} ${motion.emphasized} both`, transformOrigin: "top left",
         }}>
           {CHATX_MODELS.map((m, i) => (
@@ -12280,7 +12290,7 @@ function ChatParadigmExample({ theme: themeProp, layout = "desktop" }) {
           position: "absolute", top: 0, bottom: 0, left: 0, zIndex: 30, maxWidth: "84%",
           transform: drawer ? "translateX(0)" : "translateX(-100%)",
           visibility: drawer ? "visible" : "hidden",
-          boxShadow: drawer ? `0 12px 40px ${pal.shadowLg}` : "none",
+          boxShadow: drawer ? `0 8px 24px ${pal.shadowLg}` : "none",
           transition: `transform ${motion.smooth} ${motion.emphasized}, visibility 0s linear ${drawer ? "0s" : motion.smooth}, ${surface}`,
         } : null),
       }}>
@@ -12296,7 +12306,7 @@ function ChatParadigmExample({ theme: themeProp, layout = "desktop" }) {
 
         <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "8px 8px 8px" }}>
           <div style={{ padding: "4px 10px 8px" }}>
-            <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", letterSpacing: 0.4 }}>Recent</Caption>
+            <Caption theme={theme} style={{ ...tokens.type.xs, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: 0.4 }}>Recent</Caption>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {visibleThreads.map(t => (
@@ -12472,11 +12482,11 @@ function BoardXDoc({ title, version, meta, writing, entering, theme: themeProp }
     <Card theme={theme} padding={14} style={{
       flex: "1 1 0", minWidth: 0,
       animation: entering ? `halaska-scale-in ${motion.smooth} ${motion.emphasized} both` : "none",
-      boxShadow: writing ? `0 0 0 1.5px ${pal.accent}` : undefined,
+      boxShadow: writing ? `0 0 0 1px ${pal.signal}` : undefined,
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
         <Text size="base" weight="semibold" theme={theme} truncate style={{ flex: 1, minWidth: 0 }}>{title}</Text>
-        <Badge theme={theme} variant={writing ? "accent" : "default"}>{writing ? "Writing" : version}</Badge>
+        <Badge theme={theme} variant={writing ? "live" : "default"}>{writing ? "Writing" : version}</Badge>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 7, minHeight: 96 }}>
         {writing
@@ -12499,8 +12509,8 @@ function BoardXCursor({ label, x, y, theme: themeProp }) {
       position: "absolute", left: x, top: y, zIndex: 3, pointerEvents: "none", display: "flex", alignItems: "flex-start",
       transition: `left 0.9s ${motion.emphasized}, top 0.9s ${motion.emphasized}`,
     }}>
-      <svg width="14" height="16" viewBox="0 0 14 16" style={{ flexShrink: 0 }}><path d="M1 1l11 6.2-5 1.5L4.6 14 1 1Z" fill={pal.accent} stroke={pal.bgElevated} strokeWidth="1" strokeLinejoin="round" /></svg>
-      <span style={{ ...tokens.type.xs, fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium, color: pal.onAccent, background: pal.accent, padding: "2px 8px", borderRadius: rad.pill, marginTop: 10, marginLeft: -2, whiteSpace: "nowrap" }}>{label}</span>
+      <svg width="14" height="16" viewBox="0 0 14 16" style={{ flexShrink: 0 }}><path d="M1 1l11 6.2-5 1.5L4.6 14 1 1Z" fill={pal.signal} stroke={pal.bgElevated} strokeWidth="1" strokeLinejoin="round" /></svg>
+      <span style={{ ...tokens.type.xs, fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium, color: pal.onAccent, background: pal.signal, padding: "2px 8px", borderRadius: rad.pill, marginTop: 10, marginLeft: -2, whiteSpace: "nowrap" }}>{label}</span>
     </div>
   );
 }
@@ -12668,7 +12678,7 @@ function BoardParadigmExample({ theme: themeProp, layout = "desktop" }) {
           </div>
           {/* ── Composer, floating over the board ─────────────────── */}
           <div style={{
-            position: "absolute", left: "50%", bottom: 16, width: 540, marginLeft: -270, boxSizing: "border-box", padding: 10,
+            position: "absolute", left: "50%", bottom: 16, width: 502, marginLeft: -251, boxSizing: "border-box", padding: 10,
             borderRadius: rad.lg, background: pal.bgElevated, border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 12px 32px ${pal.shadowMd}`, transition: surface,
           }}>
             <ChatInput theme={theme} placeholder="Ask Alpha to add to this review…" suggestions={BOARDX_SUGGESTIONS} />
@@ -12680,10 +12690,527 @@ function BoardParadigmExample({ theme: themeProp, layout = "desktop" }) {
 }
 // EXAMPLE: BoardParadigmExample
 
+// ─── INBOX EXAMPLE ────────────────────────────────────────────
+// A shared support inbox with the agent working in it. The queue is on the
+// left, the conversation and Alpha's draft in the middle, and the reasons
+// behind the draft on the right. Picking a ticket starts a new draft.
+// Designed for a 1200×760 stage; on a phone it is one conversation.
+
+const INBOXX_TICKETS = [
+  { id: "4821", who: "Priya Nair", company: "Acme", time: "2m", state: "Drafting", subject: "Export stuck at 90%",
+    message: "Hi, our weekly export has been stuck at 90% since this morning. We need it for a board meeting at four. Is there a way to get the file sooner?",
+    draft: "Hi Priya, the export stalled on one very large attachment. I have restarted it without that file, and it should reach you within ten minutes. The attachment will follow separately.",
+    confidence: 94, plan: "Team", since: "Mar 2024", tickets: "6",
+    sources: [["Runbook", "Stalled exports"], ["Linear", "NW-482"], ["Intercom", "#4790"]],
+    steps: ["Found the stalled job", "Matched it to a known issue", "Restarted the export"] },
+  { id: "4822", who: "Sam Keller", company: "Lumen Labs", time: "14m", state: "Needs you", subject: "Charged twice in March",
+    message: "We were billed twice for March. Could you refund the second charge? The invoice numbers are one apart.",
+    draft: "Hi Sam, you are right, the March invoice was issued twice. I have asked the team to refund the second charge of $240. You will get a receipt as soon as it goes through.",
+    confidence: 88, plan: "Business", since: "Aug 2023", tickets: "11",
+    sources: [["Stripe", "Two charges"], ["Runbook", "Refund limits"]],
+    steps: ["Compared both invoices", "Checked the refund limit", "Asked for approval"] },
+  { id: "4823", who: "Dana Ruiz", company: "Fjord Health", time: "31m", state: "Ready", subject: "Add a second workspace",
+    message: "Can we run a second workspace for our clinic in Bergen, with its own members but the same bill?",
+    draft: "Hi Dana, yes. You can add a workspace under Settings, then Billing, and keep both on one invoice. Members stay separate. Would you like me to set it up for you?",
+    confidence: 97, plan: "Business", since: "Jan 2025", tickets: "3",
+    sources: [["Docs", "Workspaces"], ["Docs", "Shared billing"]],
+    steps: ["Read the billing docs", "Checked the plan allows it"] },
+  { id: "4824", who: "Noor Haddad", company: "Cobalt Dental", time: "1h", state: "Ready", subject: "Sign-in link expired",
+    message: "The sign-in link in my invite says it has expired. Could you send a new one?",
+    draft: "Hi Noor, invites last seven days and yours was sent nine days ago. I have sent a fresh one to the same address.",
+    confidence: 99, plan: "Starter", since: "Nov 2025", tickets: "1",
+    sources: [["Docs", "Invites"]],
+    steps: ["Found the old invite", "Sent a new one"] },
+  { id: "4825", who: "Theo Lind", company: "Brightline", time: "2h", state: "Ready", subject: "Moving to annual billing",
+    message: "We are thinking of switching to annual. What happens to the month we already paid for?",
+    draft: "Hi Theo, the unused part of this month is credited to the annual invoice, so you never pay twice. I can send a quote if that helps.",
+    confidence: 91, plan: "Team", since: "May 2024", tickets: "8",
+    sources: [["Docs", "Annual plans"], ["Stripe", "Subscription"]],
+    steps: ["Read the billing docs", "Worked out the credit"] },
+];
+
+// A small mono caption over a block, the same voice on all three screens.
+function ScreenXLabel({ children, right, theme: themeProp, style }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const pal = usePal(theme);
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, ...microType, color: pal.textTertiary, ...style }}>
+      <span>{children}</span>{right != null && <span>{right}</span>}
+    </div>
+  );
+}
+
+// Text that arrives as the agent writes it, with the live cursor at its end.
+function ScreenXTyping({ text, onDone, theme: themeProp }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const pal = usePal(theme);
+  const [n, setN] = useState(0);
+  const done = n >= text.length;
+  useEffect(() => {
+    if (done) return;
+    const t = setTimeout(() => setN((v) => Math.min(text.length, v + 3)), n === 0 ? 700 : 34);
+    return () => clearTimeout(t);
+  }, [n, done, text]);
+  useEffect(() => { if (done) onDone?.(); }, [done]);
+  return (
+    <>
+      {text.slice(0, n)}
+      {!done && <span aria-hidden="true" style={{ display: "inline-block", width: 2, height: "1.05em", marginLeft: 1, verticalAlign: "-0.15em", background: pal.signal }} />}
+    </>
+  );
+}
+
+function InboxScreenExample({ theme: themeProp, layout = "desktop" }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const mobile = layout === "mobile";
+  const pal = usePal(theme);
+  const [id, setId] = useState("4821");
+  const [written, setWritten] = useState({});
+  const [sent, setSent] = useState({});
+  const [query, setQuery] = useState("");
+  const t = INBOXX_TICKETS.find((x) => x.id === id);
+  const shown = INBOXX_TICKETS.filter((x) => (x.who + x.company + x.subject).toLowerCase().includes(query.toLowerCase()));
+  const line = `1px solid ${pal.borderSubtle}`;
+  const stateOf = (x) => (sent[x.id] ? "Sent" : x.state === "Drafting" && written[x.id] ? "Ready" : x.state);
+  const tone = { Drafting: "live", "Needs you": "warning", Ready: "default", Sent: "success" };
+
+  const thread = (
+    <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: mobile ? "20px 16px" : "28px 32px", display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ display: "flex", gap: 12 }}>
+        <Avatar name={t.who} size={28} theme={theme} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
+            <Text size="sm" weight="medium" theme={theme}>{t.who}</Text>
+            <Text size="xs" secondary theme={theme}>{t.company}</Text>
+            <span style={{ flex: 1 }} />
+            <Text size="xs" mono secondary theme={theme}>{t.time} ago</Text>
+          </div>
+          <Text size="base" theme={theme} style={{ display: "block", lineHeight: 1.6, maxWidth: 520 }}>{t.message}</Text>
+        </div>
+      </div>
+      <div style={{ border: line, borderRadius: rad.md, background: pal.bgElevated }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: line }}>
+          <AgentGlyph size={20} theme={theme} />
+          <Text size="sm" weight="medium" theme={theme}>Alpha's draft</Text>
+          <span style={{ flex: 1 }} />
+          <Badge theme={theme} variant={sent[id] ? "success" : written[id] ? "default" : "live"}>{sent[id] ? "Sent" : written[id] ? "Ready" : "Writing"}</Badge>
+        </div>
+        <div style={{ padding: 16, minHeight: mobile ? 132 : 96 }}>
+          <Text size="base" theme={theme} style={{ display: "block", lineHeight: 1.6 }}>
+            {written[id] ? t.draft : <ScreenXTyping key={id} text={t.draft} theme={theme} onDone={() => setWritten((w) => ({ ...w, [id]: true }))} />}
+          </Text>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 16px 16px" }}>
+          {sent[id]
+            ? <Button theme={theme} size="sm" variant="ghost" onClick={() => setSent((s) => ({ ...s, [id]: false }))}>Undo</Button>
+            : <>
+                <Button theme={theme} size="sm" variant="primary" onClick={() => { setWritten((w) => ({ ...w, [id]: true })); setSent((s) => ({ ...s, [id]: true })); }}>Send reply</Button>
+                <Button theme={theme} size="sm" variant="ghost">Edit</Button>
+                <span style={{ flex: 1 }} />
+                {!mobile && <Text size="xs" secondary theme={theme}>Nothing is sent until you say so</Text>}
+              </>}
+        </div>
+      </div>
+    </div>
+  );
+
+  const why = (
+    <>
+      <div>
+        <ScreenXLabel theme={theme} style={{ marginBottom: 12 }}>Why this reply</ScreenXLabel>
+        <ConfidenceBar value={t.confidence} label="Confidence" theme={theme} />
+      </div>
+      <div>
+        <ScreenXLabel theme={theme} right={t.steps.length} style={{ marginBottom: 10 }}>What Alpha did</ScreenXLabel>
+        {t.steps.map((s, i) => (
+          <div key={s} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0" }}>
+            <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: 3, flexShrink: 0, background: i === t.steps.length - 1 && !written[id] ? pal.signal : pal.text }} />
+            <Text size="sm" secondary theme={theme}>{s}</Text>
+          </div>
+        ))}
+      </div>
+      <div>
+        <ScreenXLabel theme={theme} right={t.sources.length} style={{ marginBottom: 4 }}>Sources</ScreenXLabel>
+        {t.sources.map(([from, title]) => (
+          <div key={title} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, padding: "8px 0", borderBottom: line }}>
+            <Text size="sm" theme={theme} truncate>{title}</Text>
+            <Text size="xs" secondary theme={theme}>{from}</Text>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+
+  return (
+    <div style={{ width: "100%", height: "100%", overflow: "hidden", display: "flex", background: pal.bg, color: pal.text, fontFamily: tokens.font.sans }}>
+      {!mobile && (
+        <aside aria-label="Queue" style={{ width: 292, flexShrink: 0, display: "flex", flexDirection: "column", borderRight: line, background: pal.bgSubtle }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, height: 52, padding: "0 16px" }}>
+            <Text size="md" weight="medium" theme={theme}>Inbox</Text>
+            <Text size="xs" mono secondary theme={theme}>{INBOXX_TICKETS.length}</Text>
+            <span style={{ flex: 1 }} />
+            <IconButton icon="＋" size={28} label="New conversation" theme={theme} onClick={() => {}} />
+          </div>
+          <div style={{ padding: "0 12px 12px" }}><SearchInput value={query} onChange={setQuery} placeholder="Search tickets" theme={theme} /></div>
+          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 8px 8px" }}>
+            {shown.map((x) => {
+              const on = x.id === id;
+              return (
+                <button key={x.id} type="button" aria-pressed={on} onClick={() => setId(x.id)} style={{
+                  ...interactiveBase, width: "100%", textAlign: "left", display: "block", padding: "12px 10px", marginBottom: 2, borderRadius: rad.sm,
+                  background: on ? pal.bgElevated : "transparent", boxShadow: on ? `0 0 0 1px ${pal.borderSubtle}` : "none",
+                }}>
+                  <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                    <Text size="sm" weight="medium" theme={theme} truncate style={{ flex: 1, minWidth: 0 }}>{x.company}</Text>
+                    <Text size="xs" mono secondary theme={theme}>{x.time}</Text>
+                  </span>
+                  <Text size="sm" secondary theme={theme} truncate style={{ display: "block", margin: "2px 0 8px" }}>{x.subject}</Text>
+                  <Badge theme={theme} variant={tone[stateOf(x)]}>{stateOf(x)}</Badge>
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ padding: 16, borderTop: line }}>
+            <ScreenXLabel theme={theme} right="38 of 52" style={{ marginBottom: 10 }}>Handled today</ScreenXLabel>
+            <Progress value={73} theme={theme} />
+          </div>
+        </aside>
+      )}
+
+      <main style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <div style={{ height: 52, flexShrink: 0, display: "flex", alignItems: "center", gap: 10, padding: mobile ? "0 10px" : "0 16px 0 32px", borderBottom: line }}>
+          {mobile && <IconButton icon="‹" size={32} label="Back to the inbox" theme={theme} onClick={() => {}} />}
+          <Text size="md" weight="medium" theme={theme} truncate style={{ minWidth: 0 }}>{t.subject}</Text>
+          <Text size="xs" mono secondary theme={theme}>#{t.id}</Text>
+          <span style={{ flex: 1 }} />
+          {!mobile && <Button theme={theme} size="sm" variant="ghost">Assign</Button>}
+          <IconButton icon="⋯" size={32} label="More" theme={theme} onClick={() => {}} />
+        </div>
+        {thread}
+        {mobile && <div style={{ flexShrink: 0, padding: "16px 16px 4px", borderTop: line }}><ConfidenceBar value={t.confidence} label="Confidence" theme={theme} /></div>}
+        <div style={{ flexShrink: 0, display: "flex", justifyContent: "center", padding: mobile ? 12 : "0 32px 24px" }}>
+          <ChatInput theme={theme} placeholder="Tell Alpha what to change…" suggestions={mobile ? [] : ["Make it shorter", "Offer a credit", "Add the runbook link"]} />
+        </div>
+      </main>
+
+      {!mobile && (
+        <aside aria-label="Details" style={{ width: 280, flexShrink: 0, borderLeft: line, padding: 20, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 28, overflowY: "auto" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <Avatar name={t.company} size={32} theme={theme} />
+              <div style={{ minWidth: 0 }}>
+                <Text size="sm" weight="medium" theme={theme} style={{ display: "block" }}>{t.company}</Text>
+                <Text size="xs" secondary theme={theme}>{t.plan} plan</Text>
+              </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              {[["Customer since", t.since], ["Tickets", t.tickets]].map(([k, v]) => (
+                <div key={k}>
+                  <ScreenXLabel theme={theme} style={{ marginBottom: 4 }}>{k}</ScreenXLabel>
+                  <Text size="sm" theme={theme}>{v}</Text>
+                </div>
+              ))}
+            </div>
+          </div>
+          {why}
+        </aside>
+      )}
+    </div>
+  );
+}
+// EXAMPLE: InboxScreenExample
+
+// ─── DOCUMENT EXAMPLE ─────────────────────────────────────────
+// A document two people and an agent are editing. Alpha's edits sit in the
+// text as suggestions, struck out and added, with a short reason for each in
+// the margin. Nothing changes until someone accepts it.
+
+const DOCX_OUTLINE = ["Summary", "What happened", "Next steps"];
+const DOCX_EDITS = [
+  { id: "a", title: "State the cause", why: "Two customers asked what went wrong. The release notes confirm it.", from: "The outage was caused by some issues with a recent release.", to: "Tuesday's release paused calendar sync for 41 minutes." },
+  { id: "b", title: "Use the real number", why: "Counted from Intercom this morning.", from: "A number of customers were affected.", to: "Six customers wrote in, and all six have had a reply." },
+  { id: "c", title: "Give it an owner", why: "Every other step names a person and a date.", from: "We will look at improving our checks.", to: "Dana adds a sync check to the release list by Friday." },
+];
+
+function DocumentXEdit({ edit, state, active, onHover, theme: themeProp }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const pal = usePal(theme);
+  if (state === "accepted") return <span>{edit.to}</span>;
+  if (state === "dismissed") return <span>{edit.from}</span>;
+  return (
+    <span onMouseEnter={() => onHover(edit.id)} onMouseLeave={() => onHover(null)}>
+      <del style={{ color: pal.textTertiary, textDecorationThickness: 1 }}>{edit.from}</del>{" "}
+      <ins style={{ textDecoration: "none", padding: "1px 0", borderBottom: `1px solid ${pal.signal}`, WebkitBoxDecorationBreak: "clone", boxDecorationBreak: "clone", background: active ? pal.bgMuted : "transparent", transition: `background ${motion.fast} ${motion.easeOut}` }}>{edit.to}</ins>
+    </span>
+  );
+}
+
+function DocumentScreenExample({ theme: themeProp, layout = "desktop" }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const mobile = layout === "mobile";
+  const pal = usePal(theme);
+  const [state, setState] = useState({});
+  const [hover, setHover] = useState(null);
+  const [section, setSection] = useState("Summary");
+  const [written, setWritten] = useState(false);
+  const line = `1px solid ${pal.borderSubtle}`;
+  const open = DOCX_EDITS.filter((e) => !state[e.id]);
+  const active = hover || open[0]?.id;
+  const decide = (id, v) => { setHover(null); setState((s) => ({ ...s, [id]: v })); };
+  const edit = (id) => <DocumentXEdit edit={DOCX_EDITS.find((e) => e.id === id)} state={state[id]} active={active === id} onHover={setHover} theme={theme} />;
+
+  const h = { ...titleType(tokens.type.md, tokens.weight.medium), color: pal.text, margin: "28px 0 8px" };
+  const p = { ...tokens.type.base, fontFamily: tokens.font.sans, color: pal.text, lineHeight: 1.75, margin: 0 };
+  const page = (
+    <article style={{ maxWidth: 560, margin: "0 auto", padding: mobile ? "24px 20px 32px" : "56px 24px 64px" }}>
+      <ScreenXLabel theme={theme} style={{ justifyContent: "flex-start", marginBottom: 12 }}>Incident review · 12 Nov</ScreenXLabel>
+      <h1 style={{ ...titleType(tokens.type.xxl, tokens.weight.medium), color: pal.text, margin: 0 }}>Calendar sync outage</h1>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "14px 0 0" }}>
+        <AvatarGroup names={["Dana Ruiz", "Sam Keller"]} size={20} theme={theme} />
+        <Text size="xs" secondary theme={theme}>Dana, Sam and Alpha are editing</Text>
+      </div>
+      <h2 style={h}>Summary</h2>
+      <p style={p}>{edit("a")} Service was back by 10:52 and no data was lost.</p>
+      <h2 style={h}>What happened</h2>
+      <p style={p}>The release changed how calendars are read. One setting was missing in production, so sync stopped without raising an alert. {edit("b")}</p>
+      <h2 style={h}>Next steps</h2>
+      <p style={p}>{edit("c")}</p>
+      <p style={{ ...p, marginTop: 14, minHeight: 50 }}>
+        {written ? "Sam writes to the six customers once the check is live, so they know it will not happen again."
+          : <ScreenXTyping text="Sam writes to the six customers once the check is live, so they know it will not happen again." onDone={() => setWritten(true)} theme={theme} />}
+      </p>
+    </article>
+  );
+
+  const card = (e) => (
+    <div key={e.id} onMouseEnter={() => setHover(e.id)} onMouseLeave={() => setHover(null)} style={{
+      padding: 14, borderRadius: rad.md, background: pal.bgElevated, border: `1px solid ${active === e.id ? pal.text : pal.borderSubtle}`,
+      transition: `border-color ${motion.fast} ${motion.easeOut}`,
+    }}>
+      <Text size="sm" weight="medium" theme={theme} style={{ display: "block" }}>{e.title}</Text>
+      <Text size="sm" secondary theme={theme} style={{ display: "block", margin: "4px 0 12px", lineHeight: 1.5 }}>{e.why}</Text>
+      <div style={{ display: "flex", gap: 6 }}>
+        <Button size="sm" variant={active === e.id ? "primary" : "secondary"} theme={theme} onClick={() => decide(e.id, "accepted")}>Accept</Button>
+        <Button size="sm" variant="ghost" theme={theme} onClick={() => decide(e.id, "dismissed")}>Dismiss</Button>
+      </div>
+    </div>
+  );
+  const allDone = (
+    <div style={{ padding: "16px 0" }}>
+      <Text size="sm" weight="medium" theme={theme} style={{ display: "block" }}>All reviewed</Text>
+      <Text size="sm" secondary theme={theme} style={{ display: "block", margin: "4px 0 12px" }}>Alpha will keep reading as you write.</Text>
+      <Button size="sm" variant="secondary" theme={theme} onClick={() => setState({})}>Undo all</Button>
+    </div>
+  );
+
+  return (
+    <div style={{ width: "100%", height: "100%", overflow: "hidden", display: "flex", flexDirection: "column", background: pal.bg, color: pal.text, fontFamily: tokens.font.sans }}>
+      <div style={{ height: 52, flexShrink: 0, display: "flex", alignItems: "center", gap: 10, padding: mobile ? "0 10px" : "0 16px", borderBottom: line }}>
+        {mobile ? <IconButton icon="‹" size={32} label="Back to documents" theme={theme} onClick={() => {}} /> : <Text size="sm" secondary theme={theme}>Reviews <span aria-hidden="true" style={{ color: pal.textMuted, margin: "0 4px" }}>/</span></Text>}
+        <Text size="sm" weight="medium" theme={theme} truncate style={{ minWidth: 0 }}>Calendar sync outage</Text>
+        {!mobile && <Badge theme={theme}>Draft</Badge>}
+        <span style={{ flex: 1 }} />
+        <Orb pill size={mobile ? 18 : 20} label={written ? (mobile ? "Reading" : "Reading along") : "Writing"} theme={theme} />
+        {!mobile && <Button size="sm" variant="primary" theme={theme}>Share</Button>}
+      </div>
+      <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
+        {!mobile && (
+          <nav aria-label="Outline" style={{ width: 200, flexShrink: 0, padding: "24px 16px", boxSizing: "border-box" }}>
+            <ScreenXLabel theme={theme} style={{ padding: "0 8px", marginBottom: 10 }}>Outline</ScreenXLabel>
+            {DOCX_OUTLINE.map((s) => {
+              const on = s === section;
+              return (
+                <button key={s} type="button" onClick={() => setSection(s)} style={{ ...interactiveBase, ...tokens.type.sm, width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", background: "transparent", fontFamily: tokens.font.sans, color: on ? pal.text : pal.textTertiary }}>
+                  <span aria-hidden="true" style={{ width: on ? 14 : 7, height: 1, background: on ? pal.text : pal.textMuted, transition: `width ${motion.normal} ${motion.emphasized}` }} />{s}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+        <div style={{ flex: 1, minWidth: 0, overflowY: "auto" }}>{page}</div>
+        {!mobile && (
+          <aside aria-label="Suggestions" style={{ width: 312, flexShrink: 0, boxSizing: "border-box", borderLeft: line, background: pal.bgSubtle, display: "flex", flexDirection: "column" }}>
+            <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+              <ScreenXLabel theme={theme} right={`${open.length} open`} style={{ padding: "8px 2px 4px" }}>Alpha suggests</ScreenXLabel>
+              {open.length ? open.map(card) : allDone}
+            </div>
+            <div style={{ padding: 12, borderTop: line }}><ChatInput theme={theme} placeholder="Ask about this document…" suggestions={[]} /></div>
+          </aside>
+        )}
+      </div>
+      {mobile && (
+        <div style={{ flexShrink: 0, padding: "14px 12px 16px", borderTop: line, background: pal.bgSubtle }}>
+          <ScreenXLabel theme={theme} right={open.length ? `${DOCX_EDITS.length - open.length + 1} of ${DOCX_EDITS.length}` : "Done"} style={{ padding: "0 2px 10px" }}>Alpha suggests</ScreenXLabel>
+          {open.length ? card(open[0]) : allDone}
+        </div>
+      )}
+    </div>
+  );
+}
+// EXAMPLE: DocumentScreenExample
+
+// ─── DASHBOARD EXAMPLE ────────────────────────────────────────
+// What the agent did today, as an instrument panel: one flat sheet divided by
+// hairlines, large figures, and a single colour for what is happening now.
+
+const DASHX_RANGES = {
+  Day: { label: "by hour", prev: "yesterday", total: "184", change: "+12%", time: "1m 48s", saved: "14.2", share: 82, spend: 64,
+    bars: [4, 3, 2, 2, 3, 5, 9, 14, 22, 26, 24, 19, 17, 21, 13], slots: 24, now: 14, ticks: ["00", "06", "12", "18", "24"] },
+  Week: { label: "by day", prev: "last week", total: "1,107", change: "+3%", time: "2m 04s", saved: "85.5", share: 79, spend: 58,
+    bars: [168, 181, 174, 196, 203, 92, 64, 184, 190, 176, 201, 188, 97, 71].map((v) => v / 8), slots: 14, now: 13, ticks: ["Last week", "This week"] },
+  Month: { label: "by day", prev: "last month", total: "3,870", change: "+9%", time: "2m 11s", saved: "299", share: 76, spend: 71,
+    bars: [14, 16, 15, 18, 19, 8, 6, 17, 18, 17, 20, 19, 9, 7, 18, 21, 19, 22, 21, 10, 8, 20, 22, 23], slots: 30, now: 23, ticks: ["1", "8", "15", "22", "30"] },
+};
+const DASHX_RUNS = [
+  { name: "Reply to Acme", step: "Writing the reply", at: 3, of: 4, live: true },
+  { name: "Refund for Lumen Labs", step: "Waiting on Dana", at: 2, of: 3 },
+  { name: "Weekly digest", step: "Reading 52 tickets", at: 1, of: 5, live: true },
+];
+const DASHX_LOG = [
+  ["14:32", "Restarted the export for Acme", "Done"],
+  ["14:18", "Asked Dana to approve $240", "Waiting"],
+  ["14:05", "Sent a new invite to Cobalt Dental", "Done"],
+  ["13:51", "Closed four duplicate tickets", "Done"],
+  ["13:40", "Passed a legal question to Sam", "Handed over"],
+];
+
+function DashboardXDial({ value, size = 168, theme: themeProp }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const pal = usePal(theme);
+  const N = 48;
+  const at = Math.round((value / 100) * (N - 1));
+  return (
+    <div role="img" aria-label={`${value} percent`} style={{ position: "relative", width: size, height: size }}>
+      <svg viewBox="0 0 168 168" width={size} height={size} aria-hidden="true">
+        {Array.from({ length: N }, (_, i) => {
+          const a = ((135 + (270 * i) / (N - 1)) * Math.PI) / 180;
+          const now = i === at;
+          const r0 = now ? 60 : 66, r1 = 80;
+          return <line key={i} x1={84 + r0 * Math.cos(a)} y1={84 + r0 * Math.sin(a)} x2={84 + r1 * Math.cos(a)} y2={84 + r1 * Math.sin(a)}
+            stroke={now ? pal.signal : i < at ? pal.text : pal.textMuted} strokeWidth={now ? 3 : 1.25} strokeLinecap="round" style={{ transition: `stroke ${motion.smooth} ${motion.easeInOut}` }} />;
+        })}
+      </svg>
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ ...titleType(tokens.type.xxxl, 400, "-0.04em"), color: pal.text, fontVariantNumeric: "tabular-nums" }}>{value}<span style={{ fontSize: "0.5em", color: pal.textTertiary }}>%</span></span>
+      </div>
+    </div>
+  );
+}
+
+function DashboardScreenExample({ theme: themeProp, layout = "desktop" }) {
+  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
+  const mobile = layout === "mobile";
+  const pal = usePal(theme);
+  const [range, setRange] = useState("Day");
+  const d = DASHX_RANGES[range];
+  const line = `1px solid ${pal.borderSubtle}`;
+  const pad = mobile ? 16 : 24;
+  const max = Math.max(...d.bars);
+  const figure = { ...titleType(tokens.type.xxxl, 400, "-0.045em"), fontSize: mobile ? 30 : 40, lineHeight: 1, color: pal.text, fontVariantNumeric: "tabular-nums" };
+  const unit = { fontSize: "0.5em", letterSpacing: 0, color: pal.textTertiary, marginLeft: 4 };
+
+  const stats = [
+    { label: "Conversations", value: d.total, note: `${d.change} on ${d.prev}` },
+    { label: "Median reply", value: d.time, note: "People: 2h 10m" },
+    { label: "Time saved", value: <>{d.saved}<span style={unit}>hours</span></>, note: "At 4m 38s each" },
+  ];
+  const statCells = (
+    <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr 1fr" : "repeat(4, 1fr)", borderBottom: line }}>
+      {stats.map((s, i) => (
+        <div key={s.label} style={{ padding: pad, borderRight: mobile ? (i % 2 === 0 ? line : "none") : line, borderBottom: mobile && i < 2 ? line : "none" }}>
+          <ScreenXLabel theme={theme} style={{ marginBottom: mobile ? 14 : 24 }}>{s.label}</ScreenXLabel>
+          <div style={figure}>{s.value}</div>
+          <Text size="xs" secondary theme={theme} style={{ display: "block", marginTop: 10 }}>{s.note}</Text>
+        </div>
+      ))}
+      <div style={{ padding: pad }}>
+        <ScreenXLabel theme={theme} style={{ marginBottom: mobile ? 14 : 24 }}>Refund limit</ScreenXLabel>
+        <div style={figure}>{d.spend}<span style={unit}>% used</span></div>
+        <div style={{ marginTop: 12 }}><Progress value={d.spend} theme={theme} /></div>
+      </div>
+    </div>
+  );
+
+  const chart = (
+    <section aria-label="Conversations over time" style={{ padding: pad, display: "flex", flexDirection: "column", minWidth: 0, ...(mobile ? { borderBottom: line } : { borderRight: line }) }}>
+      <ScreenXLabel theme={theme} right={d.label} style={{ marginBottom: 20 }}>Conversations</ScreenXLabel>
+      <div style={{ ...(mobile ? { height: 110 } : { flex: 1, minHeight: 130 }), display: "flex", alignItems: "flex-end", gap: mobile ? 3 : 5 }}>
+        {Array.from({ length: d.slots }, (_, i) => {
+          const v = d.bars[i];
+          const now = i === d.now;
+          return <span key={range + i} aria-hidden="true" style={{
+            flex: 1, height: v ? `${(v / max) * 100}%` : 2, minHeight: 2, borderRadius: 1,
+            background: now ? pal.signal : v ? pal.text : pal.bgMuted, transformOrigin: "bottom",
+            transition: `height ${motion.slow} ${motion.emphasized}`,
+          }} />;
+        })}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", ...microType, color: pal.textTertiary, marginTop: 10 }}>{d.ticks.map((x) => <span key={x}>{x}</span>)}</div>
+    </section>
+  );
+
+  const dial = (
+    <section aria-label="Handled without a person" style={{ padding: pad, display: "flex", flexDirection: "column", alignItems: "center", ...(mobile ? { borderBottom: line } : {}) }}>
+      <ScreenXLabel theme={theme} style={{ alignSelf: "stretch" }}>Handled alone</ScreenXLabel>
+      <div style={{ flex: 1, display: "flex", alignItems: "center", padding: "8px 0 0" }}><DashboardXDial value={d.share} theme={theme} size={mobile ? 148 : 168} /></div>
+    </section>
+  );
+
+  const running = (
+    <section aria-label="Running now" style={{ padding: pad, minWidth: 0, ...(mobile ? { borderBottom: line } : { borderRight: line }) }}>
+      <ScreenXLabel theme={theme} right={DASHX_RUNS.length} style={{ marginBottom: 10 }}>Running now</ScreenXLabel>
+      {DASHX_RUNS.map((r) => (
+        <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: line }}>
+          <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: r.live ? pal.signal : pal.textMuted }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Text size="sm" weight="medium" theme={theme} truncate style={{ display: "block" }}>{r.name}</Text>
+            <Text size="xs" secondary theme={theme}>{r.step}</Text>
+          </div>
+          <span aria-label={`Step ${r.at} of ${r.of}`} style={{ display: "inline-flex", gap: 3 }}>
+            {Array.from({ length: r.of }, (_, i) => <span key={i} style={{ width: 12, height: 3, background: i < r.at ? pal.text : pal.bgMuted }} />)}
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+
+  const log = (
+    <section aria-label="Activity" style={{ padding: pad, minWidth: 0 }}>
+      <ScreenXLabel theme={theme} right="Today" style={{ marginBottom: 10 }}>Activity</ScreenXLabel>
+      {DASHX_LOG.slice(0, mobile ? 4 : 5).map(([time, text, state]) => (
+        <div key={time} style={{ display: "flex", alignItems: "baseline", gap: 14, padding: "8px 0", borderTop: line }}>
+          <Text size="xs" mono secondary theme={theme}>{time}</Text>
+          <Text size="sm" theme={theme} truncate style={{ flex: 1, minWidth: 0 }}>{text}</Text>
+          <Text size="xs" theme={theme} style={{ color: state === "Waiting" ? pal.warning : pal.textTertiary }}>{state}</Text>
+        </div>
+      ))}
+    </section>
+  );
+
+  return (
+    <div style={{ width: "100%", height: "100%", overflow: "hidden", display: "flex", flexDirection: "column", background: pal.bg, color: pal.text, fontFamily: tokens.font.sans }}>
+      <div style={{ height: 56, flexShrink: 0, display: "flex", alignItems: "center", gap: 10, padding: mobile ? "0 12px 0 16px" : "0 24px", borderBottom: line }}>
+        <AgentGlyph size={24} theme={theme} />
+        <Text size="md" weight="medium" theme={theme}>Alpha</Text>
+        {!mobile && <Badge theme={theme} variant="live">2 running</Badge>}
+        <span style={{ flex: 1 }} />
+        <SegmentedControl options={Object.keys(DASHX_RANGES)} value={range} onChange={setRange} theme={theme} />
+        {!mobile && <Button size="sm" variant="secondary" theme={theme}>Pause agent</Button>}
+      </div>
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+        {statCells}
+        <div style={mobile ? {} : { flex: "1 0 auto", display: "grid", gridTemplateColumns: "3fr 1fr", borderBottom: line }}>{chart}{dial}</div>
+        <div style={mobile ? {} : { flexShrink: 0, display: "grid", gridTemplateColumns: "1fr 1fr" }}>{running}{log}</div>
+      </div>
+    </div>
+  );
+}
+// EXAMPLE: DashboardScreenExample
+
 const PARADIGM_STAGE = { w: 1200, h: 760 };
 const PARADIGM_STAGE_MOBILE = { w: 390, h: 780 };
 
-const PARADIGM_EXAMPLE_COMPONENTS = { ChatParadigmExample, BoardParadigmExample };
+const PARADIGM_EXAMPLE_COMPONENTS = { ChatParadigmExample, BoardParadigmExample, InboxScreenExample, DocumentScreenExample, DashboardScreenExample };
 
 // Live thumbnail: the full screen rendered at stage size and scaled to fit
 // the column. Non-interactive; tapping opens it full-screen.
@@ -12709,7 +13236,7 @@ function ParadigmPreview({ paradigm, theme: themeProp, onOpen }) {
         position: "relative", width: "100%", height: Math.round(PARADIGM_STAGE.h * scale),
         borderRadius: rad.lg, overflow: "hidden", cursor: "zoom-in",
         border: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle,
-        boxShadow: hover ? `0 16px 48px ${pal.shadowLg}` : `0 2px 8px ${pal.shadow}`,
+        boxShadow: hover ? `0 8px 24px ${pal.shadowLg}` : `0 2px 8px ${pal.shadow}`,
         transform: hover ? "translateY(-2px)" : "translateY(0)",
         transition: `box-shadow ${motion.smooth} ${motion.emphasized}, transform ${motion.smooth} ${motion.emphasized}, border-color ${motion.smooth} ${motion.easeInOut}`,
       }}>
@@ -12853,7 +13380,7 @@ function PatternHeader({ n, title, desc, theme: themeProp}) {
     <div style={{ display: "flex", alignItems: "flex-start", gap: 14, paddingLeft: 8, fontFamily: tokens.font.sans }}>
       <PatternDot theme={theme} style={{ marginTop: 6 }} />
       <div>
-        <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: theme === "dark" ? "#888" : "#777", display: "block", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</span>
+        <span style={{ ...tokens.type.base, fontWeight: tokens.weight.medium, color: theme === "dark" ? "#888" : "#777", display: "block", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{title}</span>
         <span style={{ ...tokens.type.sm, color: theme === "dark" ? "#6e6e6e" : "#9e9e9e", display: "block", marginTop: 2, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{desc}</span>
       </div>
     </div>
@@ -12889,7 +13416,6 @@ function DemoPatterns({ theme: themeProp}) {
   const bump = (id) => setReplayKeys(k => ({ ...k, [id]: (k[id] || 0) + 1 }));
   return (
     <Stack gap={isMobile ? 48 : 64}>
-      <BeforeAfterSection theme={theme} />
 
       {/* A complete example screen built from the kit */}
       <div style={{ paddingLeft: 8 }}>
@@ -13138,362 +13664,10 @@ function CompareSlider({ before, after, theme: tp, initial = 0.5, labels = ["Bef
           transform: dragging ? "scale(1.06)" : "scale(1)",
           transition: dragging || idle ? "transform 0.1s ease" : `left ${motion.fast} ${motion.easeOut}, transform ${motion.fast} ${motion.easeOut}`,
         }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 7l-5 5 5 5" /><path d="M15 7l5 5-5 5" />
         </svg>
       </button>
-    </div>
-  );
-}
-
-// A 1200×760 example screen scaled to the column, non-interactive.
-function LiveStage({ scale, theme: themeProp, children }) {
-  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
-  const pal = usePal(theme);
-  return (
-    <div style={{ position: "relative", width: "100%", height: Math.round(PARADIGM_STAGE.h * scale), overflow: "hidden", background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}` }}>
-      <div style={{ position: "absolute", top: 0, left: 0, width: PARADIGM_STAGE.w, height: PARADIGM_STAGE.h, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-// Before and after: the Chat screen as an agent left it, then with the kit.
-function BeforeAfterSection({ theme: themeProp}) {
-  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
-  const pal = usePal(theme);
-  const ref = useRef(null);
-  const [scale, setScale] = useState(0.5);
-  useEffect(() => {
-    const measure = () => { if (ref.current) setScale(ref.current.clientWidth / PARADIGM_STAGE.w); };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-  return (
-    <div id="before-after" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <div style={{ paddingLeft: 8 }}>
-        <Caption theme={theme}>Before and after</Caption>
-        <Text size="sm" theme={theme} style={{ color: pal.textSecondary, display: "block", marginTop: 6, maxWidth: 560 }}>
-          The same screen as a coding agent left it, and after the kit was applied.
-        </Text>
-      </div>
-      <div ref={ref}>
-        <CompareSlider theme={theme}
-          before={<LiveStage scale={scale} theme={theme}><ChatParadigmBefore theme={theme} /></LiveStage>}
-          after={<LiveStage scale={scale} theme={theme}><ChatParadigmExample theme={theme} /></LiveStage>} />
-      </div>
-      <Text size="sm" theme={theme} style={{ color: pal.textTertiary, display: "block", textAlign: "center" }}>
-        Same components, same data. Only the kit changed.
-      </Text>
-    </div>
-  );
-}
-
-// ─── Chat paradigm · BEFORE (first-pass agent build, no design kit) ─────────
-// Same content and regions as ChatParadigmExample, rendered with plain HTML
-// and browser defaults. Reuses the CHATX_* constants so the copy is identical.
-
-const CHATB_FONT = "Inter, ui-sans-serif, system-ui, -apple-system, sans-serif";
-
-// Tailwind default palette, as an AI first pass would reach for it.
-// Every colour is a CSS variable; CHATB_vars sets them from the kit palette,
-// and the Tailwind defaults below are only the fallback.
-const CHATB_C = {
-  white: "var(--chatb-white, #ffffff)",
-  gray50: "var(--chatb-gray50, #f9fafb)",
-  gray100: "var(--chatb-gray100, #f3f4f6)",
-  gray200: "var(--chatb-gray200, #e5e7eb)",
-  gray300: "var(--chatb-gray300, #d1d5db)",
-  gray400: "var(--chatb-gray400, #9ca3af)",
-  gray500: "var(--chatb-gray500, #6b7280)",
-  gray700: "var(--chatb-gray700, #374151)",
-  gray900: "var(--chatb-gray900, #111827)",
-  blue50: "var(--chatb-blue50, #eff6ff)",
-  blue500: "var(--chatb-blue500, #3b82f6)",
-  blue600: "var(--chatb-blue600, #2563eb)",
-  green500: "var(--chatb-green500, #22c55e)",
-  yellow100: "var(--chatb-yellow100, #fef9c3)",
-  yellow800: "var(--chatb-yellow800, #854d0e)",
-};
-// The same palette as the kit, flattened: one background, one border, one
-// secondary grey, and the accent only on the main call to action. So the
-// before and after differ in craft, not in colour.
-const CHATB_vars = (pal) => ({
-  "--chatb-white": pal.bg, "--chatb-gray50": pal.bg, "--chatb-gray100": pal.bgSubtle, "--chatb-gray200": pal.border,
-  "--chatb-gray300": pal.border, "--chatb-gray400": pal.textSecondary, "--chatb-gray500": pal.textSecondary, "--chatb-gray700": pal.textSecondary,
-  "--chatb-gray900": pal.text, "--chatb-blue50": pal.bgSubtle, "--chatb-blue500": pal.accent, "--chatb-blue600": pal.textSecondary,
-  "--chatb-green500": pal.textSecondary, "--chatb-yellow100": pal.bgSubtle, "--chatb-yellow800": pal.textSecondary,
-});
-
-const CHATB_SHADOW = "none";
-
-const CHATB_SUGGESTIONS = [
-  "What's open with Acme?",
-  "Close tickets idle over 30 days",
-  "Summarize overnight tickets",
-];
-
-const CHATB_BTN = {
-  fontFamily: CHATB_FONT, fontSize: 14, fontWeight: 500, lineHeight: "20px",
-  padding: "8px 16px", borderRadius: 2, cursor: "pointer", whiteSpace: "nowrap",
-};
-const CHATB_BTN_PRIMARY = { ...CHATB_BTN, background: CHATB_C.blue500, color: "#ffffff", border: "1px solid " + CHATB_C.blue500 };
-const CHATB_BTN_SECONDARY = { ...CHATB_BTN, background: CHATB_C.white, color: CHATB_C.gray700, border: "1px solid " + CHATB_C.gray300 };
-
-const CHATB_FIELD = {
-  fontFamily: CHATB_FONT, fontSize: 14, lineHeight: "20px", color: CHATB_C.gray900,
-  background: CHATB_C.white, border: "1px solid " + CHATB_C.gray300, borderRadius: 2,
-  padding: "8px 12px", boxSizing: "border-box",
-};
-
-const CHATB_PILL = {
-  display: "inline-block", fontFamily: CHATB_FONT, fontSize: 12, lineHeight: "16px",
-  padding: "4px 10px", borderRadius: 2, background: CHATB_C.gray100,
-  border: "1px solid " + CHATB_C.gray200, color: CHATB_C.gray700, whiteSpace: "nowrap",
-};
-
-function ChatBButton({ variant, onClick, style, children }) {
-  const base = variant === "primary" ? CHATB_BTN_PRIMARY : CHATB_BTN_SECONDARY;
-  return <button type="button" onClick={onClick} style={{ ...base, ...style }}>{children}</button>;
-}
-
-function ChatBModelSelect({ value, onChange, style }) {
-  return (
-    <select aria-label="Model" value={value} onChange={(e) => onChange(e.target.value)} style={{ ...CHATB_FIELD, cursor: "pointer", ...style }}>
-      {CHATX_MODELS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
-    </select>
-  );
-}
-
-function ChatBSectionLabel({ children, style }) {
-  return (
-    <div style={{ fontSize: 12, fontWeight: 500, color: CHATB_C.gray500, textTransform: "uppercase", letterSpacing: "0.05em", ...style }}>
-      {children}
-    </div>
-  );
-}
-
-// `layout="mobile"` is the same first pass on a phone: the sidebar is dropped
-// behind a Menu button and the rows wrap where they run out of room.
-function ChatParadigmBefore({ theme: themeProp, layout = "desktop" }) {
-  const ctxTheme = useThemeContext(); const theme = themeProp || ctxTheme;
-  const mobile = layout === "mobile";
-  const pal = usePal(theme);
-  const [activeThread, setActiveThread] = useState(CHATX_THREADS[0].id);
-  const [model, setModel] = useState(CHATX_MODELS[0].id);
-  const [search, setSearch] = useState("");
-  const [draft, setDraft] = useState("");
-  const [choice, setChoice] = useState("");
-  const activeTitle = (CHATX_THREADS.find(t => t.id === activeThread) || CHATX_THREADS[0]).title;
-  const visibleThreads = CHATX_THREADS.filter(t => t.title.toLowerCase().includes(search.trim().toLowerCase()));
-
-  return (
-    <div style={{
-      position: "relative", width: "100%", height: "100%", overflow: "hidden",
-      background: CHATB_C.white, color: CHATB_C.gray900, fontFamily: CHATB_FONT, fontSize: 14, lineHeight: "20px",
-      display: "flex", colorScheme: theme === "dark" ? "dark" : "light",
-      ...CHATB_vars(pal),
-    }}>
-      {/* Sidebar */}
-      <div style={{
-        width: 260, flexShrink: 0, display: mobile ? "none" : "flex", flexDirection: "column",
-        background: CHATB_C.gray50, borderRight: "1px solid " + CHATB_C.gray200, boxSizing: "border-box",
-      }}>
-        <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: "24px" }}>Alpha</div>
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search threads" aria-label="Search threads" style={{ ...CHATB_FIELD, width: "100%" }} />
-          <ChatBButton onClick={() => {}} style={{ width: "100%" }}>New thread</ChatBButton>
-        </div>
-
-        <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "0 8px 8px" }}>
-          <ChatBSectionLabel style={{ padding: "8px 8px 4px" }}>Recent</ChatBSectionLabel>
-          {visibleThreads.map(t => {
-            const active = t.id === activeThread;
-            return (
-              <button key={t.id} type="button" onClick={() => setActiveThread(t.id)}
-                style={{
-                  display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
-                  width: "100%", padding: "8px 12px", borderRadius: 2, border: "none", cursor: "pointer", textAlign: "left",
-                  background: active ? CHATB_C.gray100 : "transparent",
-                  fontFamily: CHATB_FONT, fontSize: 14, lineHeight: "20px",
-                  color: active ? CHATB_C.gray900 : CHATB_C.gray700, fontWeight: active ? 500 : 400,
-                }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.title}</span>
-                <span style={{ fontSize: 12, color: CHATB_C.gray400, flexShrink: 0 }}>{t.time}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{
-          display: "flex", alignItems: "center", gap: 12, padding: "12px 16px",
-          borderTop: "1px solid " + CHATB_C.gray200,
-        }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 2, background: CHATB_C.gray300, color: CHATB_C.gray700,
-            display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 500, flexShrink: 0,
-          }}>SK</div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Sam Keller</div>
-            <div style={{ fontSize: 12, color: CHATB_C.gray500 }}>Team</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main column */}
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        {/* Top bar */}
-        <div style={{
-          display: "flex", alignItems: "center", gap: mobile ? 8 : 16, padding: mobile ? "12px 16px" : "12px 24px", flexShrink: 0,
-          flexWrap: mobile ? "wrap" : "nowrap",
-          background: CHATB_C.white, borderBottom: "1px solid " + CHATB_C.gray200,
-        }}>
-          {mobile && <ChatBButton onClick={() => {}}>☰ Menu</ChatBButton>}
-          <div style={{ fontSize: 18, fontWeight: 600, lineHeight: "28px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flex: mobile ? 1 : "none" }}>{activeTitle}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            <span style={{ color: CHATB_C.gray500 }}>Model:</span>
-            <ChatBModelSelect value={model} onChange={setModel} />
-          </div>
-          <span style={{ color: CHATB_C.gray500, whiteSpace: "nowrap", flexShrink: 0 }}>Context: 132K / 200K</span>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-            <span style={{ width: 8, height: 8, borderRadius: 2, background: CHATB_C.green500, display: "inline-block" }} />
-            <span>Online</span>
-          </div>
-          <div style={{ flex: 1 }} />
-          <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-            <ChatBButton onClick={() => {}}>Share</ChatBButton>
-            <ChatBButton onClick={() => {}}>More</ChatBButton>
-          </div>
-        </div>
-
-        {/* Thread */}
-        <div style={{ flex: 1, minHeight: 0, overflow: "auto", padding: mobile ? 16 : 24, background: CHATB_C.white }}>
-          <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* User message */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-              <div style={{ fontSize: 12, color: CHATB_C.gray500, marginBottom: 4 }}>You</div>
-              <div style={{
-                maxWidth: mobile ? "85%" : "75%", padding: "12px 16px", borderRadius: 2,
-                background: CHATB_C.blue50, border: "1px solid " + CHATB_C.gray200,
-              }}>{CHATX_USER_MSG}</div>
-              <div style={{ fontSize: 12, color: CHATB_C.gray400, marginTop: 4 }}>9:41 AM</div>
-            </div>
-
-            {/* Assistant message */}
-            <div style={{ display: "flex", gap: 12 }}>
-              <div style={{
-                width: 32, height: 32, borderRadius: 2, background: CHATB_C.gray300, color: CHATB_C.gray900,
-                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 600, flexShrink: 0,
-              }}>A</div>
-              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ fontSize: 12, color: CHATB_C.gray500, marginBottom: -8 }}>Alpha</div>
-
-                {/* Thinking */}
-                <div style={{ background: CHATB_C.gray50, border: "1px solid " + CHATB_C.gray200, borderRadius: 2, padding: "12px 16px" }}>
-                  <div style={{ fontWeight: 600, marginBottom: 8 }}>Thinking...</div>
-                  <ul style={{ margin: 0, paddingLeft: 20, color: CHATB_C.gray700 }}>
-                    {CHATX_THINK_STEPS.map((s, i) => (
-                      <li key={i} style={{ marginBottom: 4 }}>{s.label} ({s.detail})</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Answer bubble */}
-                <div style={{ background: CHATB_C.gray100, borderRadius: 2, padding: "12px 16px" }}>
-                  <p style={{ margin: 0 }}>
-                    {CHATX_ANSWER_SEGMENTS.map((seg, i) => {
-                      if (seg.chip) {
-                        return (
-                          <span key={i} style={{
-                            display: "inline-block", fontSize: 12, lineHeight: "16px", padding: "1px 8px", marginLeft: 4,
-                            borderRadius: 2, background: CHATB_C.gray200, color: CHATB_C.gray700, verticalAlign: "middle",
-                          }}>{seg.chip}</span>
-                        );
-                      }
-                      return <span key={i}>{seg.t || seg.text}</span>;
-                    })}
-                  </p>
-                </div>
-
-                {/* Sources */}
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 500, color: CHATB_C.gray500, marginBottom: 6 }}>Sources</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {CHATX_ANSWER_SOURCES.map(s => (
-                      <span key={s.name} style={CHATB_PILL}>{s.name}</span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Follow-ups */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {CHATX_ANSWER_FOLLOWUPS.map(f => (
-                    <button key={f} type="button" onClick={() => setDraft(f)} style={{
-                      fontFamily: CHATB_FONT, fontSize: 14, lineHeight: "20px", padding: "6px 12px", borderRadius: 2,
-                      background: CHATB_C.white, border: "1px solid " + CHATB_C.blue600, color: CHATB_C.blue600, cursor: "pointer",
-                    }}>{f}</button>
-                  ))}
-                </div>
-
-                {/* Approval card */}
-                <div style={{
-                  background: CHATB_C.white, border: "1px solid " + CHATB_C.gray200, borderRadius: 2,
-                  boxShadow: CHATB_SHADOW, padding: 16,
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
-                    <div style={{ fontSize: 16, fontWeight: 600, lineHeight: "24px" }}>How should I reply to Acme?</div>
-                    <span style={{
-                      fontSize: 12, lineHeight: "16px", fontWeight: 500, padding: "2px 8px", borderRadius: 2,
-                      background: CHATB_C.yellow100, color: CHATB_C.yellow800, whiteSpace: "nowrap",
-                    }}>Paused</span>
-                  </div>
-                  <div style={{ color: CHATB_C.gray500, marginBottom: 12 }}>Needs your call before Alpha continues.</div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-                    {CHATX_APPROVAL_OPTIONS.map(o => (
-                      <label key={o.id} style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer" }}>
-                        <input type="radio" name="chatb-approval" value={o.id}
-                          checked={choice === o.id} onChange={() => setChoice(o.id)} style={{ marginTop: 3 }} />
-                        <span>
-                          <span style={{ display: "block", fontWeight: 500 }}>{o.title}</span>
-                          <span style={{ display: "block", fontSize: 12, color: CHATB_C.gray500 }}>{o.sub}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <ChatBButton onClick={() => {}}>Confirm</ChatBButton>
-                    <ChatBButton onClick={() => {}}>Skip</ChatBButton>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Composer */}
-        <div style={{ flexShrink: 0, padding: mobile ? "12px 16px" : "16px 24px", background: CHATB_C.white, borderTop: "1px solid " + CHATB_C.gray200 }}>
-          <div style={{ maxWidth: 720, margin: "0 auto" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-              {CHATB_SUGGESTIONS.map(s => (
-                <button key={s} type="button" onClick={() => setDraft(s)} style={{ ...CHATB_PILL, cursor: "pointer" }}>{s}</button>
-              ))}
-            </div>
-            <textarea rows={mobile ? 2 : 3} value={draft} onChange={(e) => setDraft(e.target.value)}
-              placeholder="Ask Alpha about your inbox..." aria-label="Ask Alpha about your inbox"
-              style={{ ...CHATB_FIELD, width: "100%", resize: "none", display: "block" }} />
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: mobile ? "wrap" : "nowrap" }}>
-              <ChatBButton onClick={() => {}}>📎 Attach</ChatBButton>
-              <ChatBModelSelect value={model} onChange={setModel} />
-              <div style={{ flex: 1 }} />
-              <ChatBButton onClick={() => {}}>🎤</ChatBButton>
-              <ChatBButton variant="primary" onClick={() => {}}>Send</ChatBButton>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -13531,7 +13705,7 @@ function RepoPill({ pageTheme, surface }) {
         fontFamily: tokens.font.mono, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase",
         color: hover ? pal.text : pal.textSecondary,
       }}>
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M16 18l6-6-6-6" /><path d="M8 6l-6 6 6 6" />
       </svg>
       GitHub
@@ -13576,7 +13750,7 @@ function StudioCta({ pageTheme }) {
   const surface = {
     background: isDark ? "rgba(23,23,23,0.92)" : "rgba(255,255,255,0.92)",
     backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-    boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 12px 32px ${pal.shadowLg}`,
+    boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px ${pal.shadowLg}`,
     transition: `background ${motion.smooth} ${motion.easeInOut}, box-shadow ${motion.smooth} ${motion.easeInOut}`,
   };
   const note = !open ? (
@@ -13628,7 +13802,7 @@ function PageDock({ pageTheme }) {
   const surface = {
     background: isDark ? "rgba(23,23,23,0.92)" : "rgba(255,255,255,0.92)",
     backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-    boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 12px 32px ${pal.shadowLg}`,
+    boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px ${pal.shadowLg}`,
     transition: `background ${motion.smooth} ${motion.easeInOut}, box-shadow ${motion.smooth} ${motion.easeInOut}`,
   };
   if (isMobile) return null;
@@ -13701,7 +13875,7 @@ function BookmarkRail({ pageTheme, scrollTo }) {
         if (row.type === "label") {
           return (
             <div key={`label-${i}`} style={{
-              fontSize: 9, fontWeight: tokens.weight.medium, textTransform: "uppercase",
+              fontSize: 9, fontWeight: tokens.weight.medium, textTransform: "uppercase", fontFamily: tokens.font.mono,
               letterSpacing: "0.12em", color: labelDim,
               margin: `${i === 0 ? 0 : 16}px 0 6px`,
               transition: "color 0.35s ease",
@@ -13734,7 +13908,7 @@ function BookmarkRail({ pageTheme, scrollTo }) {
             <span style={{
               marginLeft: 8, whiteSpace: "nowrap",
               ...tokens.type.xs,
-              fontWeight: active ? tokens.weight.semibold : tokens.weight.regular,
+              fontWeight: active ? tokens.weight.medium : tokens.weight.regular,
               color: active ? textActive : hovered ? textHover : textDim,
               transition: "color 0.25s ease",
             }}>{row.label}</span>
@@ -13797,7 +13971,7 @@ function SectionMenu({ open, onClose, scrollTo, pageTheme, bar }) {
   const surface = {
     background: pageTheme === "dark" ? "rgba(23,23,23,0.92)" : "rgba(255,255,255,0.92)",
     backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-    boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 12px 32px ${pal.shadowLg}`,
+    boxShadow: `0 0 0 1px ${pal.borderSubtle}, 0 8px 24px ${pal.shadowLg}`,
   };
   return (
     <div ref={ref} role="menu" aria-label="Sections" style={{
@@ -13810,14 +13984,14 @@ function SectionMenu({ open, onClose, scrollTo, pageTheme, bar }) {
     }}>
       {RAIL_ROWS.map((row, i) => row.type === "label" ? (
         <div key={`label-${i}`} style={{
-          fontSize: 9, fontWeight: tokens.weight.medium, textTransform: "uppercase", letterSpacing: "0.12em",
+          fontSize: 9, fontWeight: tokens.weight.medium, textTransform: "uppercase", fontFamily: tokens.font.mono, letterSpacing: "0.12em",
           color: bar.text, opacity: 0.7, padding: `${i === 0 ? 4 : 14}px 10px 6px`,
         }}>{row.text}</div>
       ) : (
         <button key={row.id} role="menuitem" onClick={() => { scrollTo(row.id); onClose(); }} style={{
           ...interactiveBase, display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
           padding: "8px 10px", borderRadius: rad.sm, ...tokens.type.sm,
-          fontWeight: activeId === row.id ? tokens.weight.semibold : tokens.weight.regular,
+          fontWeight: activeId === row.id ? tokens.weight.medium : tokens.weight.regular,
           color: activeId === row.id ? bar.textActive : bar.text,
           background: activeId === row.id ? bar.activeBg : "transparent",
         }}>
@@ -13892,7 +14066,7 @@ function ActionBar({ scrollTo, pageTheme, onThemeChange, accentColor, onAccentCh
                 color: menuOpen ? barTextActive : barText, borderRadius: rad.sm,
                 transition: `background ${motion.normal} ${motion.easeInOut}, color ${motion.normal} ${motion.easeInOut}`,
               }}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 7h16M4 12h10M4 17h13" />
               </svg>
             </button>
@@ -14116,7 +14290,7 @@ function AttachmentPart({ kind, thumbnail, name, status, progress, size, theme }
       width: size, height: size, borderRadius: size >= 36 ? rad.sm : rad.xs, flexShrink: 0, overflow: "hidden",
       background: showThumb ? pal.bgMuted : t.bg, color: t.fg,
       display: "flex", alignItems: "center", justifyContent: "center",
-      fontFamily: tokens.font.mono, fontSize: size >= 36 ? 10 : 8, fontWeight: tokens.weight.semibold, letterSpacing: "0.02em",
+      fontFamily: tokens.font.mono, fontSize: size >= 36 ? 10 : 8, fontWeight: tokens.weight.medium, letterSpacing: "0.02em",
       transition: `all ${motion.smooth} ${motion.easeInOut}`,
     }}>
       {status === "uploading" ? (
@@ -14357,7 +14531,7 @@ function ChatHistoryRow({ thread, active, renaming, onSelect, onRename, onPin, o
             style={{
               ...tokens.type.sm, fontFamily: tokens.font.sans, fontWeight: tokens.weight.medium, color: pal.text,
               width: "100%", boxSizing: "border-box", height: 32, padding: "0 10px",
-              background: pal.bgInput, border: `1.5px solid ${pal.borderFocus}`, borderRadius: rad.sm, outline: "none",
+              background: pal.bgInput, border: `1px solid ${pal.borderFocus}`, borderRadius: rad.sm, outline: "none",
             }} />
         </div>
       ) : (
@@ -14372,7 +14546,7 @@ function ChatHistoryRow({ thread, active, renaming, onSelect, onRename, onPin, o
             <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
               {thread.unread && <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: pal.accent, flexShrink: 0 }} />}
               <span style={{
-                ...tokens.type.sm, fontWeight: thread.unread ? tokens.weight.semibold : tokens.weight.medium, color: pal.text,
+                ...tokens.type.sm, fontWeight: thread.unread ? tokens.weight.medium : tokens.weight.medium, color: pal.text,
                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0,
                 transition: `color ${motion.smooth} ${motion.easeInOut}`,
               }}>{thread.title}</span>
@@ -14689,7 +14863,7 @@ function ChatInputModelPill({ models, value, onChange, disabled, theme: themePro
           padding: 4, borderRadius: rad.md,
           background: theme === "dark" ? "rgba(23,23,23,0.96)" : "rgba(255,255,255,0.96)",
           backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 12px 32px ${pal.shadowLg}`,
+          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 24px ${pal.shadowLg}`,
           opacity: open ? 1 : 0, transform: open ? "translateY(0) scale(1)" : "translateY(4px) scale(0.97)",
           pointerEvents: open ? "auto" : "none", visibility: open ? "visible" : "hidden", transformOrigin: "bottom left",
           transition: `opacity ${motion.fast} ${motion.easeOut}, transform ${motion.normal} ${motion.emphasized}, visibility 0s linear ${open ? "0s" : motion.normal}`,
@@ -14816,7 +14990,7 @@ function ChatInput({
 
         <div style={{
           position: "relative", background: disabled ? pal.bgSubtle : pal.bgInput, borderRadius: rad.lg,
-          border: `1.5px solid ${focused && !disabled ? pal.borderFocus : "transparent"}`,
+          border: `1px solid ${focused && !disabled ? pal.borderFocus : pal.borderSubtle}`,
           transition: `all ${motion.normal} ${motion.easeInOut}`,
           /* no overflow hidden: the model menu opens out of the surface */
         }}>
@@ -14866,11 +15040,11 @@ function ChatInput({
                 ...interactiveBase, width: 30, height: 30, borderRadius: 15, padding: 0, flexShrink: 0,
                 display: "flex", alignItems: "center", justifyContent: "center",
                 background: live ? (sendHover ? pal.accentHover : pal.accent) : pal.bgMuted,
-                color: live ? "#fff" : pal.textMuted,
+                color: live ? pal.onAccent : pal.textMuted,
                 cursor: live ? "pointer" : "default",
               }}>
               {streaming ? (
-                <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 2, background: "#fff", animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }} />
+                <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 2, background: pal.onAccent, animation: `halaska-scale-in 0.2s ${motion.easeOut} both` }} />
               ) : (
                 <ChatInputGlyph name="send" size={14} />
               )}
@@ -15074,8 +15248,8 @@ const DOCAGENT_EDITS = [
 const DOCAGENT_BAR_H = 34;
 
 const DOCAGENT_TYPE_STYLE = {
-  h1: { ...titleType(tokens.type.xl, tokens.weight.semibold, "-0.02em"), marginBottom: 6 },
-  h2: { ...titleType(tokens.type.md, tokens.weight.semibold), marginTop: 8 },
+  h1: { ...titleType(tokens.type.xl, tokens.weight.medium, "-0.02em"), marginBottom: 6 },
+  h2: { ...titleType(tokens.type.md, tokens.weight.medium), marginTop: 8 },
   p: { ...tokens.type.base },
   li: { ...tokens.type.base },
 };
@@ -15308,7 +15482,7 @@ function MarkerPart({ source, id, visible, theme }) {
       position: "absolute", bottom: "100%", left: "50%", marginBottom: 8, width: MARKER_CARD_W, zIndex: 20,
       transform: `translateX(calc(-50% + ${shift}px))`, display: "block", textAlign: "left", boxSizing: "border-box",
       background: pal.bgElevated, border: `1px solid ${pal.border}`, borderRadius: rad.md, padding: 12,
-      boxShadow: `0 12px 32px ${pal.shadowLg}`, fontFamily: tokens.font.sans, whiteSpace: "normal",
+      boxShadow: `0 8px 24px ${pal.shadowLg}`, fontFamily: tokens.font.sans, whiteSpace: "normal",
       opacity: visible ? 1 : 0, visibility: visible ? "visible" : "hidden", pointerEvents: visible ? "auto" : "none",
       transition: `opacity ${motion.fast} ${motion.easeInOut}, visibility ${motion.fast}`,
     }}>
@@ -15679,7 +15853,7 @@ function Message({
   const showActions = actions.length > 0 && (hover || focusWithin || status === "failed" || actions.some(a => a.active));
   const caret = streaming && (
     <span aria-hidden="true" style={{
-      display: "inline-block", width: 2, height: "1.05em", background: pal.accent, marginLeft: 2,
+      display: "inline-block", width: 2, height: "1.05em", background: pal.signal, marginLeft: 2,
       verticalAlign: "text-bottom", borderRadius: 1, animation: "halaska-blink 1s step-end infinite",
     }} />
   );
@@ -15749,7 +15923,7 @@ function Message({
       {pic && <div style={{ flexShrink: 0, paddingTop: 2 }}>{pic}</div>}
       <div style={{ flex: 1, minWidth: 0, paddingTop: compact ? 1 : 2 }}>
         {name && (
-          <div style={{ ...tokens.type.xs, fontWeight: tokens.weight.semibold, color: pal.textSecondary, marginBottom: 3, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{name}</div>
+          <div style={{ ...tokens.type.xs, fontWeight: tokens.weight.medium, color: pal.textSecondary, marginBottom: 3, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{name}</div>
         )}
         <div aria-busy={streaming || undefined} style={{ ...type, color: pal.text, lineHeight: 1.65, overflowWrap: "anywhere", transition: `color ${motion.smooth} ${motion.easeInOut}` }}>
           {body}{caret}
@@ -15824,7 +15998,7 @@ function QuestionCardOption({ option, letter, checked, tabIndex, onSelect, theme
       </span>
       <span aria-hidden="true" style={{
         width: 14, height: 14, borderRadius: 7, boxSizing: "border-box", flexShrink: 0,
-        border: `1.5px solid ${checked ? pal.accent : pal.border}`,
+        border: `1px solid ${checked ? pal.accent : pal.border}`,
         background: checked ? pal.accent : "transparent",
         boxShadow: checked ? `inset 0 0 0 3px ${pal.bgElevated}` : "none",
         transition: `all ${motion.normal} ${motion.easeInOut}`,
@@ -15946,7 +16120,7 @@ function QuestionCard({
               animation: show ? `halaska-fade-in 0.25s ${motion.easeOut} both` : "none",
             }}>
               <div id={`${groupId}-q${i}`} style={{
-                ...titleType(tokens.type.md, tokens.weight.semibold), color: pal.text,
+                ...titleType(tokens.type.md, tokens.weight.medium), color: pal.text,
                 transition: `color ${motion.smooth} ${motion.easeInOut}`,
               }}>{q.question}</div>
               {q.context && <Text size="sm" theme={theme} style={{ display: "block", color: pal.textTertiary, marginTop: 2 }}>{q.context}</Text>}
@@ -16037,7 +16211,7 @@ function ReasoningStepsRow({ step, state, stepMs, theme }) {
     }}>
       <span role="img" aria-label={kind.label} style={{
         width: 14, flexShrink: 0, textAlign: "center", ...tokens.type.sm, lineHeight: "19px",
-        fontFamily: tokens.font.mono, color: active ? pal.accent : pal.textTertiary,
+        fontFamily: tokens.font.mono, color: active ? pal.signal : pal.textTertiary,
         transition: `color ${motion.smooth} ${motion.easeInOut}`,
       }}>{kind.glyph}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
@@ -16220,7 +16394,7 @@ function ResultCardsPart({ item, selected, onSelect, actionLabel, selectedLabel,
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
           <Title {...titleProps} style={{
             ...interactiveBase, background: "transparent", padding: 0, textAlign: "left", minWidth: 0, flex: 1,
-            ...titleType(tokens.type.md, tokens.weight.semibold), color: pal.text, textDecoration: "none",
+            ...titleType(tokens.type.md, tokens.weight.medium), color: pal.text, textDecoration: "none",
             overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block",
           }}>{item.title}</Title>
           {item.badge && <Badge variant={selected ? "accent" : "default"} theme={theme} style={{ flexShrink: 0 }}>{item.badge}</Badge>}
@@ -16324,7 +16498,7 @@ function TaskListGlyph({ status, theme }) {
   const box = { width: 20, height: 20, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 };
   const ring = (color) => ({
     width: 16, height: 16, borderRadius: 8, boxSizing: "border-box",
-    border: `1.5px solid ${color}`, display: "inline-flex", alignItems: "center", justifyContent: "center",
+    border: `1px solid ${color}`, display: "inline-flex", alignItems: "center", justifyContent: "center",
     transition: `all ${motion.smooth} ${motion.easeInOut}`,
   });
   if (status === "running") {
@@ -16334,7 +16508,7 @@ function TaskListGlyph({ status, theme }) {
     return (
       <span style={box} role="img" aria-label={TASKLIST_STATUS_LABEL.done}>
         <span style={{ ...ring(pal.accent), background: pal.accent, animation: `halaska-scale-in 0.25s ${motion.easeOut} both` }}>
-          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke={pal.onAccent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="1.5,5.2 4,7.6 8.5,2.6" />
           </svg>
         </span>
@@ -16796,7 +16970,7 @@ export {
   // UX patterns: agentic navigation
   ContextBarPattern, SpaceDeckPattern,
   // Example screens (one per UX paradigm)
-  ChatParadigmExample, BoardParadigmExample, ChatParadigmBefore, BeforeAfterSection,
+  ChatParadigmExample, BoardParadigmExample, InboxScreenExample, DocumentScreenExample, DashboardScreenExample,
   PARADIGM_STAGE, PARADIGM_STAGE_MOBILE,
   // Accessibility helpers
   useModalFocus, arrowNav,

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ThemeProvider, usePal, tokens, motion, interactiveBase, radiusFor,
-  CompareSlider, ChatParadigmBefore, ChatParadigmExample, PARADIGM_STAGE, PARADIGM_STAGE_MOBILE, rr
+  PARADIGM_STAGE, PARADIGM_STAGE_MOBILE, rr
 } from "../kit";
 import { useSite } from "../state";
 import { Link } from "../router";
@@ -100,7 +100,7 @@ export function ScreenStage({ screen, layout = "desktop", hotspots = false, inte
                 style={{
                   position: "absolute", left: `${h.x}%`, top: `${h.y}%`, width: 24, height: 24, marginLeft: -12, marginTop: -12, borderRadius: 12,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  background: pal.accent, color: "#fff", fontFamily: tokens.font.mono, fontSize: 11, fontWeight: 600,
+                  background: pal.accent, color: pal.onAccent, fontFamily: tokens.font.mono, fontSize: 11, fontWeight: 500,
                   boxShadow: on ? `0 0 0 6px ${pal.accentBg}, 0 4px 12px rgba(0,0,0,0.25)` : `0 0 0 3px ${pal.bg}, 0 2px 8px rgba(0,0,0,0.2)`,
                   transform: on ? "scale(1.15)" : "scale(1)", transition: `transform ${motion.fast} ${motion.easeOut}, box-shadow ${motion.fast} ${motion.easeOut}`,
                 }}>
@@ -116,46 +116,6 @@ export function ScreenStage({ screen, layout = "desktop", hotspots = false, inte
               </Link>
             );
           })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// One side of the comparison: a screen at its design size, scaled.
-function Scaled({ stage, scale, children }) {
-  const pal = usePal(useSite().theme);
-  return (
-    <div style={{ position: "relative", width: "100%", height: Math.round(stage.h * scale), overflow: "hidden", background: pal.bgSubtle }}>
-      <div style={{ position: "absolute", top: 0, left: 0, width: stage.w, height: stage.h, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-// Before and after: the Chat screen as a coding agent left it, then with the
-// kit applied, in either layout.
-export function BeforeAfter({ layout = "desktop" }) {
-  const site = useSite();
-  const pal = usePal(site.theme);
-  const stage = stageFor(layout);
-  const [boxRef, scale] = useFit(stage.w);
-  const [ref, seen] = useInView("300px");
-  return (
-    <div ref={ref}>
-      <div ref={boxRef} style={{ width: "100%", display: "flex", justifyContent: "center" }}>
-        <div style={{
-          width: Math.round(stage.w * scale), flexShrink: 0, overflow: "hidden", borderRadius: frameRadius(layout, scale),
-          border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 32px ${pal.shadow}`, minHeight: Math.round(stage.h * scale), background: pal.bgSubtle,
-        }}>
-          {seen && (
-            <Branded><ThemeProvider theme={site.theme}>
-              <CompareSlider key={layout} theme={site.theme} style={{ borderRadius: frameRadius(layout, scale) }}
-                before={<Scaled stage={stage} scale={scale}><ChatParadigmBefore theme={site.theme} layout={layout} /></Scaled>}
-                after={<Scaled stage={stage} scale={scale}><ChatParadigmExample theme={site.theme} layout={layout} /></Scaled>} />
-            </ThemeProvider></Branded>
-          )}
         </div>
       </div>
     </div>

@@ -27,7 +27,7 @@
   {
    "name": "radius",
    "type": "string",
-   "default": "\"round\"",
+   "default": "\"tight\"",
    "description": ""
   },
   {
@@ -893,7 +893,6 @@
   {
    "name": "height",
    "type": "number",
-   "default": "6",
    "description": ""
   }
  ],
@@ -3501,6 +3500,45 @@
    "description": ""
   }
  ],
+ "InboxScreenExample": [
+  {
+   "name": "theme",
+   "type": "\"light\" | \"dark\"",
+   "description": "Palette override. Defaults to the nearest ThemeProvider."
+  },
+  {
+   "name": "layout",
+   "type": "string",
+   "default": "\"desktop\"",
+   "description": ""
+  }
+ ],
+ "DocumentScreenExample": [
+  {
+   "name": "theme",
+   "type": "\"light\" | \"dark\"",
+   "description": "Palette override. Defaults to the nearest ThemeProvider."
+  },
+  {
+   "name": "layout",
+   "type": "string",
+   "default": "\"desktop\"",
+   "description": ""
+  }
+ ],
+ "DashboardScreenExample": [
+  {
+   "name": "theme",
+   "type": "\"light\" | \"dark\"",
+   "description": "Palette override. Defaults to the nearest ThemeProvider."
+  },
+  {
+   "name": "layout",
+   "type": "string",
+   "default": "\"desktop\"",
+   "description": ""
+  }
+ ],
  "CompareSlider": [
   {
    "name": "before",
@@ -3533,26 +3571,6 @@
    "name": "style",
    "type": "CSSProperties",
    "description": "Inline style merged onto the root element."
-  }
- ],
- "BeforeAfterSection": [
-  {
-   "name": "theme",
-   "type": "\"light\" | \"dark\"",
-   "description": "Palette override. Defaults to the nearest ThemeProvider."
-  }
- ],
- "ChatParadigmBefore": [
-  {
-   "name": "theme",
-   "type": "\"light\" | \"dark\"",
-   "description": "Palette override. Defaults to the nearest ThemeProvider."
-  },
-  {
-   "name": "layout",
-   "type": "string",
-   "default": "\"desktop\"",
-   "description": ""
   }
  ],
  "Attachment": [

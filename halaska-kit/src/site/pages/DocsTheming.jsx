@@ -154,7 +154,7 @@ export function DocsTheming() {
       </Section>
 
       <Section id="colour-schemes" title="Colour schemes"
-        lead="Greyscale is the default, with a dark primary action and one violet accent. Give the kit a colour and it becomes the primary action, and every grey takes a trace of its hue. Any hex value works.">
+        lead="Greyscale is the default, with a dark primary action and one orange signal for what is happening now. Give the kit a colour and it becomes the primary action, and every grey takes a trace of its hue. Any hex value works.">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 16 }}>
           {[{ name: "Default", value: null }, ...BRAND_COLORS].map((c) => {
             const current = brand.color === c.value;
@@ -279,7 +279,7 @@ export function DocsTheming() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
           {KIT_FONT_PRESETS.map((f) => (
             <span key={f} style={{
-              display: "inline-flex", alignItems: "center", height: 28, padding: "0 11px", borderRadius: tokens.radius.pill,
+              display: "inline-flex", alignItems: "center", height: 28, padding: "0 11px", borderRadius: 5,
               background: pal.bgSubtle, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}`, color: pal.textSecondary, ...tokens.type.sm,
             }}>{f}{f === "Geist" ? " · default" : ""}</span>
           ))}

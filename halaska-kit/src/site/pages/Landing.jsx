@@ -1,5 +1,5 @@
-// The landing page leads with live components, then whole screens made of
-// them, then the styles, then everything in the kit in one filterable wall.
+// The landing page leads with live components, then whole example screens made
+// of them, then the styles, then everything in the kit in one filterable wall.
 // The shell supplies the header, footer and floating copy button.
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,7 +14,7 @@ import { BRAND_COLORS, DEFAULT_SWATCH } from "../ui/Branded";
 import { CornerIcon } from "../chrome/FloatingCopy";
 import { GROUPS, PATTERNS, COMPONENTS, SCREENS, COUNTS } from "../registry";
 import { Link, navigate } from "../router";
-import { ScreenStage, BeforeAfter, LayoutToggle, useLayout, spotsFor } from "../ui/ScreenStage";
+import { ScreenStage, LayoutToggle, useLayout } from "../ui/ScreenStage";
 import { PreviewFrame } from "../ui/PreviewFrame";
 import { Branded } from "../ui/Branded";
 import { Count, TagPill, tagTone, FRAME_RADIUS } from "../ui/bits";
@@ -22,12 +22,12 @@ import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
 import { useGitHubStars, REPO_URL, GitHubStarButton } from "../chrome/GitHubStars";
 
-const GAP = "clamp(80px, 11vw, 128px)";
-// Minimal mock (after halaska.com, Dec 2026): one 14px text size, tracked
+const GAP = "clamp(104px, 14vw, 184px)";
+// Minimal mock (after halaska.com, Dec 2026): one 13px text size, tracked
 // slightly open, with hierarchy from black and grey rather than size or colour.
 const MIN = {
-  text: { fontSize: 14, lineHeight: "20px", letterSpacing: "0.01em" },
-  small: { fontSize: 12, lineHeight: "16px", letterSpacing: "0.01em" },
+  text: { fontSize: 13, lineHeight: "20px", letterSpacing: "0.005em" },
+  small: { fontSize: 12, lineHeight: "16px", letterSpacing: "0.005em" },
   panel: "#FAFAFA",
 };
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,7 +41,7 @@ function Block({ title, lead, children, id }) {
     <section id={id} style={{ marginTop: GAP, scrollMarginTop: 28 }}>
       <h2 style={{ ...MIN.text, fontWeight: 500, color: pal.text, margin: 0 }}>{title}</h2>
       {lead && <p style={{ ...MIN.text, color: pal.textSecondary, margin: "2px 0 0", maxWidth: 440 }}>{lead}</p>}
-      <div style={{ marginTop: 28 }}>{children}</div>
+      <div style={{ marginTop: 36 }}>{children}</div>
     </section>
   );
 }
@@ -66,30 +66,6 @@ function ViewAll({ to, children }) {
 }
 
 
-
-// ─── 3. Screens ───────────────────────────────────────────────
-function ScreenBlock({ screen, layout }) {
-  const pal = usePalette();
-  const [spot, setSpot] = useState(null);
-  const spots = spotsFor(screen, layout);
-  useEffect(() => { setSpot(null); }, [layout]);
-  const active = spot != null ? spots[spot] : null;
-  return (
-    <div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
-        <Link to={`/screens/${screen.slug}`} className="tl" style={{ ...MIN.text, fontWeight: 500, color: pal.text }}>{screen.name}</Link>
-        <span style={{ fontSize: 12, fontWeight: 500, color: pal.textTertiary }}>{screen.paradigm}</span>
-      </div>
-      <p style={{ ...MIN.text, color: pal.textSecondary, margin: "0 0 20px", maxWidth: 440 }}>{screen.description}</p>
-      <ScreenStage screen={screen} layout={layout} hotspots activeSpot={spot} onSpot={setSpot} />
-      <p aria-live="polite" style={{ ...tokens.type.sm, color: active ? pal.text : pal.textTertiary, minHeight: 44, margin: "14px 0 0", transition: `color ${motion.fast} ${motion.easeOut}` }}>
-        {active
-          ? <><span style={{ color: pal.textTertiary, marginRight: 8 }}>{spot + 1}</span>{active.note}</>
-          : `${spots.length} patterns on this screen.`}
-      </p>
-    </div>
-  );
-}
 
 // ─── 4. Component sampler ─────────────────────────────────────
 // The demo area of a tile sits inside the visitor's brand style, so its
@@ -286,15 +262,15 @@ function SnippetTile() {
 }
 
 // Plain text tabs, as halaska.com's links: grey, the current one black.
-function TextTabs({ tabs, value, onChange }) {
+function TextTabs({ tabs, value, onChange, label }) {
   const pal = usePalette();
   return (
-    <div role="tablist" style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+    <div role="tablist" aria-label={label} className="text-tabs" onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = (tabs.indexOf(value) + d + tabs.length) % tabs.length; onChange(tabs[n]); e.currentTarget.children[n].focus(); }} style={{ display: "flex", gap: 22 }}>
       {tabs.map((t) => {
         const on = t === value;
         return (
-          <button key={t} type="button" role="tab" aria-selected={on} onClick={() => onChange(t)} style={{
-            border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text,
+          <button key={t} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onChange(t)} style={{
+            border: "none", borderBottom: `1px solid ${on ? pal.text : "transparent"}`, background: "none", padding: "4px 0 5px", whiteSpace: "nowrap", flexShrink: 0, cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text,
             color: on ? pal.text : pal.textTertiary, transition: `color ${motion.fast} ${motion.easeOut}`,
           }}>{t}</button>
         );
@@ -303,29 +279,24 @@ function TextTabs({ tabs, value, onChange }) {
   );
 }
 
-// ─── 3. Screens, one tabbed frame ─────────────────────────────
-// Before and after, then each complete screen, behind one set of tabs.
-const BEFORE = "Before and after";
-function ScreensTabs({ layout, setLayout }) {
+// ─── 3. Screens, one frame ────────────────────────────────────
+// Every example screen behind one set of tabs. The frame opens its page.
+function ScreenSwitcher({ layout, setLayout }) {
   const pal = usePalette();
-  const tabs = [BEFORE, ...SCREENS.map((s) => s.name)];
-  const [tab, setTab] = useState(BEFORE);
-  const screen = SCREENS.find((s) => s.name === tab);
+  const [slug, setSlug] = useState(SCREENS[0].slug);
+  const screen = SCREENS.find((x) => x.slug === slug);
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
-        <TextTabs tabs={tabs} value={tab} onChange={setTab} />
+      <div className="screen-bar" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 20 }}>
+        <TextTabs label="Example screens" tabs={SCREENS.map((x) => x.name)} value={screen.name} onChange={(n) => setSlug(SCREENS.find((x) => x.name === n).slug)} />
         <LayoutToggle value={layout} onChange={setLayout} />
       </div>
-      <div key={tab} style={{ animation: `site-fade ${motion.smooth} ${motion.easeOut} both` }}>
-        {screen
-          ? <div className={layout === "mobile" ? "screens-mobile" : undefined}><ScreenBlock screen={screen} layout={layout} /></div>
-          : <>
-              <p style={{ ...MIN.text, color: pal.textSecondary, margin: "0 0 20px", maxWidth: 440 }}>
-                On the left, a chat screen as a coding agent left it. On the right, the same content and data built from the kit. Drag to compare.
-              </p>
-              <BeforeAfter layout={layout} />
-            </>}
+      <div key={slug + layout} role="tabpanel" aria-label={`${screen.name} screen`} style={{ animation: `site-fade ${motion.smooth} ${motion.easeOut} both` }}>
+        <Link to={`/screens/${slug}`} aria-label={`Open the ${screen.name} screen`} style={{ display: "block" }}><ScreenStage screen={screen} layout={layout} /></Link>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px 32px", flexWrap: "wrap", marginTop: 20 }}>
+          <p style={{ ...MIN.text, color: pal.textSecondary, margin: 0, maxWidth: 440, minHeight: 40 }}>{screen.description}</p>
+          <ArrowLink to={`/screens/${slug}`} strong>{`See how ${screen.name} is built`}</ArrowLink>
+        </div>
       </div>
     </div>
   );
@@ -346,10 +317,10 @@ function Segment({ label, options, value, onChange }) {
           return (
             <button key={String(o.value)} type="button" role="radio" aria-checked={on} aria-label={o.label} title={o.label} onClick={() => onChange(o.value)}
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: o.swatch ? "0 6px" : "0 10px", cursor: "pointer", borderRadius: 999,
+                display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: o.swatch ? "0 5px" : "0 10px", cursor: "pointer", borderRadius: 5,
                 fontFamily: tokens.font.sans, ...MIN.small, fontWeight: 400,
                 background: "transparent", color: on ? pal.text : pal.textTertiary,
-                border: `1px solid ${on ? pal.text : pal.border}`,
+                border: `1px solid ${on ? pal.text : pal.borderSubtle}`,
                 transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.normal} ${motion.easeInOut}`,
               }}>
               {o.swatch ? <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 8, background: o.swatch }} /> : o.icon}
@@ -426,9 +397,9 @@ function KitWall() {
           const on = f === filter;
           return (
             <button key={f} type="button" role="radio" aria-checked={on} onClick={() => setFilter(f)} style={{
-              display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: "0 10px", cursor: "pointer", borderRadius: 999,
+              display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: "0 10px", cursor: "pointer", borderRadius: 5,
               fontFamily: tokens.font.sans, ...MIN.small, fontWeight: 400,
-              border: `1px solid ${on ? pal.text : pal.border}`, background: "transparent", color: on ? pal.text : pal.textTertiary,
+              border: `1px solid ${on ? pal.text : pal.borderSubtle}`, background: "transparent", color: on ? pal.text : pal.textTertiary,
               transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.fast} ${motion.easeOut}`,
             }}>
               {f === "AI" ? "AI only" : f}<span style={{ color: pal.textTertiary }}>{count(f)}</span>
@@ -652,7 +623,7 @@ function StudioCta() {
     io.observe(ref.current);
     return () => io.disconnect();
   }, []);
-  const pill = { display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 16px", borderRadius: 999, cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text, fontWeight: 500 };
+  const pill = { display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 16px", borderRadius: 6, cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text, fontWeight: 500 };
   return (
     <div ref={ref} className="cta-panel" style={{
       position: "relative", overflow: "hidden", borderRadius: 12,
@@ -688,33 +659,33 @@ export function Landing() {
   const { theme } = useSite();
   const pal = usePal(theme);
   const textLink = { color: pal.text };
-  // One layout choice drives the comparison and the screens.
+  // One layout choice drives every example screen.
   const [layout, setLayout] = useLayout();
 
   return (
     <div className="site-landing">
       {/* 1. Hero */}
-      <section style={{ paddingTop: 96 }}>
+      <section style={{ paddingTop: "clamp(88px, 11vw, 144px)" }}>
         <div style={{ maxWidth: 520 }}>
-          <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(28px, 3.4vw, 36px)", color: pal.text, margin: 0 }}>
+          <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(28px, 3vw, 34px)", color: pal.text, margin: 0 }}>
             Make your AI prototype<br />look designed.
           </h1>
-          <p style={{ ...MIN.text, color: pal.textSecondary, margin: "16px 0 24px", maxWidth: 440 }}>
+          <p style={{ ...MIN.text, color: pal.textSecondary, margin: "18px 0 28px", maxWidth: 420 }}>
             Free, MIT-licensed components and patterns for AI products: {COUNTS.components} components and {COUNTS.patterns} patterns in one React file, built on shadcn/ui. Paste one prompt into your coding agent and it applies them.
           </p>
           <InlineGate placement="hero" />
         </div>
-        <ul style={{ listStyle: "none", padding: 0, display: "flex", flexWrap: "wrap", gap: 6, margin: "28px 0 0" }}>
+        <ul style={{ listStyle: "none", padding: 0, display: "flex", flexWrap: "wrap", gap: 6, margin: "36px 0 0" }}>
           {[
             [`${COUNTS.components} components`, "/components"],
             [`${COUNTS.patterns} patterns`, "/patterns"],
             ["Built on shadcn/ui", "https://ui.shadcn.com"],
             ["MIT licence", "/docs"],
           ].map(([label, to]) => (
-            <li key={label}><Link to={to} className="chip" style={{ display: "inline-flex", alignItems: "center", height: 26, padding: "0 10px", borderRadius: 999, border: `1px solid ${pal.border}`, ...MIN.small, color: pal.text }}>{label}</Link></li>
+            <li key={label}><Link to={to} className="chip" style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 4, border: `1px solid ${pal.borderSubtle}`, ...MIN.small, color: pal.textSecondary }}>{label}</Link></li>
           ))}
         </ul>
-        <div style={{ marginTop: 12 }}><GitHubStarButton height={26} pill /></div>
+        <div style={{ marginTop: 12 }}><GitHubStarButton height={26} /></div>
       </section>
 
       {/* 2. Live components, first */}
@@ -727,8 +698,8 @@ export function Landing() {
       </Block>
 
       {/* 3. Whole screens, made of the components */}
-      <Block title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
-        <ScreensTabs layout={layout} setLayout={setLayout} />
+      <Block title="Whole screens, made of the components" lead="A chat, a board, an inbox, a document and a dashboard. Each one is live, and made only from what is in the kit.">
+        <ScreenSwitcher layout={layout} setLayout={setLayout} />
       </Block>
 
       {/* 4. Styles */}
