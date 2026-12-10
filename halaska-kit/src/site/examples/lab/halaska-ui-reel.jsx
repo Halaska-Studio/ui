@@ -255,7 +255,7 @@ function ReplyBar() {
 // The support screen around the card: navigation, the ticket list and the
 // ticket itself, with a reply box under the card.
 function Screen() {
-  const pal = usePal(useThemeContext());
+  const theme = useThemeContext(); const pal = usePal(theme); const dark = theme === "dark";
   const [tab, setTab] = useState("Open"); const [q, setQ] = useState("");
   const { x, y, w, h } = SCREEN;
   const nav = [["Inbox", "12"], ["Assigned to me", "4"], ["Refunds", "3"], ["Escalations", null], ["Closed", null]];
@@ -264,7 +264,10 @@ function Screen() {
   const tickets = CUSTOMERS.map(([id, who], i) => [id, who, notes[i], badges[i]]);
   const line = `1px solid ${pal.borderSubtle}`;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: pal.bgElevated, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}, 0 30px 80px -40px rgba(0,0,0,0.25)`, overflow: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 20, background: pal.bgElevated,
+      // A real border (not an inset shadow) so the rounded edge stays crisp while it scales; no drop shadow in dark.
+      border: `1px solid ${dark ? "rgba(255,255,255,0.08)" : pal.borderSubtle}`, boxSizing: "border-box",
+      boxShadow: dark ? "none" : "0 30px 80px -40px rgba(0,0,0,0.25)", overflow: "hidden", backfaceVisibility: "hidden", opacity: "var(--reel-screen)", display: "grid", gridTemplateColumns: "200px 400px 1fr", gridTemplateRows: "56px 1fr" }}>
       <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", borderBottom: line }}>
         <div style={row(16)}><div style={row(10)}><Logo id={WORKSPACE} size={26} /><span style={{ ...tokens.type.md, fontWeight: 600, color: pal.text }}>Support</span></div><div style={{ width: 280 }}><SearchInput value={q} onChange={setQ} placeholder="Search tickets" /></div></div>
         <div style={row(12)}><StatusDot status="online" label="Alpha online" /><AvatarGroup names={["Dana Ruiz", "Sam Keller", "Priya Nair"]} max={3} /></div>
@@ -341,6 +344,7 @@ export function HalaskaUIReel() {
       }
       // Dark mode: the dark copy and the field fade in together, as one frame.
       const d = base === "dark" ? 0 : darkAt(t);
+      if (worlds[0].current) worlds[0].current.style.visibility = d >= 1 ? "hidden" : "visible";
       if (worlds[1].current) {
         worlds[1].current.style.opacity = String(d);
         worlds[1].current.style.visibility = d > 0 ? "visible" : "hidden";
