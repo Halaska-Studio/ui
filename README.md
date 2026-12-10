@@ -6,7 +6,7 @@ A single-file React UI kit for AI products, built on shadcn/ui foundations. Made
 
 Live: **https://ui.halaska.com**
 
-![Before and after: drag the divider between the screen as a coding agent left it and the same screen with the kit applied](docs/before-after.png)
+![The Dashboard example screen: what the agent handled, what it is doing now and how close it is to its limits](docs/dashboard.png)
 
 ## Use it
 
@@ -32,10 +32,10 @@ Agent guide: https://ui.halaska.com/install.md. API reference: https://ui.halask
 
 ## What's inside
 
-- **Complete example screens**: a Chat screen and a Board screen, each built only from the kit.
+- **Complete example screens**: Chat, Board, Inbox, Document and Dashboard, each built only from the kit, with desktop and phone layouts.
 - **40 UX patterns** in six groups: Agentic navigation, Conversation core, Trust & transparency, Agentic control, Output & generative UI, Ambient & beyond chat. Eight of them are prop-driven (`ThinkingTracePattern`, `StreamingAnswerPattern`, `PlanPreviewPattern`, `ApprovalCardPattern`, `AgentStatusPattern`, `HandoffPattern`, `ActionReceiptPattern`, `ErrorRepairPattern`); the rest are reference implementations to copy and adapt.
 - **Components**: agent surfaces (task list, question card, reasoning steps, trace waterfall, chat input, message, conversation, chat history), generative UI (result cards, document agent, media generation), content (attachment, marker, tables, charts, frames), and the shadcn base: forms, feedback, layout, navigation and overlays.
-- **Foundations**: Geist type, 1px icons, an 8px spacing scale, iOS-style radii, light and dark themes, a swappable accent, and runtime switches for typeface (`setKitFont`) and motion (`setKitMotion`).
+- **Foundations**: Geist type, Geist Mono for labels and data, thin icons, an 8px spacing scale, small corners, light and dark themes, one signal colour for live activity, a swappable accent, and runtime switches for typeface (`setKitFont`) and motion (`setKitMotion`).
 
 ## Repository layout
 

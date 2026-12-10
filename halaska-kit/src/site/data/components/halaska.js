@@ -100,7 +100,7 @@ export default [
   {
     slug: "confidence-bar", name: "Confidence Bar", exports: ["ConfidenceBar"], group: "Agents",
     shadcn: null, status: "halaska", tags: ["AI"],
-    description: "A labelled bar for how sure the agent is. Green above 80, amber above 50, red at 50 and below.",
+    description: "A labelled meter for how sure the agent is, in ten cells. Only a score of 50 or below takes colour.",
     a11y: ["The bar has the meter role with its value, named by a string label or \"Confidence\".", "The percentage is always printed as text beside the bar, so the value does not depend on colour.", "Not focusable. The hover effect is decorative."],
     gaps: [],
   },

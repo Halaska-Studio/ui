@@ -9,7 +9,7 @@ import { GROUP_INTROS } from "../data/patterns/index.js";
 import { PARITY, CONVERSATION_MAP, PARITY_SUMMARY } from "../data/parity.js";
 import { PreviewFrame, ComponentPreview, useScrollSpy } from "../ui/PreviewFrame";
 import { ScreenStage, LayoutToggle, useLayout } from "../ui/ScreenStage";
-import { PageHeader, Section, DetailLayout, Card, TagPill, tagTone, ChipLink } from "../ui/bits";
+import { PageHeader, Section, DetailLayout, Card, TagPill, tagTone, ChipLink, SITE_TEXT } from "../ui/bits";
 
 // One block per item on an index page: name, one line, a full-width live
 // preview, and a link to the detail page. The id is the anchor the nav scrolls to.
@@ -17,15 +17,15 @@ function IndexBlock({ id, title, tags = [], line, detail, children }) {
   const { theme } = useSite(); const pal = usePal(theme);
   return (
     <article id={id} style={{ scrollMarginTop: 28 }}>
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 16, marginBottom: 12 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 16, marginBottom: 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <h3 style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text, margin: 0, letterSpacing: "-0.01em" }}>{title}</h3>
+            <h3 style={{ ...SITE_TEXT, fontSize: 14, fontWeight: 500, color: pal.text, margin: 0 }}>{title}</h3>
             {tags.map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}
           </div>
-          {line && <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: "4px 0 0", maxWidth: 420 }}>{line}</p>}
+          {line && <p style={{ ...SITE_TEXT, color: pal.textSecondary, margin: "2px 0 0", maxWidth: 420 }}>{line}</p>}
         </div>
-        <Link to={detail} className="tl-link" style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.textSecondary, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6, paddingTop: 4 }}>
+        <Link to={detail} className="tl-link" style={{ ...SITE_TEXT, color: pal.textSecondary, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 6, paddingTop: 4 }}>
           <span className="tl">Details</span><span aria-hidden="true" style={{ color: pal.textTertiary }}>→</span>
         </Link>
       </div>
@@ -70,7 +70,7 @@ function JumpChips({ items }) {
   return (
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
       {items.map(([to, label, n]) => (
-        <Link key={to} to={to} className="chip" style={{ height: 30, padding: "0 12px", borderRadius: tokens.radius.pill, display: "inline-flex", alignItems: "center", gap: 8, ...tokens.type.sm, whiteSpace: "nowrap", background: pal.bgSubtle, color: pal.textSecondary, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}` }}>
+        <Link key={to} to={to} className="chip" style={{ height: 26, padding: "0 9px", borderRadius: 5, display: "inline-flex", alignItems: "center", gap: 8, ...tokens.type.sm, whiteSpace: "nowrap", background: "transparent", color: pal.textSecondary, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}` }}>
           {label}{n != null && <span style={{ fontFamily: tokens.font.mono, ...tokens.type.xs, opacity: 0.7 }}>{n}</span>}
         </Link>
       ))}
@@ -87,7 +87,7 @@ export function PatternsIndex() {
       <JumpChips items={GROUPS.map((g) => [`/patterns#${g.id}`, g.title, g.patterns.length])} />
       {GROUPS.map((g) => (
         <Section key={g.id} id={g.id} title={g.title} lead={GROUP_INTROS[g.id] || g.blurb}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 72 }}>
             {g.patterns.map((p) => <PatternBlock key={p.id} p={p} />)}
           </div>
         </Section>
@@ -103,17 +103,17 @@ export function ScreensIndex() {
     <DetailLayout wide>
       <PageHeader title="Full-screen examples" lead="Whole product screens built only from the kit's patterns and components, annotated so you can see which piece does what." />
       <div style={{ marginBottom: 24 }}><LayoutToggle value={layout} onChange={setLayout} /></div>
-      <div className={layout === "mobile" ? "screens-mobile" : undefined} style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+      <div className={layout === "mobile" ? "screens-mobile" : undefined} style={{ display: "flex", flexDirection: "column", gap: 88 }}>
         {SCREENS.map((s) => (
           <div key={s.slug}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-              <Link to={`/screens/${s.slug}`} className="tl" style={{ ...tokens.type.lg, fontWeight: tokens.weight.semibold, color: pal.text }}>{s.name}</Link>
-              <span style={{ ...tokens.type.sm, color: pal.textTertiary, fontFamily: tokens.font.mono }}>{s.paradigm} · {s.hotspots.length} patterns</span>
+              <Link to={`/screens/${s.slug}`} className="tl" style={{ ...SITE_TEXT, fontSize: 14, fontWeight: 500, color: pal.text }}>{s.name}</Link>
+              <span style={{ fontSize: 11, color: pal.textTertiary, fontFamily: tokens.font.mono }}>{s.paradigm} · {s.hotspots.length} patterns</span>
               <span style={{ flex: 1 }} />
-              <Link to={`/screens/${s.slug}`} className="tl" style={{ ...tokens.type.sm, color: pal.textSecondary }}>Open the anatomy</Link>
+              <Link to={`/screens/${s.slug}`} className="tl" style={{ ...SITE_TEXT, color: pal.textSecondary }}>Open the anatomy</Link>
             </div>
             <Link to={`/screens/${s.slug}`} aria-label={`${s.name} screen`} style={{ display: "block" }}><ScreenStage screen={s} layout={layout} /></Link>
-            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "12px 0 0", maxWidth: 420 }}>{s.description}</p>
+            <p style={{ ...SITE_TEXT, color: pal.textSecondary, margin: "16px 0 0", maxWidth: 420 }}>{s.description}</p>
           </div>
         ))}
       </div>
@@ -135,7 +135,7 @@ export function ComponentsIndex() {
       <JumpChips items={groups.map(([g, list]) => [`/components#${gid(g)}`, g, list.length])} />
       {groups.map(([g, list]) => (
         <Section key={g} id={gid(g)} title={g} lead={`${list.length} components`}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 72 }}>
             {list.map((c) => <ComponentBlock key={c.slug} c={c} />)}
           </div>
         </Section>

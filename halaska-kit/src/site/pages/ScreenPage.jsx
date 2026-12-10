@@ -26,13 +26,15 @@ function Fullscreen({ screen, layout, onClose }) {
   const Example = screenComponent(screen);
   const panelRef = useModalFocus(true, onClose);
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1100, padding: 20, display: "flex", background: "rgba(0,0,0,0.5)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", animation: `halaska-fade-in ${motion.normal} ${motion.easeOut} both` }}>
-      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${screen.name} screen`} onClick={(e) => e.stopPropagation()} style={{ flex: 1, minWidth: 0, position: "relative", overflow: "auto", background: pal.bg, borderRadius: tokens.radius.xl, border: `1px solid ${pal.borderSubtle}`, boxShadow: "0 24px 80px rgba(0,0,0,0.35)", animation: `halaska-scale-in ${motion.smooth} ${motion.emphasized} both` }}>
-        <div style={{ position: "absolute", top: 12, right: 12, zIndex: 5 }}>
-          <IconButton theme={site.theme} icon="✕" size={36} variant="secondary" label="Close" onClick={onClose} />
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1100, padding: "12px 20px 20px", display: "flex", background: "rgba(0,0,0,0.5)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", animation: `halaska-fade-in ${motion.normal} ${motion.easeOut} both` }}>
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${screen.name} screen`} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 12, outline: "none" }}>
+        {/* Above the panel, so it never covers the screen's own controls. */}
+        <div style={{ display: "flex", justifyContent: "flex-end", flexShrink: 0 }}>
+          <IconButton theme={site.theme} icon="✕" size={32} variant="secondary" label="Close" onClick={onClose} />
         </div>
+      <div onClick={(e) => e.stopPropagation()} style={{ flex: 1, minHeight: 0, position: "relative", overflow: "auto", background: pal.bg, borderRadius: 10, border: `1px solid ${pal.borderSubtle}`, boxShadow: "0 24px 80px rgba(0,0,0,0.25)", animation: `halaska-scale-in ${motion.smooth} ${motion.emphasized} both` }}>
         {layout === "mobile" ? (
-          <div style={{ minHeight: "100%", boxSizing: "border-box", display: "flex", justifyContent: "center", alignItems: "center", padding: "56px 12px 16px", background: pal.bgSubtle }}>
+          <div style={{ minHeight: "100%", boxSizing: "border-box", display: "flex", justifyContent: "center", alignItems: "center", padding: "16px 12px", background: pal.bgSubtle }}>
             <div style={{ width: stageFor(layout).w, maxWidth: "100%", height: stageFor(layout).h, position: "relative", overflow: "hidden", borderRadius: 28, border: `1px solid ${pal.borderSubtle}`, boxShadow: `0 8px 32px ${pal.shadow}` }}>
               <Branded><ThemeProvider theme={site.theme}><Example theme={site.theme} layout="mobile" /></ThemeProvider></Branded>
             </div>
@@ -42,6 +44,7 @@ function Fullscreen({ screen, layout, onClose }) {
             <Branded><ThemeProvider theme={site.theme}><Example theme={site.theme} /></ThemeProvider></Branded>
           </div>
         )}
+      </div>
       </div>
     </div>
   );
@@ -85,7 +88,7 @@ export function ScreenPage({ slug }) {
         <ol style={{ listStyle: "none", margin: "20px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "10px 28px" }}>
           {spotsFor(screen, layout).map((h, k) => { const p = patternById(h.pattern); return (
             <li key={k} onMouseEnter={() => setSpot(k)} onMouseLeave={() => setSpot(null)} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-              <span style={{ width: 22, height: 22, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: spot === k ? pal.accent : pal.accentBg, color: spot === k ? "#fff" : pal.accentText, fontFamily: tokens.font.mono, fontSize: 11, fontWeight: 600, transition: `background ${motion.fast} ${motion.easeOut}` }}>{k + 1}</span>
+              <span style={{ width: 22, height: 22, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: spot === k ? pal.accent : pal.accentBg, color: spot === k ? pal.onAccent : pal.accentText, fontFamily: tokens.font.mono, fontSize: 11, fontWeight: 500, transition: `background ${motion.fast} ${motion.easeOut}` }}>{k + 1}</span>
               <span style={{ minWidth: 0 }}>
                 <Link to={p ? `/patterns/${p.slug}` : "/patterns"} style={{ ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.text, display: "block" }}>{p?.title || h.pattern}</Link>
                 <span style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.55 }}>{h.note}</span>

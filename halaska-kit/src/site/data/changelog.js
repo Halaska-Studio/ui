@@ -1,6 +1,14 @@
 // Dated list of what shipped. Newest first. Pure data.
 export const VERSION = "1.1.0";
 export const CHANGELOG = [
+  { date: "2026-12-10", title: "A quieter, sharper default", items: [
+    "The kit has a new default look: black, white and grey, thin lines, flat surfaces and almost no shadow. Violet is no longer the default accent. Any brand colour still works as before.",
+    "One signal colour, orange, marks what is happening now: the step an agent is on, a live cursor, the position on a slider. It follows your brand colour when you set one.",
+    "Labels, badges, table heads and dates are set in Geist Mono.",
+    "Progress bars and sliders read as a fine scale, the progress circle is an open gauge, and the confidence bar is ten cells.",
+    "Three new example screens: Inbox, Document and Dashboard, each with a phone layout. The homepage has a switcher for all five, in place of the before and after comparison.",
+    "Smaller type and more white space across the site.",
+  ] },
   { date: "2026-12-08", title: "Tighter corners", items: [
     "Tight is the new default corner style, in the kit and on this site: crisper cards, buttons and inputs, and chips and tags with a small corner instead of a full pill. Pass radius=\"round\" to BrandProvider, or pick Round in the action bar, for the earlier look.",
     "Every component preview sits centred on a quiet 4:3 stage, the same framing as the shots.",

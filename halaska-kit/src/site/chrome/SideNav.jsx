@@ -27,9 +27,9 @@ function NavLink({ to, children, active, pal, right }) {
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
         display: "flex", alignItems: "center", gap: 8, padding: "5px 10px", borderRadius: rad.sm,
-        ...tokens.type.sm, fontWeight: active ? tokens.weight.medium : tokens.weight.regular,
+        fontSize: 13, lineHeight: "18px", letterSpacing: "0.005em", fontWeight: 400,
         color: active ? pal.text : hover ? pal.text : pal.textSecondary,
-        background: active ? pal.bgMuted : "transparent",
+        background: active ? pal.bgSubtle : "transparent",
         transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.fast} ${motion.easeOut}`,
       }}>
       <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{children}</span>
@@ -47,10 +47,10 @@ function Accordion({ id, title, count, open, onToggle, pal, children }) {
         style={{
           ...interactiveBase, width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: rad.sm,
           textAlign: "left", background: hover ? pal.bgSubtle : "transparent",
-          ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, letterSpacing: "-0.01em",
+          fontSize: 13, lineHeight: "18px", letterSpacing: "0.005em", fontWeight: 400, color: pal.text,
         }}>
         <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
-        {count != null && <span style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, fontWeight: tokens.weight.regular, color: pal.textTertiary }}>{count}</span>}
+        {count != null && <span style={{ fontFamily: tokens.font.mono, fontSize: 11, color: pal.textTertiary }}>{count}</span>}
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
           style={{ transform: open ? "rotate(90deg)" : "none", transition: `transform ${motion.normal} ${motion.easeInOut}`, color: pal.textTertiary, flexShrink: 0 }}><path d="M9 6l6 6-6 6" /></svg>
       </button>
@@ -76,25 +76,29 @@ export function SideNav({ onNavigate, onCollapse }) {
   const [fbHover, setFbHover] = useState(false);
   return (
     <div onClick={(e) => { if (e.target.closest("a")) onNavigate?.(); }} style={{ fontFamily: tokens.font.sans, display: "flex", flexDirection: "column", minHeight: "100%" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, height: 32, padding: "0 4px 0 8px", marginBottom: 16 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "2px 4px 0 10px", marginBottom: 28 }}>
         <Link to="/" aria-label="Halaska UI, home" style={{ display: "inline-flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
           {/* The Halaska mark on its own, no tile behind it: ink in light, the text colour in dark. */}
-          <svg width="18" height="18" viewBox="150 150 300 300" aria-hidden="true" style={{ display: "block", flexShrink: 0 }}>
+          <svg width="18" height="18" viewBox="150 150 300 300" aria-hidden="true" style={{ display: "none", flexShrink: 0 }}>
             <path fill={theme === "dark" ? pal.text : "#051A24"} d="M440 228.343C440 229.404 439.579 230.421 438.828 231.172L376.88 293.12C374.36 295.64 376.144 299.949 379.708 299.949H436C438.209 299.949 440 301.74 440 303.949V436C440 438.209 438.209 440 436 440H373.949C371.74 440 369.949 438.209 369.949 436V310.051C369.949 304.528 365.472 300.051 359.949 300.051H308.051C303.633 300.051 300.051 303.633 300.051 308.051V366.051C300.051 368.26 298.26 370.051 296.051 370.051H234.051C231.842 370.051 230.051 371.842 230.051 374.051V436C230.051 438.209 228.26 440 226.051 440H164C161.791 440 160 438.209 160 436V371.657C160 370.596 160.421 369.579 161.172 368.828L223.12 306.88C225.64 304.36 223.856 300.051 220.292 300.051H164C161.791 300.051 160 298.26 160 296.051V164C160 161.791 161.791 160 164 160H226.051C228.26 160 230.051 161.791 230.051 164V289.949C230.051 295.472 234.528 299.949 240.051 299.949H291.949C296.367 299.949 299.949 296.367 299.949 291.949V234C299.949 231.791 301.74 230 303.949 230H365.949C368.158 230 369.949 228.209 369.949 226V164C369.949 161.791 371.74 160 373.949 160H436C438.209 160 440 161.791 440 164V228.343Z" />
           </svg>
-          <span style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>Halaska UI</span>
+          <span style={{ display: "flex", flexDirection: "column", fontSize: 13, lineHeight: "19px", letterSpacing: "0.005em", whiteSpace: "nowrap" }}>
+            <span style={{ fontWeight: 500, color: pal.text }}>Halaska UI</span>
+            <span style={{ color: pal.textSecondary }}>UI kit for AI products</span>
+          </span>
         </Link>
         {onCollapse}
       </div>
 
       <button type="button" onClick={() => { setSearch(true); onNavigate?.(); }} aria-label="Search"
-        style={{ ...interactiveBase, width: "100%", height: 34, padding: "0 8px 0 10px", borderRadius: rr(radiusFor(34)), display: "flex", alignItems: "center", gap: 8, background: pal.bgSubtle, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}`, color: pal.textTertiary, ...tokens.type.sm, textAlign: "left" }}>
+        style={{ ...interactiveBase, width: "100%", height: 32, padding: "0 8px 0 10px", borderRadius: 6, display: "flex", alignItems: "center", gap: 8, background: pal.bgSubtle, color: pal.textTertiary, fontSize: 13, letterSpacing: "0.005em", textAlign: "left" }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <span style={{ flex: 1 }}>Search</span>
         <span className="nav-kbd" style={{ display: "inline-flex" }}><Kbd theme={theme}>⌘K</Kbd></span>
       </button>
-      <div style={{ margin: "10px 0 20px" }}>
-        <Button theme={theme} variant="primary" size="sm" fullWidth onClick={() => { gate.requestPrompt({ placement: "nav" }); onNavigate?.(); }}>Use the kit</Button>
+      <div style={{ margin: "8px 0 32px" }}>
+        <button type="button" onClick={() => { gate.requestPrompt({ placement: "nav" }); onNavigate?.(); }}
+          style={{ ...interactiveBase, width: "100%", height: 32, borderRadius: 6, background: pal.text, color: pal.bg, fontSize: 13, fontWeight: 500, letterSpacing: "0.01em" }}>Use the kit</button>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
@@ -106,7 +110,7 @@ export function SideNav({ onNavigate, onCollapse }) {
           <NavLink pal={pal} to="/patterns" active={is("/patterns")}>All patterns</NavLink>
           {GROUPS.map((g) => (
             <div key={g.id}>
-              <div style={{ padding: "12px 10px 4px", ...tokens.type.xs, fontWeight: 500, color: pal.textTertiary }}>{g.title}</div>
+              <div style={{ padding: "16px 10px 5px", fontSize: 11, color: pal.textTertiary }}>{g.title}</div>
               {g.patterns.map((p) => <NavLink key={p.id} pal={pal} to={`/patterns#${p.slug}`} active={isItem("/patterns", p.slug)}>{p.title}</NavLink>)}
             </div>
           ))}

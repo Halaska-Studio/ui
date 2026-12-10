@@ -8,7 +8,7 @@ import { componentBySlug } from "../data/components/index.js";
 import { loadPatternExamples } from "../ui/examples";
 import { PreviewFrame } from "../ui/PreviewFrame";
 import { CodeBlock } from "../ui/CodeBlock";
-import { PageHeader, Section, ChipLink, PrevNext, DetailLayout, Prose } from "../ui/bits";
+import { PageHeader, Section, ChipLink, PrevNext, DetailLayout, Prose, SITE_TEXT } from "../ui/bits";
 import { AddToProject } from "../email/gate";
 import { NotFound } from "./NotFound";
 
@@ -65,7 +65,7 @@ export function PatternPage({ slug }) {
   return (
     <DetailLayout sections={sections}>
       <PageHeader title={pat.title} lead={pat.desc}>
-        <div style={{ marginTop: 16, padding: "12px 14px", borderRadius: tokens.radius.md, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}`, ...tokens.type.base, color: pal.text, lineHeight: 1.6, maxWidth: 640 }}>
+        <div style={{ marginTop: 24, paddingTop: 16, borderTop: `1px solid ${pal.borderSubtle}`, ...SITE_TEXT, color: pal.text, maxWidth: 420 }}>
           <span style={{ ...tokens.type.xs, color: pal.textTertiary, display: "block", marginBottom: 2, fontWeight: 500 }}>Use when</span>
           {docs.useWhen || "Guidance for this pattern is being written."}
         </div>
@@ -77,11 +77,11 @@ export function PatternPage({ slug }) {
 
       <Section id="states" title="States" lead={states.length ? "Each state, rendered live." : undefined}>
         {states.length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 24, marginBottom: docs.states?.length ? 24 : 0 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 48, marginBottom: docs.states?.length ? 40 : 0 }}>
             {states.map((ex) => (
               <div key={ex.name}>
-                <h3 style={{ ...tokens.type.base, fontWeight: tokens.weight.semibold, color: pal.text, margin: "0 0 4px" }}>{ex.title}</h3>
-                {ex.description && <p style={{ ...tokens.type.sm, color: pal.textSecondary, margin: "0 0 12px", lineHeight: 1.6 }}>{ex.description}</p>}
+                <h3 style={{ ...SITE_TEXT, fontWeight: 500, color: pal.text, margin: "0 0 2px" }}>{ex.title}</h3>
+                {ex.description && <p style={{ ...SITE_TEXT, color: pal.textSecondary, margin: "0 0 14px" }}>{ex.description}</p>}
                 <PreviewFrame code={ex.code} align="top" minHeight={220} replay>{({ key }) => <ex.Component key={key} />}</PreviewFrame>
               </div>
             ))}

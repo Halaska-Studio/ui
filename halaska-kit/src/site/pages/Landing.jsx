@@ -1,5 +1,5 @@
-// The landing page leads with live components, then whole screens made of
-// them, then the styles, then everything in the kit in one filterable wall.
+// The landing page leads with live components, then whole example screens made
+// of them, then the styles, then everything in the kit in one filterable wall.
 // The shell supplies the header, footer and floating copy button.
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,7 +14,7 @@ import { BRAND_COLORS, DEFAULT_SWATCH } from "../ui/Branded";
 import { CornerIcon } from "../chrome/FloatingCopy";
 import { GROUPS, PATTERNS, COMPONENTS, SCREENS, COUNTS } from "../registry";
 import { Link, navigate } from "../router";
-import { ScreenStage, BeforeAfter, LayoutToggle, useLayout, spotsFor } from "../ui/ScreenStage";
+import { ScreenStage, LayoutToggle, useLayout } from "../ui/ScreenStage";
 import { PreviewFrame } from "../ui/PreviewFrame";
 import { Branded } from "../ui/Branded";
 import { Count, TagPill, tagTone, FRAME_RADIUS } from "../ui/bits";
@@ -22,7 +22,14 @@ import { InlineGate, BOOK_URL } from "../email/gate";
 import { FAQ, HOW } from "../data/site.js";
 import { useGitHubStars, REPO_URL, GitHubStarButton } from "../chrome/GitHubStars";
 
-const GAP = "clamp(72px, 10vw, 112px)";
+const GAP = "clamp(104px, 14vw, 184px)";
+// Minimal mock (after halaska.com, Dec 2026): one 13px text size, tracked
+// slightly open, with hierarchy from black and grey rather than size or colour.
+const MIN = {
+  text: { fontSize: 13, lineHeight: "20px", letterSpacing: "0.005em" },
+  small: { fontSize: 12, lineHeight: "16px", letterSpacing: "0.005em" },
+  panel: "#FAFAFA",
+};
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Landing headline face: "suisse" (Suisse Int'l Medium) or "raster" (FK Raster Roman Compact). Styles in site.css.
 const HERO_FACE = "suisse";
@@ -32,9 +39,9 @@ function Block({ title, lead, children, id }) {
   const pal = usePalette();
   return (
     <section id={id} style={{ marginTop: GAP, scrollMarginTop: 28 }}>
-      <h2 style={{ ...tokens.type.xl, fontWeight: tokens.weight.semibold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>{title}</h2>
-      {lead && <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "10px 0 0", maxWidth: 420 }}>{lead}</p>}
-      <div style={{ marginTop: 32 }}>{children}</div>
+      <h2 style={{ ...MIN.text, fontWeight: 500, color: pal.text, margin: 0 }}>{title}</h2>
+      {lead && <p style={{ ...MIN.text, color: pal.textSecondary, margin: "2px 0 0", maxWidth: 440 }}>{lead}</p>}
+      <div style={{ marginTop: 36 }}>{children}</div>
     </section>
   );
 }
@@ -42,7 +49,7 @@ function Block({ title, lead, children, id }) {
 function ArrowLink({ to, children, strong }) {
   const pal = usePalette();
   return (
-    <Link to={to} className="tl-link" style={{ display: "inline-flex", alignItems: "center", gap: 6, ...tokens.type.base, fontWeight: tokens.weight.medium, color: strong ? pal.text : pal.textSecondary }}>
+    <Link to={to} className="tl-link" style={{ display: "inline-flex", alignItems: "center", gap: 6, ...MIN.text, color: strong ? pal.text : pal.textSecondary }}>
       <span className="tl">{children}</span><span aria-hidden="true" style={{ color: pal.textTertiary }}>→</span>
     </Link>
   );
@@ -52,52 +59,28 @@ function ArrowLink({ to, children, strong }) {
 function ViewAll({ to, children }) {
   const { theme } = useSite();
   return (
-    <div style={{ display: "flex", justifyContent: "center", marginTop: 32 }}>
-      <Button theme={theme} variant="secondary" size="lg" iconRight="→" onClick={() => navigate(to)}>{children}</Button>
+    <div style={{ marginTop: 24 }}>
+      <ArrowLink to={to} strong>{children}</ArrowLink>
     </div>
   );
 }
 
 
-
-// ─── 3. Screens ───────────────────────────────────────────────
-function ScreenBlock({ screen, layout }) {
-  const pal = usePalette();
-  const [spot, setSpot] = useState(null);
-  const spots = spotsFor(screen, layout);
-  useEffect(() => { setSpot(null); }, [layout]);
-  const active = spot != null ? spots[spot] : null;
-  return (
-    <div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 6 }}>
-        <Link to={`/screens/${screen.slug}`} className="tl" style={{ ...tokens.type.lg, fontWeight: tokens.weight.semibold, color: pal.text }}>{screen.name}</Link>
-        <span style={{ fontSize: 12, fontWeight: 500, color: pal.textTertiary }}>{screen.paradigm}</span>
-      </div>
-      <p style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 20px", maxWidth: 420 }}>{screen.description}</p>
-      <ScreenStage screen={screen} layout={layout} hotspots activeSpot={spot} onSpot={setSpot} />
-      <p aria-live="polite" style={{ ...tokens.type.sm, color: active ? pal.text : pal.textTertiary, minHeight: 44, margin: "14px 0 0", transition: `color ${motion.fast} ${motion.easeOut}` }}>
-        {active
-          ? <><span style={{ fontFamily: tokens.font.mono, color: pal.accentText, marginRight: 8 }}>{spot + 1}</span>{active.note}</>
-          : `${spots.length} patterns on this screen.`}
-      </p>
-    </div>
-  );
-}
 
 // ─── 4. Component sampler ─────────────────────────────────────
 // The demo area of a tile sits inside the visitor's brand style, so its
 // surface comes from that palette.
 function TileDemo({ children }) {
   const pal = usePalette();
-  return <div style={{ padding: 20, minWidth: 0, flex: 1, background: pal.bgElevated, transition: `background ${motion.smooth} ${motion.easeInOut}` }}>{children}</div>;
+  return <div style={{ padding: 20, minWidth: 0, flex: 1, background: "transparent" }}>{children}</div>;
 }
 function Tile({ slug, name, children }) {
   const pal = usePalette();
   return (
-    <div style={{ display: "flex", flexDirection: "column", borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden", transition: `background ${motion.smooth} ${motion.easeInOut}, border-color ${motion.smooth} ${motion.easeInOut}` }}>
+    <div style={{ display: "flex", flexDirection: "column", borderRadius: 12, background: pal.bg === "#ffffff" ? MIN.panel : pal.bgSubtle, overflow: "hidden", transition: `background ${motion.smooth} ${motion.easeInOut}` }}>
       <Branded><TileDemo>{children}</TileDemo></Branded>
-      <Link to={`/components/${slug}`} className="tl-link" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 20px", borderTop: `1px solid ${pal.borderSubtle}`, ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.textSecondary }}>
-        <span className="tl">{name}</span><span aria-hidden="true" style={{ color: pal.textTertiary }}>→</span>
+      <Link to={`/components/${slug}`} className="tl-link" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px 14px", ...MIN.small, color: pal.textSecondary }}>
+        <span className="tl">{name}</span><span aria-hidden="true" style={{ color: pal.textTertiary }}>↗</span>
       </Link>
     </div>
   );
@@ -278,29 +261,42 @@ function SnippetTile() {
   );
 }
 
-// ─── 3. Screens, one tabbed frame ─────────────────────────────
-// Before and after, then each complete screen, behind one set of tabs.
-const BEFORE = "Before and after";
-function ScreensTabs({ layout, setLayout }) {
+// Plain text tabs, as halaska.com's links: grey, the current one black.
+function TextTabs({ tabs, value, onChange, label }) {
   const pal = usePalette();
-  const tabs = [BEFORE, ...SCREENS.map((s) => s.name)];
-  const [tab, setTab] = useState(BEFORE);
-  const screen = SCREENS.find((s) => s.name === tab);
+  return (
+    <div role="tablist" aria-label={label} className="text-tabs" onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = (tabs.indexOf(value) + d + tabs.length) % tabs.length; onChange(tabs[n]); e.currentTarget.children[n].focus(); }} style={{ display: "flex", gap: 22 }}>
+      {tabs.map((t) => {
+        const on = t === value;
+        return (
+          <button key={t} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onChange(t)} style={{
+            border: "none", borderBottom: `1px solid ${on ? pal.text : "transparent"}`, background: "none", padding: "4px 0 5px", whiteSpace: "nowrap", flexShrink: 0, cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text,
+            color: on ? pal.text : pal.textTertiary, transition: `color ${motion.fast} ${motion.easeOut}`,
+          }}>{t}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── 3. Screens, one frame ────────────────────────────────────
+// Every example screen behind one set of tabs. The frame opens its page.
+function ScreenSwitcher({ layout, setLayout }) {
+  const pal = usePalette();
+  const [slug, setSlug] = useState(SCREENS[0].slug);
+  const screen = SCREENS.find((x) => x.slug === slug);
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
-        <Tabs tabs={tabs} value={tab} onChange={setTab} />
+      <div className="screen-bar" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 20 }}>
+        <TextTabs label="Example screens" tabs={SCREENS.map((x) => x.name)} value={screen.name} onChange={(n) => setSlug(SCREENS.find((x) => x.name === n).slug)} />
         <LayoutToggle value={layout} onChange={setLayout} />
       </div>
-      <div key={tab} style={{ animation: `site-fade ${motion.smooth} ${motion.easeOut} both` }}>
-        {screen
-          ? <div className={layout === "mobile" ? "screens-mobile" : undefined}><ScreenBlock screen={screen} layout={layout} /></div>
-          : <>
-              <p style={{ ...tokens.type.base, color: pal.textSecondary, lineHeight: 1.65, margin: "0 0 20px", maxWidth: 420 }}>
-                On the left, a chat screen as a coding agent left it. On the right, the same content and data built from the kit. Drag to compare.
-              </p>
-              <BeforeAfter layout={layout} />
-            </>}
+      <div key={slug + layout} role="tabpanel" aria-label={`${screen.name} screen`} style={{ animation: `site-fade ${motion.smooth} ${motion.easeOut} both` }}>
+        <Link to={`/screens/${slug}`} aria-label={`Open the ${screen.name} screen`} style={{ display: "block" }}><ScreenStage screen={screen} layout={layout} /></Link>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px 32px", flexWrap: "wrap", marginTop: 20 }}>
+          <p style={{ ...MIN.text, color: pal.textSecondary, margin: 0, maxWidth: 440, minHeight: 40 }}>{screen.description}</p>
+          <ArrowLink to={`/screens/${slug}`} strong>{`See how ${screen.name} is built`}</ArrowLink>
+        </div>
       </div>
     </div>
   );
@@ -314,17 +310,17 @@ function Segment({ label, options, value, onChange }) {
   const pal = usePalette();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-      <span style={{ ...tokens.type.xs, color: pal.textTertiary, fontWeight: 500 }}>{label}</span>
-      <div role="radiogroup" aria-label={label} style={{ display: "inline-flex", flexWrap: "wrap", gap: 2, padding: 3, borderRadius: 10, background: pal.bgSubtle, border: `1px solid ${pal.borderSubtle}`, alignSelf: "flex-start" }}>
+      <span style={{ ...MIN.small, color: pal.textSecondary }}>{label}</span>
+      <div role="radiogroup" aria-label={label} style={{ display: "inline-flex", flexWrap: "wrap", gap: 4, alignSelf: "flex-start" }}>
         {options.map((o) => {
           const on = o.value === value;
           return (
             <button key={String(o.value)} type="button" role="radio" aria-checked={on} aria-label={o.label} title={o.label} onClick={() => onChange(o.value)}
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: o.swatch ? "0 8px" : "0 10px", border: "none", cursor: "pointer", borderRadius: 7,
-                fontFamily: tokens.font.sans, ...tokens.type.sm, fontWeight: on ? tokens.weight.medium : tokens.weight.regular,
-                background: on ? pal.bgElevated : "transparent", color: on ? pal.text : pal.textTertiary,
-                boxShadow: on ? `0 1px 2px ${pal.shadow}, 0 0 0 1px ${pal.borderSubtle}` : "none",
+                display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: o.swatch ? "0 5px" : "0 10px", cursor: "pointer", borderRadius: 5,
+                fontFamily: tokens.font.sans, ...MIN.small, fontWeight: 400,
+                background: "transparent", color: on ? pal.text : pal.textTertiary,
+                border: `1px solid ${on ? pal.text : pal.borderSubtle}`,
                 transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.normal} ${motion.easeInOut}`,
               }}>
               {o.swatch ? <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 8, background: o.swatch }} /> : o.icon}
@@ -401,12 +397,12 @@ function KitWall() {
           const on = f === filter;
           return (
             <button key={f} type="button" role="radio" aria-checked={on} onClick={() => setFilter(f)} style={{
-              display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", cursor: "pointer", borderRadius: tokens.radius.pill,
-              fontFamily: tokens.font.sans, ...tokens.type.sm, fontWeight: tokens.weight.medium,
-              border: `1px solid ${on ? pal.text : pal.borderSubtle}`, background: on ? pal.text : pal.bgElevated, color: on ? pal.bg : pal.textSecondary,
+              display: "inline-flex", alignItems: "center", gap: 6, height: 28, padding: "0 10px", cursor: "pointer", borderRadius: 5,
+              fontFamily: tokens.font.sans, ...MIN.small, fontWeight: 400,
+              border: `1px solid ${on ? pal.text : pal.borderSubtle}`, background: "transparent", color: on ? pal.text : pal.textTertiary,
               transition: `background ${motion.fast} ${motion.easeOut}, color ${motion.fast} ${motion.easeOut}`,
             }}>
-              {f === "AI" ? "AI only" : f}<span style={{ fontFamily: tokens.font.mono, fontSize: 11, opacity: 0.7 }}>{count(f)}</span>
+              {f === "AI" ? "AI only" : f}<span style={{ color: pal.textTertiary }}>{count(f)}</span>
             </button>
           );
         })}
@@ -416,10 +412,10 @@ function KitWall() {
         if (!list.length) return null;
         return (
           <div key={kind} style={{ marginTop: 20 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: pal.textTertiary, padding: "0 0 8px", borderBottom: `1px solid ${pal.borderSubtle}`, marginBottom: 8 }}>{kind} · {list.length}</div>
+            <div style={{ ...MIN.text, fontWeight: 500, color: pal.text, padding: "0 0 8px", marginBottom: 4 }}>{kind} <span style={{ fontWeight: 400, color: pal.textTertiary }}>{list.length}</span></div>
             <div className="grid-names">
               {list.map((it) => (
-                <Link key={it.key} to={it.to} className="tl-link" style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", minWidth: 0, ...tokens.type.base, color: pal.textSecondary }}>
+                <Link key={it.key} to={it.to} className="tl-link" style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0", minWidth: 0, ...MIN.text, color: pal.textSecondary }}>
                   <span className="tl" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{it.name}</span>
                   {it.tags.map((t) => <TagPill key={t} tone={tagTone(t)}>{t}</TagPill>)}
                 </Link>
@@ -428,9 +424,9 @@ function KitWall() {
           </div>
         );
       })}
-      <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginTop: 32 }}>
-        <ViewAllButton to="/patterns">{`Browse ${COUNTS.patterns} patterns`}</ViewAllButton>
-        <ViewAllButton to="/components">{`Browse ${COUNTS.components} components`}</ViewAllButton>
+      <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginTop: 28 }}>
+        <ArrowLink to="/patterns" strong>{`Browse ${COUNTS.patterns} patterns`}</ArrowLink>
+        <ArrowLink to="/components" strong>{`Browse ${COUNTS.components} components`}</ArrowLink>
       </div>
     </div>
   );
@@ -454,15 +450,14 @@ function SetupTabs() {
   const pal = usePalette();
   const [tab, setTab] = useState("prompt");
   return (
-    <div style={{ borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden" }}>
-      <div role="tablist" aria-label="How to install" style={{ display: "flex", gap: 2, padding: "6px 8px", borderBottom: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle }}>
+    <div style={{ borderRadius: 12, background: pal.bg === "#ffffff" ? MIN.panel : pal.bgSubtle, overflow: "hidden" }}>
+      <div role="tablist" aria-label="How to install" style={{ display: "flex", gap: 20, padding: "16px 20px 0" }}>
         {SETUP.map((t) => {
           const on = t.id === tab;
           return (
             <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.id)} style={{
-              height: 28, padding: "0 12px", border: "none", cursor: "pointer", borderRadius: 7, fontFamily: tokens.font.sans, ...tokens.type.sm,
-              fontWeight: on ? tokens.weight.medium : tokens.weight.regular, background: on ? pal.bgElevated : "transparent", color: on ? pal.text : pal.textTertiary,
-              boxShadow: on ? `0 1px 2px ${pal.shadow}, 0 0 0 1px ${pal.borderSubtle}` : "none",
+              padding: 0, border: "none", cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text,
+              background: "transparent", color: on ? pal.text : pal.textTertiary,
             }}>{t.label}</button>
           );
         })}
@@ -470,7 +465,7 @@ function SetupTabs() {
       <div style={{ padding: 20 }}>
         {tab === "prompt" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.6, margin: 0 }}>Five lines for Claude Code, Cursor, Codex or any agent that can fetch a file. It installs the kit and restyles what you've built, one screen at a time.</p>
+            <p style={{ ...MIN.text, color: pal.textSecondary, margin: 0 }}>Five lines for Claude Code, Cursor, Codex or any agent that can fetch a file. It installs the kit and restyles what you've built, one screen at a time.</p>
             <InlineGate placement="how-it-works" />
           </div>
         )}
@@ -517,7 +512,7 @@ function StepArt({ step }) {
       </div>
       <span style={{ color: pal.textTertiary }}>→</span>
       <div style={{ width: 72, height: 54, borderRadius: 8, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, boxShadow: `0 2px 8px ${pal.shadow}`, display: "flex", flexDirection: "column", gap: 4, padding: 7 }}>
-        <span style={{ height: 5, width: "70%", borderRadius: 3, background: pal.text, opacity: 0.8 }} /><span style={{ height: 5, width: "50%", borderRadius: 3, background: pal.textTertiary, opacity: 0.5 }} /><span style={{ height: 10, width: 28, marginTop: "auto", borderRadius: 5, background: pal.accent }} />
+        <span style={{ height: 5, width: "70%", borderRadius: 3, background: pal.text, opacity: 0.8 }} /><span style={{ height: 5, width: "50%", borderRadius: 3, background: pal.textTertiary, opacity: 0.5 }} /><span style={{ height: 10, width: 28, marginTop: "auto", borderRadius: 5, background: pal.text }} />
       </div>
     </div>
   );
@@ -554,7 +549,7 @@ function FaqAnswer({ open, id, children }) {
   return (
     <div ref={wrap} id={id} role="region" aria-hidden={!open} style={{ overflow: "hidden", height: 0 }}>
       <p style={{
-        ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.7, margin: 0, padding: "0 48px 22px 0", maxWidth: 620,
+        ...MIN.text, color: pal.textSecondary, margin: 0, padding: "0 48px 18px 0", maxWidth: 560,
         transform: open ? "translateY(0)" : "translateY(1.1em)",
         transition: reducedMotion() ? "none" : `transform ${open ? 700 : 450}ms ${EASE_OUT_3}`,
       }}>{children}</p>
@@ -567,13 +562,10 @@ function FaqList() {
   const [hover, setHover] = useState(null);
   const [pressed, setPressed] = useState(null);
   return (
-    <div className="faq-grid" style={{ borderTop: `1px solid ${pal.borderSubtle}`, paddingTop: 28 }}>
+    <div className="faq-grid">
       <div className="faq-side">
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: 3, background: pal.accent, flexShrink: 0 }} />
-          <h2 style={{ ...tokens.type.xl, fontWeight: tokens.weight.semibold, letterSpacing: "-0.02em", color: pal.text, margin: 0 }}>Any questions?</h2>
-        </div>
-        <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "12px 0 0", maxWidth: 280 }}>
+        <h2 style={{ ...MIN.text, fontWeight: 500, color: pal.text, margin: 0 }}>Any questions?</h2>
+        <p style={{ ...MIN.text, color: pal.textSecondary, margin: "2px 0 0", maxWidth: 280 }}>
           The short answers. The <Link to="/docs" className="tl" style={{ color: pal.text }}>docs</Link> have the rest.
         </p>
       </div>
@@ -589,17 +581,17 @@ function FaqList() {
                   onMouseEnter={() => setHover(i)} onMouseLeave={() => { setHover(null); setPressed(null); }}
                   style={{
                     width: "100%", display: "flex", alignItems: "center", gap: 16, border: "none", cursor: "pointer", textAlign: "left",
-                    padding: "20px 0", fontFamily: tokens.font.sans, color: pal.text,
+                    padding: "14px 0", fontFamily: tokens.font.sans, color: pal.text,
                     background: hot && pressed !== i ? pal.bgSubtle : "transparent",
                     transition: `background 450ms ${EASE_HOVER}`,
                   }}>
                   <span style={{
-                    flex: 1, minWidth: 0, fontSize: "clamp(17px, 1.6vw, 21px)", lineHeight: 1.3, fontWeight: tokens.weight.semibold, letterSpacing: "-0.015em",
+                    flex: 1, minWidth: 0, ...MIN.text, fontWeight: open ? 500 : 400, color: open || hot ? pal.text : pal.textSecondary,
                     paddingLeft: hot ? 10 : 0, transition: `padding 450ms ${EASE_HOVER}`,
                   }}>{q}</span>
                   <span style={{ paddingRight: hot ? 10 : 4, transition: `padding 450ms ${EASE_HOVER}`, display: "inline-flex" }}>
                     <span aria-hidden="true" style={{
-                      width: 12, height: 12, background: pal.accent, flexShrink: 0,
+                      width: 8, height: 8, background: open ? pal.text : pal.textMuted, flexShrink: 0,
                       borderRadius: open ? 6 : hot ? 4 : 2.5,
                       transform: open ? "rotate(45deg) scale(0.72)" : hot ? "rotate(-16deg) scale(0.82)" : "none",
                       transition: `transform 450ms ${EASE_HOVER}, border-radius 450ms ${EASE_HOVER}`,
@@ -631,31 +623,30 @@ function StudioCta() {
     io.observe(ref.current);
     return () => io.disconnect();
   }, []);
-  const pill = { display: "inline-flex", alignItems: "center", gap: 8, height: 46, padding: "0 22px", borderRadius: 999, cursor: "pointer", fontFamily: tokens.font.sans, ...tokens.type.base, fontWeight: tokens.weight.semibold };
+  const pill = { display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 16px", borderRadius: 6, cursor: "pointer", fontFamily: tokens.font.sans, ...MIN.text, fontWeight: 500 };
   return (
     <div ref={ref} className="cta-panel" style={{
-      position: "relative", overflow: "hidden", borderRadius: 24, border: `1px solid ${pal.borderSubtle}`,
-      background: theme === "dark" ? pal.bgSubtle : "#F4F4F2", padding: "clamp(72px, 11vw, 150px) 24px", textAlign: "center",
+      position: "relative", overflow: "hidden", borderRadius: 12,
+      background: theme === "dark" ? pal.bgSubtle : MIN.panel, padding: "clamp(72px, 10vw, 128px) 24px", textAlign: "center",
     }}>
-      <div aria-hidden="true" className="cta-grid" style={{ color: pal.text }} />
       <div style={{
         position: "relative", display: "flex", flexDirection: "column", alignItems: "center",
         opacity: shown ? 1 : 0, transform: shown ? "none" : "translateY(100px)",
         transition: `opacity 1000ms ${EASE_HOVER}, transform 1000ms ${EASE_HOVER}`,
       }}>
-        <h2 style={{ fontSize: "clamp(28px, 4vw, 40px)", lineHeight: 1.1, fontWeight: tokens.weight.semibold, letterSpacing: "-0.025em", color: pal.text, margin: 0, maxWidth: 620 }}>
+        <h2 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(24px, 2.6vw, 28px)", color: pal.text, margin: 0, maxWidth: 620 }}>
           Want it designed into your product?
         </h2>
-        <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.6, margin: "14px 0 0", maxWidth: 460 }}>
+        <p style={{ ...MIN.text, color: pal.textSecondary, margin: "12px 0 0", maxWidth: 420 }}>
           Halaska Studio designs and builds AI product interfaces with founders. This is the kit behind <a href="https://dash.halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.text }}>Dash</a>.
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 28 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 24 }}>
           <button type="button" className="cta-btn" onClick={() => window.open(BOOK_URL, "_blank", "noopener,noreferrer")}
             style={{ ...pill, border: "none", background: pal.text, color: pal.bg }}>Book a call <span aria-hidden="true">↗</span></button>
           <button type="button" className="cta-btn" onClick={() => gate.requestPrompt({ placement: "cta" })}
-            style={{ ...pill, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, color: pal.text }}>Use the kit</button>
+            style={{ ...pill, border: "none", background: pal.bgMuted, color: pal.text }}>Use the kit</button>
         </div>
-        <p style={{ ...tokens.type.sm, color: pal.textTertiary, margin: "24px 0 0" }}>
+        <p style={{ ...MIN.small, color: pal.textTertiary, margin: "20px 0 0" }}>
           Made by <a href="https://chrishalaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.textSecondary }}>Chris Halaska</a> and <a href="https://halaska.com" target="_blank" rel="noreferrer" className="tl" style={{ color: pal.textSecondary }}>Halaska Studio</a>
         </p>
       </div>
@@ -668,41 +659,33 @@ export function Landing() {
   const { theme } = useSite();
   const pal = usePal(theme);
   const textLink = { color: pal.text };
-  // One layout choice drives the comparison and the screens.
+  // One layout choice drives every example screen.
   const [layout, setLayout] = useLayout();
-  const stars = useGitHubStars();
 
   return (
     <div className="site-landing">
       {/* 1. Hero */}
-      <section style={{ paddingTop: 72 }}>
-        <div style={{ maxWidth: 640 }}>
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
-          <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer" style={{
-            display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 12px 5px 10px", borderRadius: tokens.radius.pill,
-            border: `1px solid ${pal.borderSubtle}`, background: pal.bgSubtle, ...tokens.type.sm, fontWeight: tokens.weight.medium, color: pal.textSecondary,
-          }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ color: pal.text }}><path d="M20 12 12 20M18.5 3.5 3.5 18.5" /></svg>
-            Built on shadcn/ui
-          </a>
-          <GitHubStarButton height={30.5} pill />
-          </div>
-          <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(34px, 6.4vw, 56px)", color: pal.text, margin: 0 }}>
-            Make your AI prototype look designed.
+      <section style={{ paddingTop: "clamp(88px, 11vw, 144px)" }}>
+        <div style={{ maxWidth: 520 }}>
+          <h1 className="hero-title" data-face={HERO_FACE} style={{ fontSize: "clamp(28px, 3vw, 34px)", color: pal.text, margin: 0 }}>
+            Make your AI prototype<br />look designed.
           </h1>
-          <p style={{ ...tokens.type.md, color: pal.textSecondary, lineHeight: 1.65, margin: "20px 0 28px", maxWidth: 420 }}>
+          <p style={{ ...MIN.text, color: pal.textSecondary, margin: "18px 0 28px", maxWidth: 420 }}>
             Free, MIT-licensed components and patterns for AI products: {COUNTS.components} components and {COUNTS.patterns} patterns in one React file, built on shadcn/ui. Paste one prompt into your coding agent and it applies them.
           </p>
-          <InlineGate placement="hero" size="lg" />
-          <p style={{ ...tokens.type.sm, color: pal.textTertiary, margin: "18px 0 0" }}>
-            Built by <Link to="https://chrishalaska.com" className="tl" style={{ ...textLink, color: pal.textSecondary }}>Chris Halaska</Link> and <Link to="https://halaska.com" className="tl" style={{ ...textLink, color: pal.textSecondary }}>Halaska Studio</Link>
-          </p>
+          <InlineGate placement="hero" />
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 32px", marginTop: 40, paddingTop: 20, borderTop: `1px solid ${pal.borderSubtle}` }}>
-          <Link to="/patterns"><Count n={COUNTS.patterns} label="patterns" /></Link>
-          <Link to="/components"><Count n={COUNTS.components} label="components" /></Link>
-          {stars != null && <a href={REPO_URL} target="_blank" rel="noreferrer"><Count n={stars.toLocaleString("en")} label={stars === 1 ? "GitHub star" : "GitHub stars"} /></a>}
-        </div>
+        <ul style={{ listStyle: "none", padding: 0, display: "flex", flexWrap: "wrap", gap: 6, margin: "36px 0 0" }}>
+          {[
+            [`${COUNTS.components} components`, "/components"],
+            [`${COUNTS.patterns} patterns`, "/patterns"],
+            ["Built on shadcn/ui", "https://ui.shadcn.com"],
+            ["MIT licence", "/docs"],
+          ].map(([label, to]) => (
+            <li key={label}><Link to={to} className="chip" style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 8px", borderRadius: 4, border: `1px solid ${pal.borderSubtle}`, ...MIN.small, color: pal.textSecondary }}>{label}</Link></li>
+          ))}
+        </ul>
+        <div style={{ marginTop: 12 }}><GitHubStarButton height={26} /></div>
       </section>
 
       {/* 2. Live components, first */}
@@ -715,8 +698,8 @@ export function Landing() {
       </Block>
 
       {/* 3. Whole screens, made of the components */}
-      <Block title="Whole screens, made of the components" lead="The same chat before and after the kit, then complete screens built only from it. Each marker names the pattern in that part of the screen.">
-        <ScreensTabs layout={layout} setLayout={setLayout} />
+      <Block title="Whole screens, made of the components" lead="A chat, a board, an inbox, a document and a dashboard. Each one is live, and made only from what is in the kit.">
+        <ScreenSwitcher layout={layout} setLayout={setLayout} />
       </Block>
 
       {/* 4. Styles */}
@@ -735,14 +718,13 @@ export function Landing() {
         <SetupTabs />
         <ol className="how-steps" style={{ listStyle: "none", padding: 0, margin: "40px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 16 }}>
           {HOW.map(([title, body], i) => (
-            <li key={title} style={{ display: "flex", flexDirection: "column", borderRadius: FRAME_RADIUS, border: `1px solid ${pal.borderSubtle}`, background: pal.bgElevated, overflow: "hidden" }}>
-              <div aria-hidden="true" style={{ height: 132, background: pal.bgSubtle, borderBottom: `1px solid ${pal.borderSubtle}`, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+            <li key={title} style={{ display: "flex", flexDirection: "column" }}>
+              <div aria-hidden="true" style={{ height: 140, borderRadius: 12, background: pal.bg === "#ffffff" ? MIN.panel : pal.bgSubtle, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
                 <StepArt step={i} />
               </div>
-              <div style={{ padding: 18 }}>
-                <div style={{ fontFamily: tokens.font.mono, fontSize: 12, color: pal.accentText, marginBottom: 8 }}>{`0${i + 1}`}</div>
-                <div style={{ ...tokens.type.md, fontWeight: tokens.weight.semibold, color: pal.text }}>{title}</div>
-                <p style={{ ...tokens.type.sm, color: pal.textSecondary, lineHeight: 1.65, margin: "6px 0 0" }}>{body}</p>
+              <div style={{ padding: "14px 2px 0" }}>
+                <div style={{ ...MIN.text, fontWeight: 500, color: pal.text }}><span style={{ color: pal.textTertiary, fontWeight: 400, marginRight: 8 }}>{i + 1}</span>{title}</div>
+                <p style={{ ...MIN.text, color: pal.textSecondary, margin: "2px 0 0" }}>{body}</p>
               </div>
             </li>
           ))}
