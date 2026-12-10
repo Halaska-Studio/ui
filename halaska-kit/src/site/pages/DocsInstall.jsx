@@ -98,7 +98,7 @@ export function DocsInstall() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 16 }}>
           {FACTS.map((f) => (
             <span key={f} style={{
-              display: "inline-flex", alignItems: "center", height: 26, padding: "0 10px", borderRadius: tokens.radius.pill,
+              display: "inline-flex", alignItems: "center", height: 26, padding: "0 10px", borderRadius: 5,
               background: pal.bgSubtle, boxShadow: `inset 0 0 0 1px ${pal.borderSubtle}`, color: pal.textSecondary, ...tokens.type.sm,
             }}>{f}</span>
           ))}

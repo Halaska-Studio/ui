@@ -12,14 +12,14 @@ export function Footer() {
   const col = (title, links) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 130 }}>
       <span style={{ fontSize: 12, color: pal.textTertiary }}>{title}</span>
-      {links.map(([label, to]) => <Link key={label} to={to} className="tl" style={{ fontSize: 14, lineHeight: "20px", color: pal.textSecondary }}>{label}</Link>)}
+      {links.map(([label, to]) => <Link key={label} to={to} className="tl" style={{ fontSize: 13, lineHeight: "19px", color: pal.textSecondary }}>{label}</Link>)}
     </div>
   );
   return (
-    <footer className="site-footer" style={{ padding: "48px 40px 120px", fontFamily: tokens.font.sans }}>
+    <footer className="site-footer" style={{ padding: "72px 40px 136px", fontFamily: tokens.font.sans }}>
       <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", gap: 48, flexWrap: "wrap", justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 380 }}>
-          <span style={{ fontSize: 14, lineHeight: "20px", fontWeight: 500, color: pal.text }}>Get new patterns by email</span>
+          <span style={{ fontSize: 13, lineHeight: "20px", fontWeight: 500, color: pal.text }}>Get new patterns by email</span>
           <Text size="sm" theme={theme} style={{ color: pal.textSecondary, lineHeight: 1.6 }}>New patterns and components land roughly monthly. One email when they do.</Text>
           <UpdatesInline placement="footer" />
           <Link to="/changelog" className="tl" style={{ ...tokens.type.xs, fontFamily: tokens.font.mono, color: pal.textTertiary, marginTop: 8 }}>v{VERSION} · MIT · react and react-dom only</Link>

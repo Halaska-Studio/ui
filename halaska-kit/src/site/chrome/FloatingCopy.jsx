@@ -130,11 +130,14 @@ export function FloatingCopy({ target }) {
 
       {divider}
 
+      {/* On phones search lives in the menu, so everything here fits. */}
+      <span className="bar-search" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
       <button type="button" aria-label="Search" title="Search" onClick={() => { setColorOpen(false); setSearch(true); }} style={iconBtn}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
 
       {divider}
+      </span>
 
       {/* Light and dark: a sliding toggle */}
       <button type="button" role="switch" aria-checked={isDark} aria-label="Dark mode" onClick={() => setTheme(isDark ? "light" : "dark")}

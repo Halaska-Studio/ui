@@ -28,7 +28,8 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "document"
    ]
   },
   "pat-message": {
@@ -51,7 +52,9 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox",
+    "document"
    ]
   },
   "pat-chat": {
@@ -97,7 +100,9 @@
     "agent-glyph",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "inbox"
+   ]
   },
   "pat-context": {
    "components": [
@@ -113,7 +118,9 @@
     "segmented-control",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "inbox"
+   ]
   },
   "pat-recommendation": {
    "components": [
@@ -125,7 +132,9 @@
     "stack",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "document"
+   ]
   },
   "pat-feedback": {
    "components": [
@@ -161,7 +170,8 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox"
    ]
   },
   "pat-autonomy": {
@@ -172,7 +182,9 @@
     "stack",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "dashboard"
+   ]
   },
   "pat-permissions": {
    "components": [
@@ -193,7 +205,9 @@
     "thinking-indicator",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "inbox"
+   ]
   },
   "pat-status": {
    "components": [
@@ -205,7 +219,8 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "document"
    ]
   },
   "pat-tools": {
@@ -227,7 +242,9 @@
     "stack",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "dashboard"
+   ]
   },
   "pat-handoff": {
    "components": [
@@ -270,7 +287,10 @@
     "stack",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "inbox",
+    "dashboard"
+   ]
   },
   "pat-error-repair": {
    "components": [
@@ -300,7 +320,9 @@
     "stack",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "document"
+   ]
   },
   "pat-diff": {
    "components": [
@@ -334,7 +356,8 @@
     "typography"
    ],
    "screens": [
-    "board"
+    "board",
+    "dashboard"
    ]
   },
   "pat-comparison": {
@@ -376,7 +399,9 @@
     "separator",
     "typography"
    ],
-   "screens": []
+   "screens": [
+    "dashboard"
+   ]
   },
   "pat-notifications": {
    "components": [
@@ -428,7 +453,9 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox",
+    "document"
    ]
   },
   "badge": {
@@ -452,7 +479,10 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox",
+    "document",
+    "dashboard"
    ]
   },
   "calendar": {
@@ -460,7 +490,9 @@
     "pat-context-bar",
     "pat-space-deck"
    ],
-   "screens": []
+   "screens": [
+    "document"
+   ]
   },
   "stack": {
    "patterns": [
@@ -540,7 +572,10 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox",
+    "document",
+    "dashboard"
    ]
   },
   "orb": {
@@ -550,7 +585,8 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "document"
    ]
   },
   "status-dot": {
@@ -600,7 +636,9 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox",
+    "dashboard"
    ]
   },
   "message": {
@@ -674,7 +712,10 @@
    ],
    "screens": [
     "chat",
-    "board"
+    "board",
+    "inbox",
+    "document",
+    "dashboard"
    ]
   },
   "segmented-control": {
@@ -682,7 +723,9 @@
     "pat-confidence",
     "pat-agent-setup"
    ],
-   "screens": []
+   "screens": [
+    "dashboard"
+   ]
   },
   "ai-suggestion-badge": {
    "patterns": [
@@ -735,7 +778,9 @@
     "pat-tasks"
    ],
    "screens": [
-    "chat"
+    "chat",
+    "inbox",
+    "dashboard"
    ]
   },
   "spinner": {
@@ -794,7 +839,9 @@
    "patterns": [
     "pat-agent-setup"
    ],
-   "screens": []
+   "screens": [
+    "inbox"
+   ]
   },
   "slider": {
    "patterns": [
@@ -823,13 +870,16 @@
   "search-input": {
    "patterns": [],
    "screens": [
-    "chat"
+    "chat",
+    "inbox"
    ]
   },
   "chat-input": {
    "patterns": [],
    "screens": [
-    "board"
+    "board",
+    "inbox",
+    "document"
    ]
   },
   "dot-grid": {
@@ -897,6 +947,62 @@
     "skeleton",
     "typography",
     "zoom-control"
+   ]
+  },
+  "inbox": {
+   "patterns": [
+    "pat-queue",
+    "pat-streaming",
+    "pat-approval",
+    "pat-confidence",
+    "pat-audit",
+    "pat-citations"
+   ],
+   "components": [
+    "agent-glyph",
+    "avatar",
+    "badge",
+    "button",
+    "chat-input",
+    "confidence-bar",
+    "progress",
+    "search-input",
+    "typography"
+   ]
+  },
+  "document": {
+   "patterns": [
+    "pat-diff-view",
+    "pat-recommendation",
+    "pat-streaming",
+    "pat-status",
+    "pat-prompt-input"
+   ],
+   "components": [
+    "avatar",
+    "badge",
+    "button",
+    "calendar",
+    "chat-input",
+    "orb",
+    "typography"
+   ]
+  },
+  "dashboard": {
+   "patterns": [
+    "pat-insights",
+    "pat-digest",
+    "pat-autonomy",
+    "pat-tasks",
+    "pat-audit"
+   ],
+   "components": [
+    "agent-glyph",
+    "badge",
+    "button",
+    "progress",
+    "segmented-control",
+    "typography"
    ]
   }
  }

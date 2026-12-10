@@ -1,9 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { ChatParadigmExample, BeforeAfterSection, ThemeProvider } from "../halaska-kit-v1.0.jsx";
+import { ChatParadigmExample, DashboardScreenExample } from "../halaska-kit-v1.0.jsx";
 import App from "./site/App.jsx";
 
-// ?shot=after | ?shot=before-after | ?shot=og render one piece on its own, for the
+// ?shot=after | ?shot=dashboard | ?shot=og render one piece on its own, for the
 // README screenshots. Everything else is the site (src/site).
 const shot = new URLSearchParams(window.location.search).get("shot");
 // Open Graph card, 1200x630: wordmark and one line on the left, the Chat
@@ -34,7 +34,7 @@ const OgCard = () => (
 const Shot = () => shot === "og" ? <OgCard /> : shot === "after" ? (
   <div style={{ width: 1200, height: 760, position: "relative", overflow: "hidden" }}><ChatParadigmExample theme="light" /></div>
 ) : (
-  <div style={{ width: 900, padding: 40, background: "#fff" }}><ThemeProvider theme="light"><BeforeAfterSection theme="light" /></ThemeProvider></div>
+  <div style={{ width: 1200, height: 760, position: "relative", overflow: "hidden" }}><DashboardScreenExample theme="light" /></div>
 );
 
 ReactDOM.createRoot(document.getElementById("root")).render(

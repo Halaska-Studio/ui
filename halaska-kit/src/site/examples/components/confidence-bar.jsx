@@ -23,7 +23,7 @@ export function WithLabel() {
   );
 }
 
-// @example Levels | Green above 80, amber above 50, red at 50 and below.
+// @example Levels | Only a score of 50 or below takes colour.
 export function Levels() {
   return (
     <Stack gap={12} style={{ width: 340 }}>
