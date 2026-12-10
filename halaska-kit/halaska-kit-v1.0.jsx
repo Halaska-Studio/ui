@@ -131,6 +131,15 @@ const GLOBAL_STYLES = `
 @media (prefers-reduced-motion: reduce) {
   [data-halaska-orb] span { animation: none !important; opacity: 0.6 !important; transform: none !important; }
 }
+/* A reasoning step's glyph while that step runs: round glyphs turn, the rest breathe. */
+@keyframes halaska-glyph-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes halaska-glyph-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.7); opacity: 0.5; }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-halaska-calm] { animation: none !important; }
 }
@@ -1366,6 +1375,13 @@ function ThemeToggle({ theme: themeProp, onChange, size = 32 }) {
   );
 }
 
+// Where a tab sits inside its bar, in layout pixels. Uses offsets, not
+// getBoundingClientRect, so it stays right when an ancestor is scaled.
+function kitOffsetLeft(el) { let x = 0; while (el) { x += el.offsetLeft; el = el.offsetParent; } return x; }
+function kitTabRect(btn, container) {
+  return { left: kitOffsetLeft(btn) - kitOffsetLeft(container) - container.clientLeft, width: btn.offsetWidth };
+}
+
 function SegmentedControl({ options, value, onChange, theme: tp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
   const [indicator, setIndicator] = useState({});
@@ -1375,8 +1391,7 @@ function SegmentedControl({ options, value, onChange, theme: tp }) {
   const update = useCallback(() => {
     const btn = btnRefs.current[value]; const container = containerRef.current;
     if (btn && container) {
-      // Layout sizes, not screen sizes, so it holds inside a scaled parent.
-      setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+      setIndicator(kitTabRect(btn, container));
     }
   }, [value]);
 
@@ -2127,9 +2142,7 @@ function SubtleTabs({ tabs, value, onChange, theme: tp }) {
     const measure = () => {
       const btn = containerRef.current?.querySelector(`[data-subtle-tab="${value}"]`);
       if (btn) {
-        const p = containerRef.current.getBoundingClientRect();
-        const r = btn.getBoundingClientRect();
-        setRect({ left: r.left - p.left, width: r.width });
+        setRect(kitTabRect(btn, containerRef.current));
         setReady(true);
       }
     };
@@ -3160,9 +3173,7 @@ function Tabs({ tabs, value, onChange, theme: tp }) {
     const measure = () => {
       const btn = containerRef.current?.querySelector(`[data-tab="${value}"]`);
       if (btn) {
-        const p = containerRef.current.getBoundingClientRect();
-        const r = btn.getBoundingClientRect();
-        setRect({ left: r.left - p.left, width: r.width });
+        setRect(kitTabRect(btn, containerRef.current));
         setReady(true);
       }
     };
@@ -16189,11 +16200,11 @@ const REASON_STEPS = [
 
 // Text glyphs, no emoji, so they take the text colour and render everywhere
 const REASON_KINDS = {
-  thought: { glyph: "◌", label: "Thought" },
-  search:  { glyph: "◔", label: "Searched" },
-  read:    { glyph: "▤", label: "Read" },
-  tool:    { glyph: "▸", label: "Ran a tool" },
-  write:   { glyph: "◆", label: "Wrote" },
+  thought: { glyph: "◌", label: "Thought", motion: "spin" },
+  search:  { glyph: "◔", label: "Searched", motion: "spin" },
+  read:    { glyph: "▤", label: "Read", motion: "pulse" },
+  tool:    { glyph: "▸", label: "Ran a tool", motion: "pulse" },
+  write:   { glyph: "◆", label: "Wrote", motion: "pulse" },
 };
 
 const ReasoningStepsSeconds = (ms) => (ms >= 10000 ? `${Math.round(ms / 1000)}s` : `${(ms / 1000).toFixed(1)}s`);
@@ -16213,7 +16224,13 @@ function ReasoningStepsRow({ step, state, stepMs, theme }) {
         width: 14, flexShrink: 0, textAlign: "center", ...tokens.type.sm, lineHeight: "19px",
         fontFamily: tokens.font.mono, color: active ? pal.signal : pal.textTertiary,
         transition: `color ${motion.smooth} ${motion.easeInOut}`,
-      }}>{kind.glyph}</span>
+      }}>
+        {/* The glyph moves while its step runs, and settles when it is done. */}
+        <span data-halaska-calm="" style={{
+          display: "inline-block", transformOrigin: "50% 55%",
+          animation: active ? (kind.motion === "spin" ? "halaska-glyph-spin 1.1s linear infinite" : "halaska-glyph-pulse 0.9s ease-in-out infinite") : "none",
+        }}>{kind.glyph}</span>
+      </span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <Text size="sm" weight={active ? "medium" : "regular"} theme={theme}
           style={{ display: "block", color: active ? pal.text : pal.textSecondary, transition: `color ${motion.smooth} ${motion.easeInOut}` }}>{step.label}</Text>
@@ -16312,15 +16329,18 @@ function ReasoningSteps({
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
         style={{
           ...interactiveBase, display: "flex", alignItems: "center", gap: 10, width: "100%",
-          padding: "8px 10px", borderRadius: rad.sm, textAlign: "left",
+          padding: "8px 10px 8px 12px", borderRadius: rad.sm, textAlign: "left",
           background: hover && done ? pal.bgSubtle : "transparent",
           cursor: done ? "pointer" : "default", color: pal.text,
         }}>
-        {done ? (
-          <ChevronIcon size={12} direction={open ? "down" : "right"} style={{ color: pal.textTertiary }} />
-        ) : (
-          <ThinkingIndicator label="" size="sm" theme={theme} />
-        )}
+        {/* Same 14px column as the step glyphs below, so the header text lines up with the step labels */}
+        <span style={{ width: 14, flexShrink: 0, display: "flex", justifyContent: "center", alignItems: "center" }}>
+          {done ? (
+            <ChevronIcon size={12} direction={open ? "down" : "right"} style={{ color: pal.textTertiary }} />
+          ) : (
+            <ThinkingIndicator label="" size="sm" theme={theme} />
+          )}
+        </span>
         <Text size="sm" weight="medium" secondary theme={theme} style={{ flex: 1, minWidth: 0 }} truncate>
           {done ? summary : runningLabel}
         </Text>
