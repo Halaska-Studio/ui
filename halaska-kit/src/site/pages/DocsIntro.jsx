@@ -38,11 +38,12 @@ export function DocsIntro() {
       <PageHeader title="Introduction"
         lead={`Halaska UI is a free, MIT-licensed React kit for AI products: ${COUNTS.components} components and ${COUNTS.patterns} patterns in one file, built on the shadcn/ui base. It needs react and react-dom, nothing else.`} />
 
-      <Section id="whats-in-it" title="What's in it" lead="Three layers, each built from the one below.">
+      <Section id="whats-in-it" title="What's in it" lead="Three layers, each built from the one below, and skills to build with them.">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 12 }}>
           <Tile to="/components" title="Components" count={COUNTS.components} body="The shadcn/ui list you know, plus the parts an AI product needs." />
           <Tile to="/patterns" title="Patterns" count={COUNTS.patterns} body="Thinking, plans, approvals, tool calls, receipts and recovery." />
           <Tile to="/screens" title="Screens" count={SCREENS.length} body="Whole screens built only from the kit, marked with the patterns they use." />
+          <Tile to="/skills" title="Skills" body="Claude skills ready to use." />
         </div>
       </Section>
 

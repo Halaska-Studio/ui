@@ -68,6 +68,7 @@ let out = `# Halaska UI
 - [Patterns](https://ui.halaska.com/patterns): 40 AI UX patterns in six lifecycle groups
 - [Components](https://ui.halaska.com/components): 90 components, grouped Agents, Generative UI, Content, Feedback, Forms, Layout, Navigation, Overlays
 - [Screens](https://ui.halaska.com/screens): Chat and Board, two complete example screens
+- [Skills](https://ui.halaska.com/skills): free Claude skills for building with the kit, each with its SKILL.md
 - [Changelog](https://ui.halaska.com/changelog)
 
 # API reference for coding agents
