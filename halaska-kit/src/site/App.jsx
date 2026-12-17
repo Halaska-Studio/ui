@@ -24,6 +24,7 @@ import { Changelog } from "./pages/Changelog";
 import { ShotsPage } from "./pages/Shots";
 import { LabPage } from "./pages/LabPage";
 import { NotFound } from "./pages/NotFound";
+import { SkillsIndex, SkillPage } from "./pages/Skills";
 import { DocsIntro, DocsAccessibility } from "./pages/DocsIntro";
 import "./site.css";
 
@@ -42,6 +43,7 @@ function route(path) {
   if (a === "docs" && b === "accessibility") return { page: <DocsAccessibility /> };
   if (a === "docs" && !b) return { page: <DocsIntro /> };
   if (a === "styles" && !b) return { page: <Styles /> };
+  if (a === "skills") return b ? { page: <SkillPage slug={b} /> } : { page: <SkillsIndex /> };
   if (a === "changelog") return { page: <Changelog /> };
   if (a === "shots" && !b) return { page: <ShotsPage /> };
   if (a === "lab") return b ? { page: <LabPage slug={b} /> } : { page: <ShotsPage /> };

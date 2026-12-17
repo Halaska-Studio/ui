@@ -24,6 +24,8 @@ const { GROUP_INTROS } = await imp("data/patterns/groups.js");
 const { CHANGELOG, VERSION } = await imp("data/changelog.js");
 const { PARITY_SUMMARY } = await imp("data/parity.js");
 const { SHOTS, shotPath } = await imp("data/shots.js");
+const { SKILLS, SKILLS_LEAD, skillPath, skillFile } = await imp("data/skills.js");
+const skillText = (s) => readFileSync(join(root, "public", skillFile(s).slice(1)), "utf8");
 const TODAY = new Date().toISOString().slice(0, 10);
 const LAST = CHANGELOG[0]?.date || TODAY;
 const patterns = registry.groups.flatMap((g) => g.patterns.map((p) => ({ ...p, group: g.title, groupId: g.id })));
@@ -56,7 +58,7 @@ ${list(COMPONENTS.map((c) => `${link(`/components/${c.slug}`, c.name)}: ${esc(c.
 <h2>Questions people ask</h2>
 ${FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}
 <h2>Links</h2>
-${list([link("/docs/install", "Install"), link("/styles", "Styles"), link("/docs/theming", "Theming"), link("/changelog", `Changelog (version ${VERSION})`), link("/llms.txt", "llms.txt, the API reference for coding agents"), link("https://github.com/Halaska-Studio/ui", "Source on GitHub"), link("https://chrishalaska.com", "Chris Halaska"), link("https://halaska.com", "Halaska Studio")])}`;
+${list([link("/docs/install", "Install"), link("/styles", "Styles"), link("/docs/theming", "Theming"), link("/skills", "Skills, free Claude skills for building with the kit"), link("/changelog", `Changelog (version ${VERSION})`), link("/llms.txt", "llms.txt, the API reference for coding agents"), link("https://github.com/Halaska-Studio/ui", "Source on GitHub"), link("https://chrishalaska.com", "Chris Halaska"), link("https://halaska.com", "Halaska Studio")])}`;
 
 const bodyPattern = (p) => {
   const d = PATTERN_DOCS[p.id] || {};
@@ -93,6 +95,12 @@ const bodyScreen = (s) => {
 ${rel.components?.length ? `<h2>Built from</h2><p>${rel.components.map((x) => compBySlug[x] ? link(`/components/${x}`, compBySlug[x].name) : esc(x)).join(", ")}</p>` : ""}`;
 };
 
+const bodySkill = (s) => `<p>${esc(s.line)}</p><p>For ${esc(s.forWho.charAt(0).toLowerCase() + s.forWho.slice(1))}</p><p>Updated ${esc(s.updated)}.</p>
+<h2>What it does</h2><ol>${s.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+<h2>Get the skill</h2><p>${esc(s.install)} Download: ${link(skillFile(s), "SKILL.md")}.</p>
+<pre><code>${esc(skillText(s))}</code></pre>
+<h2>More</h2>${list([link(s.page, "The skill's own page"), ...(s.note?.published ? [link(s.note.href, "The note on halaska.com")] : []), link("/skills", "All skills")])}`;
+
 const bodyChangelog = () => CHANGELOG.map((e) => `<h2>${esc(e.date)}: ${esc(e.title)}</h2>${list(e.items.map(esc))}`).join("");
 const bodyIndex = (links, intro) => `<p>${esc(intro)}</p>${list(links.map(([href, text, line]) => `${link(href, text)}${line ? `: ${esc(line)}` : ""}`))}`;
 
@@ -101,13 +109,15 @@ const pages = [
   { path: "/screens", title: "Screens", description: "Full example screens built only from the kit, annotated with the patterns they use.", body: bodyIndex(SCREENS.map((s) => [`/screens/${s.slug}`, `${s.name} screen`, s.description]), "Whole product screens built only from the kit's patterns and components.") },
   { path: "/patterns", title: "Patterns", description: `${patterns.length} AI UX patterns grouped by lifecycle: what to reach for, and when.`, body: registry.groups.map((g) => `<h2 id="${esc(g.id)}">${esc(g.title)}</h2><p>${esc(GROUP_INTROS[g.id] || g.blurb || "")}</p>${list(g.patterns.map((p) => `${link(`/patterns/${pslug(p)}`, p.title)}: ${esc(PATTERN_DOCS[p.id]?.useWhen || p.desc)}`))}`).join("") },
   { path: "/components", title: "Components", description: `${COMPONENTS.length} components: shadcn/ui parity plus the Halaska additions.`, body: `<p>${esc(PARITY_SUMMARY)}</p>` + [...new Set(COMPONENTS.map((c) => c.group))].map((g) => `<h2>${esc(g)}</h2>${list(COMPONENTS.filter((c) => c.group === g).map((c) => `${link(`/components/${c.slug}`, c.name)}: ${esc(c.description)}`))}`).join("") },
-  { path: "/docs", title: "Introduction", description: "What Halaska UI is, what's in it, and how to install it: one prompt, one file, or the shadcn CLI.", body: `<p>${esc(ABOUT)}</p><ul><li>${link("/components", "Components")}</li><li>${link("/patterns", "Patterns")}</li><li>${link("/screens", "Screens")}</li><li>${link("/docs/install", "Install")}</li><li>${link("/docs/accessibility", "Accessibility")}</li></ul>` },
+  { path: "/docs", title: "Introduction", description: "What Halaska UI is, what's in it, and how to install it: one prompt, one file, or the shadcn CLI.", body: `<p>${esc(ABOUT)}</p><ul><li>${link("/components", "Components")}</li><li>${link("/patterns", "Patterns")}</li><li>${link("/screens", "Screens")}</li><li>${link("/skills", "Skills")}</li><li>${link("/docs/install", "Install")}</li><li>${link("/docs/accessibility", "Accessibility")}</li></ul>` },
   { path: "/docs/accessibility", title: "Accessibility", description: "How each Halaska UI component handles keyboard, focus, roles and labels.", body: COMPONENTS.filter((c) => (c.a11y || []).length).map((c) => `<h2>${link(`/components/${c.slug}`, c.name)}</h2>${list(c.a11y.map(esc))}`).join("") },
   { path: "/docs/install", title: "Install", description: "Copy one prompt into Claude Code or Cursor and the agent sets up the kit and applies it screen by screen. Or add the file by hand.", body: `<ol>${HOW.map(([h, b]) => `<li><strong>${esc(h)}.</strong> ${esc(b)}</li>`).join("")}</ol><h2>By hand</h2><pre><code>curl -o src/halaska-kit.jsx https://ui.halaska.com/halaska-kit.jsx</code></pre><p>Then <code>import { Button, PlanPreviewPattern } from "./halaska-kit"</code>. Dependencies: react and react-dom. The agent guide is at ${link("/install.md", "/install.md")} and the API reference at ${link("/llms.txt", "/llms.txt")}.</p><h2>With the shadcn CLI</h2><pre><code>npx shadcn@latest add https://ui.halaska.com/r/halaska-ui.json</code></pre><p>Or one component, such as <code>https://ui.halaska.com/r/button.json</code>. The index is at ${link("/r/registry.json", "/r/registry.json")}.</p>` },
   { path: "/styles", title: "Styles", description: "Preview Halaska UI in your brand: a colour turned into a tonal scale, three headline styles and three corner styles, applied to every preview.", body: `<p>Three settings restyle the kit to a brand, on this site and in your project through BrandProvider.</p><h2>Colour</h2><p>Greyscale is the default, with a dark primary action and one violet accent. Give the kit any hex colour and it becomes the primary action, and every grey takes a trace of its hue. The colour is spread into a tonal scale from 0, black, to 100, white, the way Material Design builds colour systems: a tone is a measured lightness, so the same tone has the same contrast in any hue. Surfaces, borders and text take fixed tones from a near-grey scale in the same hue, in light and in dark.</p><h2>Headlines</h2><p>Three headline styles: Clean (Geist), Editorial (Instrument Serif) and Technical (Geist Mono). Body text stays in the sans face.</p><h2>Corners</h2><p>Three corner styles: Sharp, Soft and Round. Round is the default. Every corner radius in the kit scales with the choice, and Sharp keeps a slight radius.</p><h2>Use it</h2><pre>&lt;BrandProvider color="#2563eb" type="editorial" radius="round"&gt;…&lt;/BrandProvider&gt;</pre>` },
   { path: "/docs/theming", title: "Theming", description: "Light and dark themes, brand colour, the palette, spacing, radius and type tokens, typeface and motion, all switchable at runtime.", body: `<p>Every component takes a theme prop or reads the nearest ThemeProvider. Greyscale is the default with one violet accent; BrandProvider takes a brand colour, a headline style and a corner style, and AccentContext swaps the accent alone. Tokens: an 8px spacing scale, iOS-style radii, Geist type. setKitFont and setKitMotion switch the typeface and the motion preset at runtime.</p>` },
   { path: "/shots", title: "Shots", description: "Small motion studies from Halaska UI, as posted on X. Every one is live with its code, and lives in the kit so you can use it.", body: bodyIndex(SHOTS.map((s) => [shotPath(s), s.title, s.blurb]), "Small motion studies from the kit, as posted on X. Each links to the live demo and its code.") },
   ...SHOTS.filter((s) => s.lab).map((s) => ({ path: `/lab/${s.id}`, title: s.title, description: s.blurb, eyebrow: "Lab", body: `<p>${esc(s.blurb)}</p><p>${link("/shots", "All shots")}</p>`, schema: "article", section: ["Shots", "/shots"], added: s.added })),
+  { path: "/skills", title: "Skills", description: SKILLS_LEAD, body: bodyIndex(SKILLS.map((s) => [skillPath(s), s.name, s.line]), SKILLS_LEAD) },
+  ...SKILLS.map((s) => ({ path: skillPath(s), title: s.name, description: s.line, eyebrow: "Skill", body: bodySkill(s), schema: "article", section: ["Skills", "/skills"], added: s.updated })),
   { path: "/changelog", title: "Changelog", description: `A dated list of what shipped in Halaska UI. Current version ${VERSION}.`, body: bodyChangelog() },
   ...SCREENS.map((s) => ({ path: `/screens/${s.slug}`, title: `${s.name} screen`, description: s.scenario, body: bodyScreen(s), eyebrow: "Screen", schema: "article" })),
   ...patterns.map((p) => ({ path: `/patterns/${pslug(p)}`, title: p.title, description: PATTERN_DOCS[p.id]?.useWhen || p.desc, eyebrow: p.group, body: bodyPattern(p), schema: "article", section: ["Patterns", "/patterns"] })),
@@ -151,7 +161,7 @@ for (const page of pages) {
 writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${ORIGIN}${p.path === "/" ? "/" : p.path}</loc><lastmod>${p.added || LAST}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 
 // ── llms-full.txt: every page as plain text, then the API reference ──
-const strip = (h) => h.replace(/<li>/g, "\n- ").replace(/<h2[^>]*>/g, "\n\n## ").replace(/<h3>/g, "\n\n### ").replace(/<pre><code>/g, "\n```\n").replace(/<\/code><\/pre>/g, "\n```\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\n{3,}/g, "\n\n").trim();
+const strip = (h) => h.replace(/<\/p>/g, "\n\n").replace(/<\/h2>/g, "\n\n").replace(/<li>/g, "\n- ").replace(/<h2[^>]*>/g, "\n\n## ").replace(/<h3>/g, "\n\n### ").replace(/<pre><code>/g, "\n```\n").replace(/<\/code><\/pre>/g, "\n```\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\n{3,}/g, "\n\n").trim();
 const full = [`# Halaska UI\n\n> ${ABOUT}\n\nSite: ${ORIGIN} · Source: https://github.com/Halaska-Studio/ui · Kit file: ${ORIGIN}/halaska-kit.jsx · Agent guide: ${ORIGIN}/install.md · API reference: ${ORIGIN}/llms.txt`,
   ...pages.map((p) => `# ${p.title}\n${ORIGIN}${p.path === "/" ? "/" : p.path}\n\n${strip(p.body || p.description)}`)].join("\n\n---\n\n");
 writeFileSync(join(dist, "llms-full.txt"), full + "\n\n---\n\n" + readFileSync(join(dist, "llms.txt"), "utf8"));

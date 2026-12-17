@@ -59,7 +59,7 @@ function Accordion({ id, title, count, open, onToggle, pal, children }) {
   );
 }
 
-const sectionOf = (path) => (path.startsWith("/screens") ? "screens" : path.startsWith("/patterns") ? "patterns" : path.startsWith("/components") ? "components" : path.startsWith("/docs") || path.startsWith("/styles") || path.startsWith("/changelog") || path.startsWith("/shots") || path.startsWith("/lab") ? "start" : null);
+const sectionOf = (path) => (path.startsWith("/screens") ? "screens" : path.startsWith("/patterns") ? "patterns" : path.startsWith("/components") ? "components" : path.startsWith("/docs") || path.startsWith("/styles") || path.startsWith("/changelog") || path.startsWith("/shots") || path.startsWith("/lab") || path.startsWith("/skills") ? "start" : null);
 
 export function SideNav({ onNavigate, onCollapse }) {
   const { theme, setSearch, gate, activeId } = useSite();
@@ -130,6 +130,7 @@ export function SideNav({ onNavigate, onCollapse }) {
           <NavLink pal={pal} to="/docs/accessibility" active={is("/docs/accessibility")}>Accessibility</NavLink>
           <NavLink pal={pal} to="/changelog" active={is("/changelog")}>Changelog</NavLink>
           <NavLink pal={pal} to="/shots" active={is("/shots") || path.startsWith("/lab")}>Shots</NavLink>
+          <NavLink pal={pal} to="/skills" active={path.startsWith("/skills")}>Skills</NavLink>
         </Accordion>
       </div>
 

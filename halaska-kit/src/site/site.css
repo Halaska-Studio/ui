@@ -81,6 +81,7 @@ body { -webkit-font-smoothing: antialiased; }
 }
 
 /* Controls that only make sense with room to spare. */
+@media (max-width: 620px) { .skill-pair { grid-template-columns: minmax(0, 1fr) !important; } }
 @media (max-width: 560px) { .hide-phone { display: none !important; } }
 
 /* Collapsible left menu */

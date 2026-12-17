@@ -1,6 +1,10 @@
 // Dated list of what shipped. Newest first. Pure data.
 export const VERSION = "1.1.0";
 export const CHANGELOG = [
+  { date: "2026-12-16", title: "Skills", items: [
+    "Skills: a new page of free Claude skills for building with the kit and AI tools, each with its SKILL.md to copy or download.",
+    "The first is Design articulation. It turns a rough UI request into a designer's brief, then builds to it.",
+  ] },
   { date: "2026-12-10", title: "A quieter, sharper default", items: [
     "The kit has a new default look: black, white and grey, thin lines, flat surfaces and almost no shadow. Violet is no longer the default accent. Any brand colour still works as before.",
     "One signal colour, orange, marks what is happening now: the step an agent is on, a live cursor, the position on a slider. It follows your brand colour when you set one.",

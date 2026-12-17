@@ -1,4 +1,5 @@
 // Highlighted code with a copy button. Line wrapping is off; long lines scroll.
+// `plain` shows text as written (no highlighting) and wraps it, for prose files such as SKILL.md.
 import { useState } from "react";
 import { usePal, tokens, motion, interactiveBase, useThemeContext, radiusFor, rr } from "../kit";
 import { copyText } from "../email/gate";
@@ -42,7 +43,7 @@ export function CopyButton({ text, label = "Copy", theme: tp }) {
   );
 }
 
-export function CodeBlock({ code, theme: tp, maxHeight = 420, bare, style: sp }) {
+export function CodeBlock({ code, theme: tp, maxHeight = 420, bare, plain, style: sp }) {
   const ctx = useThemeContext(); const theme = tp || ctx; const pal = usePal(theme);
   const text = String(code || "").replace(/\s+$/, "");
   return (
@@ -51,9 +52,9 @@ export function CodeBlock({ code, theme: tp, maxHeight = 420, bare, style: sp })
       background: pal.bgSubtle, transition: `background ${motion.smooth} ${motion.easeInOut}, border-color ${motion.smooth} ${motion.easeInOut}`, ...sp,
     }}>
       <pre style={{
-        margin: 0, padding: "16px 48px 16px 18px", overflow: "auto", maxHeight, whiteSpace: "pre", tabSize: 2,
+        margin: 0, padding: "16px 48px 16px 18px", overflow: "auto", maxHeight, whiteSpace: plain ? "pre-wrap" : "pre", overflowWrap: plain ? "anywhere" : undefined, tabSize: 2,
         fontFamily: tokens.font.mono, fontSize: 12.5, lineHeight: 1.7, color: pal.text,
-      }}><code>{highlight(text, pal)}</code></pre>
+      }}><code>{plain ? text : highlight(text, pal)}</code></pre>
       <div style={{ position: "absolute", top: 8, right: 8 }}><CopyButton text={text} label="Copy code" theme={theme} /></div>
     </div>
   );

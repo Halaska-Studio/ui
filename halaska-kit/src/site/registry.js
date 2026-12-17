@@ -6,6 +6,7 @@ import { SCREENS } from "./data/screens.js";
 import { PATTERN_DOCS, patternSlug } from "./data/patterns/index.js";
 import relations from "./generated/relations.json";
 import { SHOTS, shotPath } from "./data/shots.js";
+import { SKILLS, skillPath } from "./data/skills.js";
 
 export const GROUPS = Kit.PATTERN_GROUPS.map((g) => ({
   ...g, slug: g.id.replace(/^grp-/, ""),
@@ -30,5 +31,7 @@ export const SEARCH_INDEX = [
   { kind: "Docs", label: "Accessibility", hint: "Keyboard, focus and labels per component", to: "/docs/accessibility" },
   { kind: "Docs", label: "Shots", hint: "Motion studies from X, live with their code", to: "/shots" },
   ...SHOTS.map((s) => ({ kind: "Shot", label: s.title, hint: s.blurb, to: shotPath(s) })),
+  { kind: "Docs", label: "Skills", hint: "Claude skills ready to use", to: "/skills" },
+  ...SKILLS.map((s) => ({ kind: "Skill", label: s.name, hint: s.line, to: skillPath(s) })),
   { kind: "Docs", label: "Changelog", hint: "What shipped", to: "/changelog" },
 ];
